@@ -101,16 +101,16 @@ function walkBadges0(st){return [
   ['🦮','散步好搭檔','慢慢走一分鐘成功 10 次',(+st.heelN||0)>=10]]}
 function walkStats(all,total,today){const days=[...new Set(all.map(w=>w.walked_on))].sort(),set=new Set(days);
   const wkOf=x=>{const t=new Date(x+'T00:00:00Z'),k=(t.getUTCDay()+6)%7;return addDays(x,-k)};
-  let streak=0,rest=0,since=null,d=set.has(today)?today:addDays(today,-1);const used={};
-  for(let i=0;i<4000;i++){if(set.has(d)){streak++;since=d;d=addDays(d,-1);continue}const w=wkOf(d),pv=addDays(d,-1);if(!used[w]&&set.has(pv)&&(streak>0||d===addDays(today,-1))){used[w]=1;rest++;d=pv;continue}break}
-  if(!streak)rest=0;
+  let streak=0,rest=0,since=null,restD=[],d=set.has(today)?today:addDays(today,-1);const used={};
+  for(let i=0;i<4000;i++){if(set.has(d)){streak++;since=d;d=addDays(d,-1);continue}const w=wkOf(d),pv=addDays(d,-1);if(!used[w]&&set.has(pv)&&(streak>0||d===addDays(today,-1))){used[w]=1;rest++;restD.push(d);d=pv;continue}break}
+  if(!streak){rest=0;restD=[]}
   let best=0,run=0,prev=null;for(const x of days){run=prev&&addDays(prev,1)===x?run+1:1;if(run>best)best=run;prev=x}
   const cnt=k=>all.filter(w=>(w.moods||[]).includes(k)).length,ym=today.slice(0,7);
   const kmOf=f=>Math.round(all.filter(f).reduce((a,w)=>a+(+w.km||0),0)*10)/10;
   const minAll=all.reduce((a,w)=>a+(w.minutes||0),0);let lootAll={},xp=0;const byDay={};for(const w of all){lootAll=walkLootAdd(lootAll,w.loot);xp+=walkXpOf(w);const d=byDay[w.walked_on]||(byDay[w.walked_on]={n:0,min:0,loot:0});d.n++;d.min+=w.minutes||0;d.loot+=walkLootCount(w.loot)}
   for(const k in byDay)if(walkQuests(byDay[k]).every(q=>q[1]))xp+=15;{const _k=kmOf(()=>true);if(_k>0)xp+=(walkTwAt(_k).n+1)*30}   // 環島每拿一個印章 +30 經驗值   // 當天三個任務都完成：多 15 經驗值
   const day=byDay[today]||{n:0,min:0,loot:0};
-  return {lootAll,xp,day,minAll,set,streak,rest,since,best:Math.max(best,streak),total:Math.max(total||0,all.length),month:days.filter(x=>x.slice(0,7)===ym).length,rain:cnt('rain'),night:cnt('night'),friend:cnt('friend'),kmAll:kmOf(()=>true),kmMonth:kmOf(w=>w.walked_on.slice(0,7)===ym),
+  return {lootAll,xp,day,minAll,set,streak,rest,restD,since,best:Math.max(best,streak),total:Math.max(total||0,all.length),month:days.filter(x=>x.slice(0,7)===ym).length,rain:cnt('rain'),night:cnt('night'),friend:cnt('friend'),kmAll:kmOf(()=>true),kmMonth:kmOf(w=>w.walked_on.slice(0,7)===ym),
     wkMin:all.filter(w=>w.walked_on>=addDays(today,-6)).reduce((a,w)=>a+(w.minutes||0),0)}}
 // 集點卡圖片（1080×1350）：照片、這個月的印章、三個數字
 async function walkCardImage(p,ym,stamps,st){const [Y,M]=ym.split('-').map(Number),dim=new Date(Date.UTC(Y,M,0)).getUTCDate(),dow=new Date(Date.UTC(Y,M-1,1)).getUTCDay();
@@ -738,10 +738,10 @@ async function _renderPetWalks(id,ym,justDs,newBadges){const _n=navId,seq=++__wk
   const stamps={};[...ws].reverse().forEach(w=>{const x=WALK_MOODS.find(a=>a[0]===(w.moods||[])[0]);if(!stamps[w.walked_on]||(stamps[w.walked_on]==='paw'&&x))stamps[w.walked_on]=x?x[0]:'paw'});
   const nDays=Object.keys(stamps).length,mMin=ws.reduce((a,w)=>a+(w.minutes||0),0),mKm=Math.round(ws.reduce((a,w)=>a+(+w.km||0),0)*10)/10;
   const pend=isCur?wkPendGet(id):null,live=(WKL&&WKL.petId===id)||!!((wkLoadLive()||{}).petId===id);
-  const dow=new Date(Date.UTC(Y,M-1,1)).getUTCDay(),cells=[];
+  const dow=new Date(Date.UTC(Y,M-1,1)).getUTCDay(),cells=[],RD=new Set(st.restD||[]);
   for(let i=0;i<dow;i++)cells.push('<span class="wk-d off"></span>');
   for(let k=1;k<=dim;k++){const ds=ym+'-'+String(k).padStart(2,'0'),e=stamps[ds],rot=((k*37)%21)-10;
-    cells.push(`<button type="button" class="wk-d${e?' on':''}${ds===today?' today':''}${ds>today?' fut':''}${ds===justDs?' pop':''}" data-d="${ds}" ${ds>today?'disabled':''} aria-label="${M}月${k}日${e?'，有散步':''}"><i>${k}</i>${e?`<span class="wk-stamp" style="--r:${rot}deg">${wa(e)}</span>`:''}</button>`)}
+    cells.push(`<button type="button" class="wk-d${e?' on':''}${ds===today?' today':''}${ds>today?' fut':''}${ds===justDs?' pop':''}${!e&&RD.has(ds)?' rest':''}" data-d="${ds}" ${ds>today?'disabled':''} aria-label="${M}月${k}日${e?'，有散步':RD.has(ds)?'，休息日':''}"><i>${k}</i>${!e&&RD.has(ds)?'<small class="wk-rd" aria-hidden="true">休</small>':''}${e?`<span class="wk-stamp" style="--r:${rot}deg">${wa(e)}</span>`:''}</button>`)}
   const prev=M===1?`${Y-1}-12`:`${Y}-${String(M-1).padStart(2,'0')}`,next=M===12?`${Y+1}-01`:`${Y}-${String(M+1).padStart(2,'0')}`;
   const moodHTML=m=>(m||[]).map(k=>{const x=WALK_MOODS.find(a=>a[0]===k);return x?`<span class="wk-chip sm">${wa(x[0])} ${x[2]}</span>`:''}).join('');
   const badges=(()=>{try{st.waitN=+localStorage.getItem('wm_wk_wait_'+id)||0;st.heelN=+localStorage.getItem('wm_wk_heel_'+id)||0}catch(_){}return walkBadges(st)})(),got=badges.filter(b=>b[3]).length,pct=Math.min(100,Math.round(st.month/WALK_GOAL*100)),ph=(p.photos||[])[0];
@@ -768,6 +768,7 @@ async function _renderPetWalks(id,ym,justDs,newBadges){const _n=navId,seq=++__wk
     </section>
     <section class="wkp" data-p="diary" role="tabpanel">
     <div class="wk-stats"><div><b>${isCur?st.month:nDays}</b><span>${isCur?'本月':M+' 月'}天數</span></div><div><b>${st.streak}</b><span>連續天數${st.rest?`<small class="wk-rest">含休息 ${st.rest} 天</small>`:''}</span></div>${(isCur?st.kmMonth:mKm)>0?`<div><b>${isCur?st.kmMonth:mKm}</b><span>${isCur?'本月':M+' 月'}公里</span></div>`:`<div><b>${st.wkMin}</b><span>7 天分鐘</span></div>`}</div>
+    ${isCur&&!st.set.has(today)&&(st.restD||[]).includes(addDays(today,-1))?`<p class="wk-rest-tip">${wa('bowl')}<span>昨天是這週的休息日，今天出門就能接上連續 ${st.streak+1} 天</span></p>`:''}
     ${isCur?(()=>{const w0=walkWeekKey(),lw=addDays(w0,-7),R=(a,b)=>(allRows||[]).filter(x=>x.walked_on>=a&&x.walked_on<b),S=x=>({d:new Set(x.map(y=>y.walked_on)).size,m:x.reduce((s,y)=>s+(y.minutes||0),0),k:Math.round(x.reduce((s,y)=>s+(+y.km||0),0)*10)/10}),a=S(R(w0,'9999')),b=S(R(lw,w0)),b2=S(R(lw,addDays(today,-6)));if(!a.d&&!b.d)return '';const df=a.m-b2.m,sun=addDays(today,1)>=addDays(w0,7);return `<div class="wk-wr"><b>本週回顧</b><span>${a.d} 天・${a.m} 分鐘${a.k?'・'+a.k+' 公里':''}</span><small class="${df>0?'up':''}">${!b.d?'上週沒有紀錄，這週是新的開始':df>0?`比上週${sun?'':'同一時間'}多走 ${df} 分鐘`:df<0?(sun?`比上週少 ${-df} 分鐘，下週再一起加油`:`比上週同一時間少 ${-df} 分鐘，還有時間補回來`):(sun?'跟上週一樣穩定':'跟上週同一時間一樣')}</small></div>`})():''}
     ${isCur?walkPaceHTML(allRows,esc(p.name)):''}
     ${isCur&&(IS_APP||(()=>{try{return localStorage.getItem('wm_walk_web')==='1'}catch(_){return false}})())?walkRemHTML(id):''}
