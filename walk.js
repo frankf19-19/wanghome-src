@@ -227,6 +227,12 @@ function walkWxTip(w,name){if(!w||typeof w.code!=='number')return '';const c=w.c
   if(t!==null&&t>=28)return `天氣偏熱，挑有樹蔭的路，帶水給${N}喝。`;
   if(t!==null&&t<=12)return `今天偏冷，短毛的毛孩可以加件衣服再出門。`;
   return `天氣剛剛好，是散步的好時機。`}
+// 配速趨勢：最近有公里數的散步（至少 0.3 公里、5 分鐘），每公里幾分鐘
+function walkPaceHTML(rows,name){const a=(rows||[]).filter(w=>+w.km>=0.3&&+w.minutes>=5).sort((x,y)=>x.walked_on<y.walked_on?-1:x.walked_on>y.walked_on?1:0).slice(-10).map(w=>({d:w.walked_on,v:Math.min(60,w.minutes/w.km)}));if(a.length<3)return '';
+  const W=280,H=64,vs=a.map(x=>x.v),mn=Math.min(...vs),mx=Math.max(...vs),sp=Math.max(2,mx-mn),X=i=>a.length===1?W/2:8+i*(W-16)/(a.length-1),Y=v=>8+(v-mn)/sp*(H-16);
+  const pts=a.map((x,i)=>X(i).toFixed(1)+','+Y(x.v).toFixed(1)).join(' '),avg=Math.round(vs.reduce((s,v)=>s+v,0)/vs.length);
+  let msg='';if(a.length>=6){const r3=vs.slice(-3).reduce((s,v)=>s+v,0)/3,p=vs.slice(0,-3),pa=p.reduce((s,v)=>s+v,0)/p.length;if(r3>pa*1.25)msg=`最近三次走得比較慢。天氣熱或累了就多休息；如果${name}一直越走越慢，可以留意一下狀況`;else if(r3<pa*.85)msg='最近三次走得比較輕快，精神很好！'}
+  return `<div class="wk-pace"><div class="wk-pace-h"><b>配速趨勢</b><span class="muted small">最近 ${a.length} 次・平均每公里 ${avg} 分鐘</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="最近 ${a.length} 次散步的配速，平均每公里 ${avg} 分鐘"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${a.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.v).toFixed(1)}" r="${i===a.length-1?5:3.5}"/>`).join('')}</svg><div class="wk-pace-ax muted small"><span>${a[0].d.slice(5).replace('-','/')}</span><span>越上面走得越快</span><span>${a[a.length-1].d.slice(5).replace('-','/')}</span></div>${msg?`<p class="wk-pace-m">${msg}</p>`:''}</div>`}
 function walkLaps(km){return km>=0.2?`約等於操場 ${(km/0.4).toFixed(1)} 圈`:''}
 function walkPaws(route,step=100){const out=[];let acc=0;for(let i=1;i<(route||[]).length;i++){acc+=walkDist(route[i-1],route[i]);if(acc>=step){out.push([route[i][0],route[i][1]]);acc=0;if(out.length>=80)break}}return out}
 function walkGoSay(km,cat){return km<0.1?'出發！今天想聞什麼味道？':km<0.5?'剛暖身，我們繼續走。':km<1?'我開始開心了，尾巴停不下來。':km<2?'超過 1 公里，我是散步健將！':km<4?'今天走好遠，我好滿足。':`走這麼遠，回家我要喝很多水。`}
@@ -760,6 +766,7 @@ async function _renderPetWalks(id,ym,justDs,newBadges){const _n=navId,seq=++__wk
     <section class="wkp" data-p="diary" role="tabpanel">
     <div class="wk-stats"><div><b>${isCur?st.month:nDays}</b><span>${isCur?'本月':M+' 月'}天數</span></div><div><b>${st.streak}</b><span>連續天數</span></div>${(isCur?st.kmMonth:mKm)>0?`<div><b>${isCur?st.kmMonth:mKm}</b><span>${isCur?'本月':M+' 月'}公里</span></div>`:`<div><b>${st.wkMin}</b><span>7 天分鐘</span></div>`}</div>
     ${isCur?(()=>{const w0=walkWeekKey(),lw=addDays(w0,-7),R=(a,b)=>(allRows||[]).filter(x=>x.walked_on>=a&&x.walked_on<b),S=x=>({d:new Set(x.map(y=>y.walked_on)).size,m:x.reduce((s,y)=>s+(y.minutes||0),0),k:Math.round(x.reduce((s,y)=>s+(+y.km||0),0)*10)/10}),a=S(R(w0,'9999')),b=S(R(lw,w0)),b2=S(R(lw,addDays(today,-6)));if(!a.d&&!b.d)return '';const df=a.m-b2.m,sun=addDays(today,1)>=addDays(w0,7);return `<div class="wk-wr"><b>本週回顧</b><span>${a.d} 天・${a.m} 分鐘${a.k?'・'+a.k+' 公里':''}</span><small class="${df>0?'up':''}">${!b.d?'上週沒有紀錄，這週是新的開始':df>0?`比上週${sun?'':'同一時間'}多走 ${df} 分鐘`:df<0?(sun?`比上週少 ${-df} 分鐘，下週再一起加油`:`比上週同一時間少 ${-df} 分鐘，還有時間補回來`):(sun?'跟上週一樣穩定':'跟上週同一時間一樣')}</small></div>`})():''}
+    ${isCur?walkPaceHTML(allRows,esc(p.name)):''}
     ${isCur&&(IS_APP||(()=>{try{return localStorage.getItem('wm_walk_web')==='1'}catch(_){return false}})())?walkRemHTML(id):''}
     ${isCur?walkYearHTML(walkYear(allRows,WKYR),N,Object.keys(TWD.when).filter(i=>String(TWD.when[i]).startsWith(String(WKYR))).map(i=>WALK_TW[i][0]),allRows):''}
     <div class="card wk-card">
