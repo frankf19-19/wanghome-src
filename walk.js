@@ -306,7 +306,7 @@ function wkPause(on){if(!WKL)return;const n=Date.now();if(on&&!WKL.pz){WKL.pz=n;
 let __wkSvT=0,__wkSvTm=null;
 function wkSaveLive(force){if(!WKL)return;const n=Date.now();if(!force&&n-__wkSvT<4000){if(!__wkSvTm)__wkSvTm=setTimeout(()=>{__wkSvTm=null;wkSaveLive(1)},4000-(n-__wkSvT));return}if(__wkSvTm){clearTimeout(__wkSvTm);__wkSvTm=null}__wkSvT=n;wkSaveLive0()}
 function wkSaveLive0(){try{if(WKL)localStorage.setItem('wm_walk_live',JSON.stringify({petId:WKL.petId,t0:WKL.t0,pts:WKL.pts.slice(-2000),m:Math.round(WKL.m),spots:WKL.spots,wx:WKL.wx,loot:WKL.loot||{},items:WKL.items||[],mon:WKL.mon||null,monM:WKL.monM||0,ss:WKL.ss||null,ex:{moods:WKL.moods||null,acts:WKL.acts||null,mkSeen:WKL.mkSeen||null,stk:WKL.stk||0,phGot:WKL.phGot||0,snT:WKL.snT||0,waterSaid:WKL.waterSaid||0,nightSaid:WKL.nightSaid||0,heatT:WKL.heatT||0,tbDone:WKL.tbDone||0,tgt:WKL.tgt||null,pz:WKL.pz||0,pzMs:WKL.pzMs||0,kmN:WKL.kmN||0,homeSaid:WKL.homeSaid||0}}))}catch(_){}}
-function wkLoadLive(){try{const j=JSON.parse(localStorage.getItem('wm_walk_live')||'null');if(j&&j.petId&&Array.isArray(j.pts)&&Date.now()-j.t0<6*3600e3)return j}catch(_){}return null}
+function wkLoadLive(){try{const j=JSON.parse(localStorage.getItem('wm_walk_live')||'null');if(j&&j.petId&&Array.isArray(j.pts)){const n=Date.now(),e=j.ex||{},pz=(+e.pzMs||0)+(+e.pz?n-e.pz:0);if(n-j.t0-pz<6*3600e3&&n-j.t0<14*3600e3)return j}}catch(_){}return null}
 function wkClearLive(){try{localStorage.removeItem('wm_walk_live')}catch(_){}}
 function wkPendSet(v){__wkPending=v;try{v?localStorage.setItem('wm_walk_pend',JSON.stringify({...v,at:Date.now()})):localStorage.removeItem('wm_walk_pend')}catch(_){}}
 function wkPendGet(id){if(__wkPending&&__wkPending.petId===id)return __wkPending;try{const j=JSON.parse(localStorage.getItem('wm_walk_pend')||'null');if(j&&j.petId===id&&typeof j.km==='number'&&typeof j.minutes==='number'&&Date.now()-j.at<24*3600e3){__wkPending=j;return j}}catch(_){}return null}
@@ -384,7 +384,7 @@ async function walkGAct(id,act,arg){try{const {data,error}=await sb.rpc('walk_ga
 // 網路斷掉時，打怪／補給站／里程寶箱的金幣先記在手機，連上網路再自動補存（伺服器仍會檢查上限）
 const WQK='wm_wk_q';let walkQBusy=false;const walkQ=()=>{try{const a=JSON.parse(localStorage.getItem(WQK)||'[]');return Array.isArray(a)?a:[]}catch(_){return []}},walkQSet=a=>{try{a.length?localStorage.setItem(WQK,JSON.stringify(a.slice(-40))):localStorage.removeItem(WQK)}catch(_){}},walkWait=ms=>new Promise(r=>setTimeout(r,ms));
 async function walkQFlush(){if(walkQBusy||!navigator.onLine)return;let a=walkQ();if(!a.length)return;walkQBusy=true;const day=todayStr(),keep=[];let n=0;
-  try{for(const x of a){if(!x||x.d!==day||!x.id||!x.act)continue;let res=await walkGAct(x.id,x.act,x.arg);if(res&&!res.ok&&res.why==='too_fast'){await walkWait(8500);res=await walkGAct(x.id,x.act,x.arg)}if(!res){keep.push(x);continue}if(res.ok)n++}}finally{walkQSet(keep);walkQBusy=false}
+  try{for(const x of a){if(!x||!x.d||x.d<addDays(day,-2)||!x.id||!x.act)continue;let res=await walkGAct(x.id,x.act,x.arg);if(res&&!res.ok&&res.why==='too_fast'){await walkWait(8500);res=await walkGAct(x.id,x.act,x.arg)}if(!res){keep.push(x);continue}if(res.ok)n++}}finally{walkQSet(keep);walkQBusy=false}
   if(n)toast(`剛才沒存到的 ${n} 筆冒險金幣已經補存好了`,3000)}
 async function walkGActQ(id,act,arg){let res=await walkGAct(id,act,arg);if(res&&!res.ok&&res.why==='too_fast'&&act==='fight'){await walkWait(8500);res=await walkGAct(id,act,arg)}
   if(!res){const a=walkQ();a.push({id,act,arg,d:todayStr()});walkQSet(a);return {queued:true,ok:false}}if(walkQ().length)walkQFlush();return res}
