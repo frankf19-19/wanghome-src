@@ -378,7 +378,7 @@ class StreetMap:
                     j = i + 1; a0 = math.atan2(q[j][1] - q[i][1], q[j][0] - q[i][0])
                     while j + 1 < len(q) and abs(math.atan2(q[j + 1][1] - q[j][1], q[j + 1][0] - q[j][0]) - a0) < .25: j += 1
                     (x1, y1), (x2, y2) = q[i], q[j]; seg = math.hypot(x2 - x1, y2 - y1)
-                    if seg > d.textlength(n, font=F(sz, 'Bold')) + sz * 2:
+                    if seg > d.textlength(n, font=F(sz, 'Bold')) + sz:
                         dd = near((x1 + x2) / 2, (y1 + y2) / 2)
                         if dd < named.get(n, (1e9,))[0]: named[n] = (dd, x1, y1, x2, y2)
                     i = j
@@ -390,9 +390,12 @@ class StreetMap:
             ld.text((pad, pad), n, font=f, fill=C['lab'], stroke_width=stroke, stroke_fill=C['halo'])
             ang = -math.degrees(math.atan2(y2 - y1, x2 - x1)); ang = ang - 180 if ang > 90 else ang + 180 if ang < -90 else ang
             lay = lay.rotate(ang, expand=True, resample=Image.BICUBIC)
-            mx, my = (x1 + x2) / 2, (y1 + y2) / 2; bx = (mx - lay.width / 2, my - lay.height / 2, mx + lay.width / 2, my + lay.height / 2)
-            if not free(bx): continue
-            img.paste(lay, (int(bx[0]), int(bx[1])), lay); boxes.append(bx); done += 1
+            for tpos in (.5, .35, .65, .2, .8):   # 沿著路找一個放得下的位置
+                mx, my = x1 + (x2 - x1) * tpos, y1 + (y2 - y1) * tpos
+                ix, iy = lay.width * .18, lay.height * .18   # 斜的字外框比實際大，檢查時縮一點
+                bx = (mx - lay.width / 2 + ix, my - lay.height / 2 + iy, mx + lay.width / 2 - ix, my + lay.height / 2 - iy)
+                if free(bx):
+                    img.paste(lay, (int(mx - lay.width / 2), int(my - lay.height / 2)), lay); boxes.append(bx); done += 1; break
         # 地標：最近的 4 個，同一個顏色的小圓圈＋一個字
         pois = []
         for tx, ty, ext, f in self.feats.get('poi', []):
