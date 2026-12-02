@@ -25,7 +25,7 @@ jobs:
       - run: python3 scripts/reel/test_reel.py "${{ inputs.case_id }}" '${{ inputs.extra }}'
       - name: 結果推到 reel-test 分支（方便檢查）
         run: |
-          mkdir -p /tmp/o && cp -r reel-test/look0 reel-test/look1 reel-test/look2 /tmp/o/ && cp reel-test/full/reel.mp4 /tmp/o/
+          mkdir -p /tmp/o && cp -r reel-test/look0 reel-test/look1 reel-test/look2 /tmp/o/ && cp reel-test/full/reel.mp4 reel-test/full/poster.jpg /tmp/o/
           find /tmp/o -name '*.png' -delete; find /tmp/o -name '*.mp4' ! -path '/tmp/o/reel.mp4' -delete
           cd /tmp/o && git init -q && git checkout -q -b reel-test && git add -A
           git -c user.name=bot -c user.email=bot@wangmiaotw.com commit -qm "reel test ${{ github.run_id }}"
