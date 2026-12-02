@@ -288,7 +288,7 @@ class StreetMap:
                     for f in lay['features']:
                         self.feats.setdefault(lname, []).append((tx, ty, ext, f))
         # 三張圖：寬度（公尺）、每像素幾公尺、字多大、畫不畫建築和小地名
-        specs = [(start_m, start_m / 1500, 62, False), (start_m * .5, start_m * .5 / 2300, 58, False), (2100, 2100 / 3700, 56, True)]
+        specs = [(start_m, start_m / 1500, 62, False), (start_m * .5, start_m * .5 / 2300, 58, False), (2100, 2100 / 3700, 60, True)]
         self.layers = [(w, mpp, self.draw(w, mpp, fs, det)) for w, mpp, fs, det in specs]
 
     def pts(self, tx, ty, ext, coords, ox, oy, k):
@@ -335,17 +335,9 @@ class StreetMap:
         for tx, ty, ext, f in self.feats.get('waterway', []):
             kind, gs = geoms(f)
             if kind != 'line': continue
-            w = px(14 if f['properties'].get('class') == 'river' else 5)
+            if f['properties'].get('class') not in ('river', 'canal'): continue   # 小水溝不畫，畫面才乾淨
+            w = px(14 if f['properties'].get('class') == 'river' else 8)
             for ln in gs: d.line(self.pts(tx, ty, ext, ln, ox, oy, k), fill=C['water'], width=w, joint='curve')
-        if detail:   # 建築：先畫一點點往右下的陰影，看起來立體
-            sh = max(1, int(2.6 / mpp)); shc = mix(C['bld'], C['case'], .55)
-            for tx, ty, ext, f in self.feats.get('building', []):
-                kind, gs = geoms(f)
-                if kind != 'poly': continue
-                for poly in gs:
-                    q = self.pts(tx, ty, ext, poly[0], ox, oy, k)
-                    if len(q) > 2: d.polygon([(x + sh, y + sh) for x, y in q], fill=shc)
-            polys('building', C['bld'])
         roads = [(tx, ty, ext, f) for tx, ty, ext, f in self.feats.get('transportation', []) if geoms(f)[0] == 'line']
         def rclass(p): return p.get('class', 'minor')
         order = ['path', 'track', 'service', 'minor', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway']
@@ -353,106 +345,90 @@ class StreetMap:
         for casing in (True, False):
             for tx, ty, ext, f in roads:
                 p = f['properties']; c = rclass(p)
-                if c in ('rail', 'transit'):
-                    if not casing:
-                        for ln in geoms(f)[1]: d.line(self.pts(tx, ty, ext, ln, ox, oy, k), fill=C['rail'], width=px(3))
-                    continue
-                if c in ('path', 'track') and not detail: continue
-                if c == 'service' and wm > 4000: continue
-                w = px(ROAD_W.get(c, 8))
-                if w < 2 and not casing and c not in MAJOR: w = 2
-                col = C['major'] if c in MAJOR else C['minor']
+                if c in ('rail', 'transit', 'path', 'track', 'service', 'bridleway', 'cycleway', 'ferry', 'aerialway'): continue   # 簡潔：只畫一般道路
+                w = px(ROAD_W.get(c, 8) * (1 if c in MAJOR or c == 'tertiary' else .8))
+                if w < 2 and not casing: w = 2
+                col = C['major'] if c in MAJOR else C['minor'] if c == 'tertiary' else mix(C['land'], C['minor'], .7)
                 for ln in geoms(f)[1]:
                     q = self.pts(tx, ty, ext, ln, ox, oy, k)
                     ww = w + max(2, w // 4) if casing else w; cc = C['case'] if casing else col
                     d.line(q, fill=cc, width=ww, joint='curve')
                     if ww >= 5:   # 路的兩頭畫圓，接起來比較順
                         for x, y in (q[0], q[-1]): d.ellipse([x - ww / 2, y - ww / 2, x + ww / 2, y + ww / 2], fill=cc)
-        # ---- 字：路名、地名、地標；彼此不重疊
-        boxes = []
-        fx = (Wp / 2 - 760 / mpp / 2, Wp / 2 + 760 / mpp / 2) if detail else None   # 最後停住的畫面左右邊
+        # ---- 字：只在最細的那張圖標，而且只標「找狗用得到」的少數幾個：最近的 3 條路名、最近的 4 個地標、1 個地名
+        if not detail: return img
+        Hf = 760 / mpp * H / W; Wf = 760 / mpp; sc = Hf / H        # 最後停住的畫面（在這張圖上的大小）
+        fb = (Wp / 2 - Wf / 2 + 30 * sc, Hp * .47 - Hf * .47 + 440 * sc, Wp / 2 + Wf / 2 - 30 * sc, Hp * .47 + Hf * .53 - 620 * sc)
+        boxes = [(Wp / 2 - fs * 2.4, Hp * .47 - fs * 4.4, Wp / 2 + fs * 2.4, Hp * .47 + fs * 1.4)]   # 走失點標記的位置留空
         def free(b):
-            if fx and any(b[0] < e < b[2] for e in fx): return False
-            for o in boxes:
-                if b[0] < o[2] and b[2] > o[0] and b[1] < o[3] and b[3] > o[1]: return False
-            return True
-        def label(text, x, y, size, col, ang=0, weight='Bold', dot=None):
-            f = F(size, weight); tw = d.textlength(text, font=f); th = size * 1.25
-            pad = size * .35
-            if ang:
-                lay = Image.new('RGBA', (int(tw + pad * 2), int(th + pad * 2)), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
-                ld.text((pad, pad), text, font=f, fill=col, stroke_width=max(3, size // 8), stroke_fill=C['halo'])
-                lay = lay.rotate(ang, expand=True, resample=Image.BICUBIC)
-                b = (x - lay.width / 2, y - lay.height / 2, x + lay.width / 2, y + lay.height / 2)
-                if not free(b): return False
-                img.paste(lay, (int(b[0]), int(b[1])), lay); boxes.append(b); return True
-            b = (x - tw / 2 - pad, y - th / 2 - pad, x + tw / 2 + pad, y + th / 2 + pad)
-            if not free(b): return False
-            if dot: d.ellipse([x - tw / 2 - size * .9, y - size * .28, x - tw / 2 - size * .34, y + size * .28], fill=dot, outline=C['halo'], width=2)
-            d.text((x, y), text, font=f, fill=col, anchor='mm', stroke_width=max(3, size // 8), stroke_fill=C['halo']); boxes.append(b); return True
-        boxes.append((Wp / 2 - fs * 2.2, Hp * .47 - fs * 4, Wp / 2 + fs * 2.2, Hp * .47 + fs * 1.2))   # 走失點標記的位置留空
+            if b[0] < fb[0] or b[1] < fb[1] or b[2] > fb[2] or b[3] > fb[3]: return False
+            return not any(b[0] < o[2] and b[2] > o[0] and b[1] < o[3] and b[3] > o[1] for o in boxes)
         def name(p): return (p.get('name:zh-Hant') or p.get('name:zh') or p.get('name') or '').strip()
-        # 地名（村里、社區）
-        rank = {'city': 0, 'town': 1, 'village': 2, 'suburb': 2, 'quarter': 3, 'neighbourhood': 4, 'hamlet': 4, 'isolated_dwelling': 6}
-        places = []
-        for tx, ty, ext, f in self.feats.get('place', []):
-            p = f['properties']; n = name(p); r = rank.get(p.get('class'), 5)
-            if not n or (r >= 4 and not detail) or r >= 6: continue
-            kind, gs = geoms(f)
-            if kind == 'pt': places.append((r, n, self.pts(tx, ty, ext, gs[0], ox, oy, k)[0]))
-        for r, n, (x, y) in sorted(places):
-            if 0 < x < Wp and 0 < y < Hp: label(n, x, y, int(fs * (1.25 if r <= 2 else 1.0)), C['lab'], 0, 'Black')
-        # 路名：沿著路的方向
+        cx0, cy0 = Wp / 2, Hp * .47
+        def near(x, y): return math.hypot(x - cx0, y - cy0) * mpp
+        sz = int(fs * .92); stroke = max(4, sz // 7)
+        # 路名：沿著路的方向，離走失點近的優先
         named = {}
         for tx, ty, ext, f in self.feats.get('transportation_name', []):
-            p = f['properties']; n = name(p); c = p.get('class', 'minor')
-            if not n or len(n) > 12 or (c not in MAJOR and c not in ('tertiary', 'minor') ) or (c == 'minor' and not detail and len(n) > 6): continue
+            p = f['properties']; n = name(p)
+            if not n or len(n) > 10: continue
             for ln in geoms(f)[1]:
-                q = self.pts(tx, ty, ext, ln, ox, oy, k)
-                i = 0
-                while i < len(q) - 1:   # 往後接，方向差不多就算同一段
+                q = self.pts(tx, ty, ext, ln, ox, oy, k); i = 0
+                while i < len(q) - 1:
                     j = i + 1; a0 = math.atan2(q[j][1] - q[i][1], q[j][0] - q[i][0])
                     while j + 1 < len(q) and abs(math.atan2(q[j + 1][1] - q[j][1], q[j + 1][0] - q[j][0]) - a0) < .25: j += 1
                     (x1, y1), (x2, y2) = q[i], q[j]; seg = math.hypot(x2 - x1, y2 - y1)
-                    if seg > named.get((n, c), (0,))[0]: named[(n, c)] = (seg, x1, y1, x2, y2, c)
+                    if seg > d.textlength(n, font=F(sz, 'Bold')) + sz * 2:
+                        dd = near((x1 + x2) / 2, (y1 + y2) / 2)
+                        if dd < named.get(n, (1e9,))[0]: named[n] = (dd, x1, y1, x2, y2)
                     i = j
-        for (n, c), (seg, x1, y1, x2, y2, _) in sorted(named.items(), key=lambda kv: (kv[0][1] not in MAJOR, -kv[1][0])):
-            sz = int(fs * (.95 if c in MAJOR else .82))
-            if seg < d.textlength(n, font=F(sz, 'Bold')) + sz: continue
-            mx, my = (x1 + x2) / 2, (y1 + y2) / 2
-            if not (sz < mx < Wp - sz and sz < my < Hp - sz): continue
-            ang = -math.degrees(math.atan2(y2 - y1, x2 - x1))
-            if ang > 90: ang -= 180
-            if ang < -90: ang += 180
-            label(n, mx, my, sz, C['lab'], ang)
-        # 地標：學校、廟、醫院、派出所、便利商店…，離走失點近的優先
-        if detail or wm < 4000:
-            pois = []
-            for tx, ty, ext, f in self.feats.get('poi', []):
-                p = f['properties']; n = name(p); c = p.get('class')
-                if not n or len(n) > 12 or c not in POI_ICON: continue
-                if c in ('grocery', 'shop') and p.get('subclass') not in SHOP_OK: continue
-                kind, gs = geoms(f)
-                if kind != 'pt': continue
-                x, y = self.pts(tx, ty, ext, gs[0], ox, oy, k)[0]
-                dist = math.hypot(x - Wp / 2, y - Hp * .47) * mpp
-                pois.append((dist, n, c, x, y))
-            pois.sort()
-            if detail: self.nearby = list(dict.fromkeys(n for dist, n, c, x, y in pois if dist < 900))[:12]
-            seen = set()
-            shown = 0
-            for dist, n, c, x, y in pois:
-                if shown >= (22 if detail else 10): break
-                if not (0 < x < Wp and 0 < y < Hp) or n in seen: continue
-                ch, col = POI_ICON[c]; sz = int(fs * .82); r = sz * .62
-                f = F(sz, 'Bold'); tw = d.textlength(n, font=f)
-                b = (x - r - 4, y - r - 4, x + r + 12 + tw + sz * .3, y + r + 4)
-                if b[2] > Wp - 10 or b[0] < 10 or not free(b): continue
-                d.ellipse([x - r - 3, y - r - 3, x + r + 3, y + r + 3], fill=C['halo'])
-                d.ellipse([x - r, y - r, x + r, y + r], fill=col)
-                d.text((x, y + 1), ch, font=F(int(r * 1.15), 'Black'), fill=(255, 255, 255), anchor='mm')
-                d.text((x + r + 10, y), n, font=f, fill=C['lab'], anchor='lm', stroke_width=max(3, sz // 8), stroke_fill=C['halo'])
-                boxes.append(b); shown += 1; seen.add(n)
+        done = 0
+        for n, (dd, x1, y1, x2, y2) in sorted(named.items(), key=lambda kv: kv[1][0]):
+            if done >= 3: break
+            f = F(sz, 'Bold'); tw = d.textlength(n, font=f); pad = sz * .4
+            lay = Image.new('RGBA', (int(tw + pad * 2), int(sz * 1.3 + pad * 2)), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+            ld.text((pad, pad), n, font=f, fill=C['lab'], stroke_width=stroke, stroke_fill=C['halo'])
+            ang = -math.degrees(math.atan2(y2 - y1, x2 - x1)); ang = ang - 180 if ang > 90 else ang + 180 if ang < -90 else ang
+            lay = lay.rotate(ang, expand=True, resample=Image.BICUBIC)
+            mx, my = (x1 + x2) / 2, (y1 + y2) / 2; bx = (mx - lay.width / 2, my - lay.height / 2, mx + lay.width / 2, my + lay.height / 2)
+            if not free(bx): continue
+            img.paste(lay, (int(bx[0]), int(bx[1])), lay); boxes.append(bx); done += 1
+        # 地標：最近的 4 個，同一個顏色的小圓圈＋一個字
+        pois = []
+        for tx, ty, ext, f in self.feats.get('poi', []):
+            p = f['properties']; n = name(p); c = p.get('class')
+            if not n or len(n) > 12 or c not in POI_ICON: continue
+            if c in ('grocery', 'shop') and p.get('subclass') not in SHOP_OK: continue
+            kind, gs = geoms(f)
+            if kind != 'pt': continue
+            x, y = self.pts(tx, ty, ext, gs[0], ox, oy, k)[0]; pois.append((near(x, y), n, c, x, y))
+        pois.sort()
+        self.nearby = list(dict.fromkeys(n for dd, n, c, x, y in pois if dd < 900))[:12]
+        shown, seen = 0, set()
+        for dd, n, c, x, y in pois:
+            if shown >= 4: break
+            if n in seen: continue
+            ch = POI_ICON[c][0]; r = sz * .66; f = F(sz, 'Bold'); tw = d.textlength(n, font=f)
+            b = (x - r - 6, y - r - 6, x + r + 14 + tw + 8, y + r + 6)
+            if not free(b): continue
+            d.ellipse([x - r - 4, y - r - 4, x + r + 4, y + r + 4], fill=C['halo'])
+            d.ellipse([x - r, y - r, x + r, y + r], fill=C['poi'])
+            d.text((x, y + 1), ch, font=F(int(r * 1.15), 'Black'), fill=(255, 255, 255), anchor='mm')
+            d.text((x + r + 14, y), n, font=f, fill=C['lab'], anchor='lm', stroke_width=stroke, stroke_fill=C['halo'])
+            boxes.append(b); shown += 1; seen.add(n)
+        # 地名：最近的 1 個
+        rank = {'village': 2, 'suburb': 2, 'quarter': 3, 'neighbourhood': 4, 'hamlet': 4}
+        places = []
+        for tx, ty, ext, f in self.feats.get('place', []):
+            p = f['properties']; n = name(p)
+            if not n or p.get('class') not in rank: continue
+            kind, gs = geoms(f)
+            if kind == 'pt': x, y = self.pts(tx, ty, ext, gs[0], ox, oy, k)[0]; places.append((near(x, y), n, x, y))
+        for dd, n, x, y in sorted(places)[:3]:
+            f = F(int(sz * 1.1), 'Black'); tw = d.textlength(n, font=f); th = sz * 1.4
+            b = (x - tw / 2 - 10, y - th / 2, x + tw / 2 + 10, y + th / 2)
+            if not free(b): continue
+            d.text((x, y), n, font=f, fill=mix(C['lab'], C['land'], .25), anchor='mm', stroke_width=stroke, stroke_fill=C['halo']); boxes.append(b); break
         return img
 
     def render(self, view_m):
@@ -469,6 +445,19 @@ class StreetMap:
             a = 1 if i == 0 else clamp((wm - view_m) / (wm * .25))   # 拉近到這張圖範圍內，慢慢換成更細的圖
             out = fr if out is None or a >= 1 else Image.blend(out, fr, a)
         return out.convert('RGBA')
+
+def spotlight(img, L, u):
+    """走失點周圍亮、四周慢慢淡掉（越拉近越明顯），視線自然集中在紅色標記"""
+    k = ('spot', L['name'])
+    if k not in _SH:
+        m = Image.new('L', (W // 4, H // 4)); md = m.load()
+        for y in range(H // 4):
+            for x in range(W // 4):
+                r = math.hypot((x * 4 - W / 2) / (W * .62), (y * 4 - H * .47) / (H * .5))
+                md[x, y] = int(255 * clamp((r - .35) / .75) ** 1.6)
+        _SH[k] = m.resize((W, H), Image.BILINEAR)
+    base = Image.new('RGBA', (W, H), MAPC[L['name']]['land'] + (255,))
+    return Image.composite(base, img, _SH[k].point(lambda v: int(v * (.35 + .4 * u))))
 
 def panel(img, L, top=430, bot=460):
     """地圖上下加一層漸層底色，標題和地名才不會被街道干擾"""
@@ -567,6 +556,7 @@ def build(c, photos, out, look=None, seed=None):
                 u = ease2((t - (T1 - .6)) / (dur - 3.6 - (T1 - .6)))
                 view = math.exp(lerp(math.log(st.layers[0][0]), math.log(760), u))
                 sm = st.render(view); a = ease2((t - (T1 - .6)) / 1.8)   # 換成街道地圖慢慢淡入，不會一閃
+                sm = spotlight(sm, L, u)
                 img = sm if a >= 1 else Image.blend(img, sm, a)
                 px, py = W / 2, H * .47
             if st:
