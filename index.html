@@ -3343,11 +3343,11 @@ html.v9 body[data-route="home"]{background:#FFF6EE}
 .h9ht{position:relative;z-index:3;padding-top:20px}
 .h9t{margin:0;font-size:27px;line-height:1.25;font-weight:900;letter-spacing:.02em;color:var(--ink)}
 .h9sw{display:block;width:110px;height:14px;margin:2px 0 0 6px;color:var(--acc)}
-.h9s{margin:10px 0 0;font-size:13.5px;color:var(--ink2)}.h9s b{color:var(--acc);font-weight:900;font-size:16px}
-.h9pets{position:absolute;z-index:2;right:-6px;bottom:-2px;width:68%;max-width:290px;height:auto}
+.h9s{margin:10px 0 0;font-size:13.5px;line-height:1.55;color:var(--ink2);max-width:44%}.h9s b{color:var(--acc);font-weight:900;font-size:16px}
+.h9pets{position:absolute;z-index:2;right:-4px;bottom:-2px;width:57%;max-width:250px;height:auto}
 .h9blob{position:absolute;z-index:1;border-radius:50%}
 .h9blob.b1{left:-50px;bottom:-60px;width:220px;height:140px;background:#FCD9C0;border-radius:60% 40% 0 0/80% 70% 0 0}
-.h9blob.b2{right:-30px;top:34px;width:120px;height:150px;background:#D9E8C6;border-radius:50% 50% 0 0/60% 60% 0 0}
+.h9blob.b2{right:-20px;top:46px;width:150px;height:180px;background:#D9E8C6;border-radius:50% 50% 0 0/60% 60% 0 0}
 .h9glow{display:none}
 .h9heart{position:absolute;z-index:3;left:44%;top:112px;width:22px;height:22px;color:#F2A27B;transform:rotate(-12deg)}
 .h9spark{position:absolute;z-index:3;right:46%;top:44px;width:22px;height:22px;color:var(--acc);transform:rotate(18deg)}
@@ -5739,13 +5739,13 @@ async function renderHomeV9(){const _n=navId;
       <div class="h9ht">
         <p class="h9t">一起幫毛孩回家</p>
         <svg class="h9sw" viewBox="0 0 120 14" aria-hidden="true"><path d="M3 10c30-7 70-9 114-5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
-        <p class="h9s">全台 <b id="h9n">…</b> 隻毛孩在等回家</p>
+        <p class="h9s">全台 <b id="h9n">…</b> 隻毛孩<br>正在等回家</p>
       </div>
       <svg class="h9heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-8.8-8.6C1.8 8.2 3.8 5 7 5c2 0 3.4 1 5 2.8C13.6 6 15 5 17 5c3.2 0 5.2 3.2 3.8 6.4C19 15.6 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
       <svg class="h9spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14 3 17M12 9V4M18 14l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
       <img class="h9pets" src="art/ui/hero-pets.webp" alt="" width="640" height="494">
     </section>
-    <form class="h9search" id="h9f" role="search"><span class="h9si">${ic('search')}</span><input type="search" id="h9q" enterkeyhint="search" placeholder="搜尋走失的毛孩（名稱、品種、地區…）" aria-label="搜尋走失的毛孩"><a href="#/photo" class="h9cam" aria-label="用照片找毛孩">${ic('camera')}</a></form>
+    <form class="h9search" id="h9f" role="search"><span class="h9si">${ic('search')}</span><input type="search" id="h9q" enterkeyhint="search" placeholder="搜尋走失的毛孩（名字、地區）" aria-label="搜尋走失的毛孩"><a href="#/photo" class="h9cam" aria-label="用照片找毛孩">${ic('camera')}</a></form>
     <nav class="h9q" aria-label="快速功能">
       ${Q('#/new','q1',ic('paw'),'我的毛孩<br>走失了')}${Q('#/seen','q2',ic('eye'),'我看到<br>毛孩')}${Q('#/lost?near=1','q3',ic('pin'),'我家<br>附近')}${Q('#/adopt','q4',ic('heart'),'領養')}
     </nav>
