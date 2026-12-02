@@ -3283,7 +3283,7 @@ html[data-theme=dark] .ha-box{background:#3B1C17;color:#F8D9D3}html[data-theme=d
 /* ===== v9 新介面（預覽中：html.v9 才生效） ===== */
 html.v9{--paper:#FFF8F3;--sheet:#FFFFFF;--ink:#2B2320;--ink-2:#5C504A;--ink-3:#7D6F67;--line:#F1E3D8;--red:#E8692C;--red-ink:#B4481A;--red-fill:#E8692C;--red-soft:#FDE9DD;--brand:#E8692C;--beige:#FBEFE6;--lift:0 1px 0 rgba(150,80,40,.04),0 10px 24px -14px rgba(150,80,40,.35);--r-card:20px}
 html.v9 body{background:#FFF8F3}
-.v9hero,.v9duo{display:none}
+.v9hero,.v9duo,.v9info,.v9sec{display:none}
 @media (max-width:760px){
 html.v9 .v9hero{display:block;position:relative;margin:4px -16px 0;padding:6px 16px 0;text-align:center;background:linear-gradient(180deg,#FFF8F3 0%,#FDE6D6 100%);border-radius:0 0 28px 28px;overflow:hidden}
 html.v9 .v9h-t{margin:4px 0 0;font-size:26px;font-weight:900;color:#3A2A22;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:6px}
@@ -3307,7 +3307,7 @@ html.v9 .xfeed[data-v="grid"] .ccard .loc .ico{color:#E8692C}
 html.v9 .xfeed[data-v="grid"] .ccard .band{top:auto!important;bottom:10px!important;left:10px!important;background:#E8692C!important;color:#fff!important;border-radius:999px!important;padding:4px 10px!important;font-size:12px!important;font-weight:700}
 html.v9 .xfeed[data-v="grid"] .ccard .band::before{display:none!important}
 html.v9 .xfeed[data-v="grid"] .ccard .band.found{background:#1F9D6E!important}
-html.v9 .xfeed[data-v="grid"] .ccard .sexm{color:inherit!important;background:none!important}
+html.v9 .xfeed[data-v="grid"] .ccard .sexm{color:#3B82D6!important;background:none!important;padding:0!important}
 html.v9 .xfeed[data-v="grid"] .ccard.nopic .ph.noimg{position:relative!important;height:auto!important}
 html.v9 .xfeed[data-v="grid"] .xheart{background:rgba(255,255,255,.92)!important}
 /* 協尋頁 */
@@ -3327,6 +3327,28 @@ html.v9 .bigbtn .bb-t small{color:var(--ink-3)!important}
 html.v9 .bigbtn .bb-ic.bb-art{background:#FFF1E7!important}
 html.v9 .v9duo{display:block;width:62%;max-width:240px;height:auto;margin:0 auto 4px}
 html.v9 .v9duo+h1{text-align:center}
+html.v9 .v9info{display:block;background:#fff;border-radius:24px;padding:18px 18px 16px;margin:14px 0 0;box-shadow:0 10px 24px -16px rgba(150,80,40,.4)}
+html.v9 .poster-head,html.v9 .pad-bottom>h1,html.v9 .meta-line{display:none!important}
+html.v9 .v9pill{display:inline-block;background:#E8692C;color:#fff;font-weight:800;font-size:14px;padding:5px 14px;border-radius:999px}
+html.v9 .v9pill.found{background:#1F9D6E}html.v9 .v9pill.closed{background:#8A7E76}
+html.v9 .v9name{margin:10px 0 2px;font-size:30px;font-weight:900;line-height:1.2;color:#2B2320}
+html.v9 .v9sx{font-size:24px;font-weight:700}.v9sx.m{color:#3B82D6}.v9sx.f{color:#E0628F}
+html.v9 .v9loc{margin:0;color:#5C504A;font-size:15px;display:flex;align-items:center;gap:4px}
+html.v9 .v9loc .ico,html.v9 .v9blk b .ico,html.v9 .v9ri .ico{color:#E8692C}
+html.v9 .v9blk{border-top:1px solid #F3E7DE;margin-top:14px;padding-top:12px}
+html.v9 .v9blk>b{display:flex;align-items:center;gap:6px;font-size:15px}
+html.v9 .v9chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+html.v9 .v9chips span{background:#FFF3EA;color:#5C3B26;border-radius:999px;padding:6px 12px;font-size:13.5px}
+html.v9 .v9row{display:flex;gap:10px;align-items:flex-start}
+html.v9 .v9row b{display:block;font-size:15px}html.v9 .v9row small{color:#5C504A;font-size:14px}
+html.v9 .v9ri{width:32px;height:32px;border-radius:10px;background:#FFF3EA;display:grid;place-items:center;flex:none}
+html.v9 .xstats>div,html.v9 .xstats>button{border-radius:18px!important;box-shadow:0 8px 20px -16px rgba(150,80,40,.45)!important;border:0!important}
+html.v9 .v9sec{display:flex;align-items:baseline;justify-content:space-between;margin:14px 2px 10px}html.v9 .v9sec b{display:flex;align-items:center;gap:5px;font-size:18px;font-weight:800}html.v9 .v9sec b .ico{color:#E8692C}html.v9 .v9sec span{font-size:13px;color:#7D6F67}
+/* 底部選單：白底、圓角、加號下有字 */
+html.v9 .tabbar{background:#fff!important;border-top:0!important;box-shadow:0 -6px 24px -12px rgba(150,80,40,.35)!important;border-radius:22px 22px 0 0}
+html.v9 .tabbar a.on{color:#E8692C!important}
+html.v9 .tabbar .tb-add svg,html.v9 .tabbar .tb-add .ico{background:#E8692C!important}
+
 }
 </style>
 </head>
@@ -5575,7 +5597,7 @@ async function renderHomeMob(){const _n=navId;
     <div id="fActive" class="xactive"></div>
   </div>
   <div class="hidden" aria-hidden="true"><div id="lostFilters"></div><div id="tabs"><button data-t="lost"></button><button data-t="found"></button><button data-t="map"></button></div><button id="btnNear"></button><p id="nearInfo"></p><span id="cLost"></span><span id="cFound"></span><button type="button" id="xSort" tabindex="-1"><b id="xCnt"></b><span id="xSortT"></span></button></div>
-  ${mineMiniHTML()}<div class="xfeed" id="xFeed" data-v="${V}"><div id="list" class="grid">${skel(4)}</div></div>
+  ${mineMiniHTML()}<div class="v9sec" aria-hidden="true"><b>${ic('pin')} 最新走失的毛孩</b><span>點照片看詳細</span></div><div class="xfeed" id="xFeed" data-v="${V}"><div id="list" class="grid">${skel(4)}</div></div>
   <div class="stats hidden" id="stats"></div><a class="hidden" id="heroPoster"></a>
   <label class="xcam" id="xCam"><input type="file" id="xCamIn" accept="image/*" capture="environment" class="sr-only" aria-label="一鍵拍照：直接打開相機拍毛孩，看有沒有人在找毛孩">${ic('camera')}<span>一鍵拍照</span></label>`;
   {const xc=$('#xCam');if(xc){const f=()=>{if(!xc.isConnected){removeEventListener('scroll',f);return}xc.classList.toggle('mini',scrollY>160)};addEventListener('scroll',f,{passive:true})}}
@@ -6072,6 +6094,19 @@ async function loadMapAll(el){const my=listSeq;
   if(window.xListDone)xListDone(pts.length,100000);
   if(!pts.length)toast('目前地圖上沒有資料');
 }
+function v9CaseInfo(c){
+  const sx=c.sex==='male'?'<span class="v9sx m" aria-label="男生">♂</span>':c.sex==='female'?'<span class="v9sx f" aria-label="女生">♀</span>':'';
+  const pill=c.status==='searching'?`協尋中・第 ${daysSince(c.lost_at)} 天`:c.status==='found'?'已平安回家':'協尋已結束';
+  const base=[c.colour&&c.breed?c.colour+c.breed:(c.breed||c.colour),SIZE[c.size]&&SIZE[c.size]+sp(c.species).unit,c.age_text].filter(Boolean);
+  const feat=String(c.features||'').split(/[、，,；;。\n]/).map(x=>x.trim()).filter(x=>x&&x.length<=10).slice(0,5);
+  const chips=[...base,...feat,c.has_chip?'有晶片':''].filter(Boolean);
+  return `<section class="v9info" aria-hidden="true">
+    <span class="v9pill ${c.status}">${esc(pill)}</span>
+    <p class="v9name">${esc(c.name||'')} ${sx}</p>
+    <p class="v9loc">${ic('pin')} ${esc(locFull(c))}</p>
+    ${chips.length?`<div class="v9blk"><b>${ic('star')} 毛孩特徵</b><div class="v9chips">${chips.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
+    <div class="v9blk v9row"><span class="v9ri">${ic('calendar')}</span><span><b>走失時間</b><small>${esc(fmtDate(c.lost_at))}${c.source==='moa'?'':' '+esc(fmtDT(c.lost_at).split(' ')[1]||'')}（約 ${daysSince(c.lost_at)} 天前）</small></span></div>
+  </section>`}
 function cardHTML(c){
   if(userHidden(c))return '';   // 使用者自己檢舉／封鎖過的不顯示
   const ph=c.photos?.[0];
@@ -6295,6 +6330,7 @@ async function renderCase(id){const _n=navId;
     ${false?`<span class="tag blue">尋獲獎金 NT$${c.reward.toLocaleString()}</span>`:''}${c.source==='moa'?'<span class="tag">農業部申報</span>':''}
   </div>
   <h1>${c.status==='found'?'平安回家':sp(c.species).poster}｜${esc(c.name)}</h1>
+  ${v9CaseInfo(c)}
   <p class="muted meta-line"><span class="mu">${ic("pin")} ${esc(locFull(c))}</span> <span class="mu">走失於 ${fmtDate(c.lost_at)}${c.source==='moa'?'':' '+fmtDT(c.lost_at).split(' ')[1]}</span></p>
   <div class="xstats"${c.status==='found'?' hidden':''}><div><small>目擊回報</small><b>${c.sighting_count||0}<span>次</span></b></div><div><small>晶片</small><b>${c.has_chip?'有':'不確定'}</b></div>${c.status==='searching'?`<button type="button" class="xs-clue" id="clueStat" hidden><small>線索留言</small><b><i id="clueN">0</i><span>則 ›</span></b></button>`:''}${c.reward>0?`<div class="rw"><small>懸賞</small><b>$${c.reward.toLocaleString()}</b></div>`:''}</div>
   ${c.source==='moa'?`<details class="notice moa"><summary><b>農業部遺失申報</b>看到毛孩請直接打給飼主 ›</summary>飼主在農業部寵物登記網申報走失，沒有使用汪喵回家。看到毛孩最快的方式是直接打電話給飼主；不方便打電話的話，也可以回報目擊位置，由汪喵回家確認後打電話轉告飼主。地圖上標的是走失地區的大概位置。</details>`:''}
