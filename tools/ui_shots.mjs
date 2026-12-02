@@ -13,7 +13,12 @@ for (const [name, opt] of [["m", { ...devices["iPhone 13"] }], ["d", { viewport:
     await page.goto(BASE + r, { waitUntil: "networkidle", timeout: 45000 }).catch(() => {});
     await page.waitForTimeout(2500);
     if (r === "#/") { await page.click('[aria-label="格狀"]').catch(() => {}); await page.waitForTimeout(1500); }
-    await page.screenshot({ path: `shots/${tag}-${name}-${String(i++).padStart(2, "0")}-${r.replace(/[#\/]+/g, "_").slice(0, 30) || "home"}.jpg`, fullPage: name === "m", type: "jpeg", quality: 70 });
+    const nm = `shots/${tag}-${name}-${String(i++).padStart(2, "0")}-${r.replace(/[#\/]+/g, "_").slice(0, 30) || "home"}`;
+    if (process.env.VIEW === "1" && name === "m") {
+      await page.screenshot({ path: nm + "-a.jpg", type: "jpeg", quality: 75 });
+      await page.mouse.wheel(0, 700); await page.waitForTimeout(1500);
+      await page.screenshot({ path: nm + "-b.jpg", type: "jpeg", quality: 75 });
+    } else await page.screenshot({ path: nm + ".jpg", fullPage: name === "m", type: "jpeg", quality: 70 });
   }
   for (const p of extra) {
     await page.goto(BASE + p, { waitUntil: "networkidle", timeout: 45000 }).catch(() => {});

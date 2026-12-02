@@ -5,6 +5,7 @@ on:
       tag: { description: "檔名前綴", required: false, default: "before" }
       base: { description: "網址（可加 ?v9=1）", required: false, default: "https://wangmiaotw.com/" }
       routes: { description: "路徑（逗號分隔，空白＝預設）", required: false, default: "" }
+      view: { description: "1＝手機只截畫面＋往下捲一次", required: false, default: "" }
 permissions:
   contents: write
 jobs:
@@ -16,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm i --no-save playwright@1.48.2 && npx playwright install --with-deps chromium
-      - run: mkdir -p shots && TAG="${{ github.event.inputs.tag }}" BASE="${{ github.event.inputs.base }}" ROUTES_IN="${{ github.event.inputs.routes }}" node tools/ui_shots.mjs
+      - run: mkdir -p shots && TAG="${{ github.event.inputs.tag }}" BASE="${{ github.event.inputs.base }}" ROUTES_IN="${{ github.event.inputs.routes }}" VIEW="${{ github.event.inputs.view }}" node tools/ui_shots.mjs
       - run: |
           cd shots && git init -q && git checkout -q -b ui-shots && git add . && git -c user.name=ci -c user.email=ci@wangmiaotw.com commit -qm "shots ${{ github.event.inputs.tag }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ui-shots
