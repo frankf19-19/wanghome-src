@@ -520,7 +520,7 @@ VOICE = os.environ.get('REEL_VOICE', 'zh-TW-HsiaoChenNeural')
 def tts(text, path):
     try:
         import asyncio, edge_tts
-        async def go(): await edge_tts.Communicate(text, VOICE, rate='-8%', pitch='-2Hz').save(path)
+        async def go(): await edge_tts.Communicate(text, VOICE, rate='-3%', pitch='-2Hz').save(path)
         asyncio.run(go())
         dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path], capture_output=True, text=True).stdout.strip())
         return dur if dur > .3 else None
@@ -607,7 +607,7 @@ def build(c, photos, out, look=None, seed=None):
             else: voice = {}; break
     LEAD = {'hook': .5, 'map': 1.4, 'look': .6, 'todo': .6, 'call': .6}
     if voice:   # 每段至少要唸得完，唸完再留一點時間看
-        order = [(k, max(d, LEAD[k] + voice[k][1] + (1.0 if k != 'map' else 2.2))) for k, d in order]
+        order = [(k, max(d, LEAD[k] + voice[k][1] + (.75 if k != 'map' else 1.8))) for k, d in order]
         starts = []; t0 = 0
         for k, dur in order: starts.append(t0); t0 += dur
         total = t0
@@ -742,7 +742,11 @@ def render(frame, total, out, music, voice=None):
     def dec(path):
         raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
         return np.frombuffer(raw, np.float32).reshape(-1, 2)
-    mus = np.zeros((N, 2), np.float32); m = dec(music)[:N]; mus[:len(m)] = m
+    mus = np.zeros((N, 2), np.float32); m = dec(music)
+    if len(m) < N:   # 音樂不夠長：接一次，接縫用 3 秒交叉淡化
+        xf = int(3 * SR); a_ = m[:-xf]; b_ = m[-xf:] * np.linspace(1, 0, xf)[:, None] + m[:xf] * np.linspace(0, 1, xf)[:, None]
+        m = np.concatenate([a_, b_, m[xf:]])
+    m = m[:N]; mus[:len(m)] = m
     vo = np.zeros((N, 2), np.float32); on = np.zeros(N, np.float32)
     for st_, vp in (voice or []):
         v = dec(vp); i = int(st_ * SR); j = min(N, i + len(v))
