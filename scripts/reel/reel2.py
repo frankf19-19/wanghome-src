@@ -370,7 +370,9 @@ class StreetMap:
                         for x, y in (q[0], q[-1]): d.ellipse([x - ww / 2, y - ww / 2, x + ww / 2, y + ww / 2], fill=cc)
         # ---- 字：路名、地名、地標；彼此不重疊
         boxes = []
+        fx = (Wp / 2 - 760 / mpp / 2, Wp / 2 + 760 / mpp / 2) if detail else None   # 最後停住的畫面左右邊
         def free(b):
+            if fx and any(b[0] < e < b[2] for e in fx): return False
             for o in boxes:
                 if b[0] < o[2] and b[2] > o[0] and b[1] < o[3] and b[3] > o[1]: return False
             return True
@@ -576,7 +578,7 @@ def build(c, photos, out, look=None, seed=None):
             lab = area; anim_text(img, 62, 262, lab, fit(d, lab, 950, 56, 30, 'Bold'), L['hi'], (t - .8) / .7, tmode, shadow=False)
             y = 1560
             if place:
-                lab2 = place + '附近'
+                lab2 = place if place.endswith('附近') else place + '附近'
                 draw_text(img, (W // 2, y), lab2, fit(d, lab2, 960, 60, 32, 'Black'), L['ink'], ease((t - (dur - 3.0)) / .7), False, 'ma'); y += 84
             near = [x for x in (st.nearby if st else []) if x not in place][:3]
             if near:
