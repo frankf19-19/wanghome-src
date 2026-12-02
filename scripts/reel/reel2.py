@@ -258,11 +258,11 @@ def _wpx(lng, lat, z):   # 經緯度 → 世界像素座標（256 像素一格�
     return x, (1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2 * n
 
 MAPC = {   # 每種氣氛的地圖顏色：底、水、綠地、建築、小路、大路、路邊線、字、字的外框
-    'night': dict(land=(30, 38, 48), water=(20, 44, 64), green=(34, 50, 46), bld=(42, 51, 62), minor=(70, 82, 96), major=(196, 150, 92), case=(18, 24, 32), rail=(90, 100, 112), lab=(226, 232, 238), halo=(24, 31, 40), poi=(236, 178, 104)),
-    'paper': dict(land=(245, 239, 227), water=(184, 208, 214), green=(218, 228, 200), bld=(230, 220, 204), minor=(255, 255, 255), major=(248, 214, 150), case=(178, 160, 134), rail=(170, 156, 136), lab=(66, 54, 44), halo=(245, 239, 227), poi=(176, 90, 52)),
-    'mist':  dict(land=(238, 242, 244), water=(168, 198, 214), green=(212, 230, 214), bld=(222, 228, 232), minor=(255, 255, 255), major=(248, 222, 170), case=(150, 168, 180), rail=(150, 164, 174), lab=(30, 48, 60), halo=(238, 242, 244), poi=(48, 104, 136)),
+    'night': dict(land=(30, 38, 52), water=(26, 62, 96), green=(34, 62, 52), bld=(44, 54, 68), minor=(84, 98, 118), major=(236, 174, 92), case=(16, 22, 32), rail=(90, 100, 112), lab=(232, 238, 244), halo=(22, 29, 40), poi=(240, 150, 80)),
+    'paper': dict(land=(247, 243, 235), water=(158, 204, 230), green=(200, 228, 186), bld=(232, 226, 214), minor=(255, 255, 255), major=(255, 210, 128), case=(196, 184, 166), rail=(170, 156, 136), lab=(56, 48, 40), halo=(255, 252, 246), poi=(206, 92, 60)),
+    'mist':  dict(land=(242, 244, 246), water=(150, 200, 236), green=(196, 230, 196), bld=(226, 230, 236), minor=(255, 255, 255), major=(255, 220, 140), case=(184, 194, 206), rail=(150, 164, 174), lab=(30, 44, 58), halo=(255, 255, 255), poi=(52, 120, 200)),
 }
-ROAD_W = {'motorway': 24, 'trunk': 20, 'primary': 17, 'secondary': 14, 'tertiary': 12, 'minor': 8.5, 'service': 5.5, 'track': 3.5, 'path': 2.5}
+ROAD_W = {'motorway': 26, 'trunk': 22, 'primary': 19, 'secondary': 16, 'tertiary': 13.5, 'minor': 10, 'service': 5.5, 'track': 3.5, 'path': 2.5}
 MAJOR = {'motorway', 'trunk', 'primary', 'secondary'}
 # 地標：圖示用一個字放在圓圈裡（校、廟、醫…），一眼看得懂；顏色固定，深淺配色都清楚
 POI_ICON = {'school': ('校', (52, 110, 190)), 'college': ('校', (52, 110, 190)), 'university': ('校', (52, 110, 190)), 'kindergarten': ('幼', (52, 110, 190)),
@@ -350,7 +350,7 @@ class StreetMap:
                 if c in ('rail', 'transit', 'path', 'track', 'service', 'bridleway', 'cycleway', 'ferry', 'aerialway'): continue   # 簡潔：只畫一般道路
                 w = px(ROAD_W.get(c, 8) * (1 if c in MAJOR or c == 'tertiary' else .8))
                 if w < 2 and not casing: w = 2
-                col = C['major'] if c in MAJOR else C['minor'] if c == 'tertiary' else mix(C['land'], C['minor'], .7)
+                col = C['major'] if c in MAJOR else C['minor']
                 for ln in geoms(f)[1]:
                     q = self.pts(tx, ty, ext, ln, ox, oy, k)
                     ww = w + max(2, w // 4) if casing else w; cc = C['case'] if casing else col
@@ -462,7 +462,7 @@ def spotlight(img, L, u):
                 md[x, y] = int(255 * clamp((r - .35) / .75) ** 1.6)
         _SH[k] = m.resize((W, H), Image.BILINEAR)
     base = Image.new('RGBA', (W, H), MAPC[L['name']]['land'] + (255,))
-    return Image.composite(base, img, _SH[k].point(lambda v: int(v * (.35 + .4 * u))))
+    return Image.composite(base, img, _SH[k].point(lambda v: int(v * (.18 + .27 * u))))
 
 def panel(img, L, top=430, bot=460):
     """地圖上下加一層漸層底色，標題和地名才不會被街道干擾"""
@@ -530,7 +530,7 @@ def tts_seq(segs, path):
     """segs：[(文字, 語速, 音高, 句後停頓秒)]。一句一句產生再接起來，語氣比整段一次唸自然、有起伏"""
     try:
         import asyncio, edge_tts, numpy as np
-        SR = 24000; parts = []
+        SR = 24000; parts = []; offs = []; acc = 0
         for i, (txt, rate, pitch, pause) in enumerate(segs):
             tmp = f'{path}.{i}.mp3'
             async def go(): await edge_tts.Communicate(txt, VOICE, rate=rate, pitch=pitch).save(tmp)
@@ -539,10 +539,11 @@ def tts_seq(segs, path):
             a = np.frombuffer(raw, np.float32)
             nz = np.where(np.abs(a) > .01)[0]   # 去掉每句前後多餘的靜音，停頓由我們控制
             if len(nz): a = a[max(0, nz[0] - int(.03 * SR)):nz[-1] + int(.08 * SR)]
+            offs.append(acc / SR); acc += len(a) + int(pause * SR)
             parts += [a, np.zeros(int(pause * SR), np.float32)]; os.remove(tmp)
         x = np.concatenate(parts[:-1]) if parts else np.zeros(1, np.float32)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', path], input=x.astype(np.float32).tobytes(), check=True)
-        return len(x) / SR if len(x) > SR * .3 else None
+        return (len(x) / SR, offs) if len(x) > SR * .3 else None
     except Exception as e:
         print('旁白產生失敗，這支不加旁白：', str(e)[:120], file=sys.stderr); return None
 CN = '零一二三四五六七八九'
@@ -586,7 +587,7 @@ def build(c, photos, out, look=None, seed=None):
         except Exception as e: print('街道地圖拿不到，這支只用縣市地圖：', str(e)[:120], file=sys.stderr)
 
     # 場景：(名稱, 秒數)；地圖可能在特徵前或後
-    order = [('hook', 4.8), ('map', 13.0 if st else 7.0), ('look', 7.2), ('todo', 6.6), ('call', 7.0)]
+    order = [('hook', 4.8), ('map', 7.5 if st else 6.0), ('look', 7.2), ('todo', 6.6), ('call', 7.0)]
     if rnd.random() < .5: order[1], order[2] = order[2], order[1]
     trans = rnd.choice(['fade', 'slide', 'zoom'])
     TR = .6
@@ -627,16 +628,22 @@ def build(c, photos, out, look=None, seed=None):
     voice = {}
     if os.environ.get('REEL_NO_VOICE') != '1':
         for k, txt in lines.items():
-            vp = f'{out}/voice_{k}.wav'; dv = tts_seq(txt, vp)
-            if dv: voice[k] = (vp, dv)
+            vp = f'{out}/voice_{k}.wav'; res = tts_seq(txt, vp)
+            if res: voice[k] = (vp, res[0], res[1])
             else: voice = {}; break
-    LEAD = {'hook': .5, 'map': 1.0, 'look': .6, 'todo': .6, 'call': .6}
+    LEAD = {'hook': .4, 'map': .5, 'look': .5, 'todo': .5, 'call': .5}
     if voice:   # 每段至少要唸得完，唸完再留一點時間看
-        order = [(k, max(d, LEAD[k] + voice[k][1] + (.75 if k != 'map' else 1.8))) for k, d in order]
+        order = [(k, LEAD[k] + voice[k][1] + (1.0 if k != 'map' else 1.6)) for k, d in order]
         starts = []; t0 = 0
         for k, dur in order: starts.append(t0); t0 += dur
         total = t0
     vtrack = [(starts[i] + LEAD[k], voice[k][0]) for i, (k, _) in enumerate(order) if k in voice]
+    DEF = {'hook': [.3, 1.2], 'map': [.6, 1.6, 3.6, 5.0], 'look': [.2] + [1.0 + 1.3 * i for i in range(4)], 'todo': [.2, .9, 2.2, 3.5], 'call': [.4, 1.2, 2.4, 3.4, 4.4]}
+    def sg(k, i):
+        """第 k 段旁白第 i 句開始的秒數（沒有旁白時用預設節奏）"""
+        if k in voice:
+            o = voice[k][2]; return LEAD[k] + o[min(i, len(o) - 1)] + (0 if i < len(o) else 1.0)
+        dl_ = DEF[k]; return dl_[min(i, len(dl_) - 1)]
     todo = rnd.choice([
         [('看到請不要追、不要大聲叫', '容易受驚，越追跑越遠'), ('先拍照，記下時間和地點', '往哪個方向走也很重要'), ('聯絡家人或到汪喵回家回報', '')],
         [('慢慢蹲下，不要追', '大聲叫反而會跑走'), ('拍照、記下在哪裡看到', '時間、方向都是線索'), ('馬上告訴家人', '電話或汪喵回家都可以')],
@@ -651,47 +658,51 @@ def build(c, photos, out, look=None, seed=None):
             draw_text(img, (60, 222), area + (' ' + place if place else ''), fit(ImageDraw.Draw(img), area + ' ' + place, 960, 46, 30, 'Bold'), (255, 255, 255), ease((t + .2) / .5))
             d = ImageDraw.Draw(img); fn = fit(d, f'找{full}', 960, 190, 90, 'Black')
             nb = fn.getbbox(f'找{full}')[3]; y0 = 1360
-            anim_text(img, 60, y0, f'找{full}', fn, (255, 255, 255), (t + .25) / .6, 'up' if tmode == 'type' else tmode)
-            anim_text(img, 64, y0 + nb + 34, who, fit(d, who, 950, 56, 32, 'Bold'), (255, 255, 255), (t - .7) / .6, tmode)
-            anim_text(img, 64, y0 + nb + 120, hook_sub, fit(d, hook_sub, 950, 46, 28, 'Medium'), (255, 226, 190), (t - 1.4) / .6, tmode)
+            anim_text(img, 60, y0, f'找{full}', fn, (255, 255, 255), (t - sg('hook', 0) + .2) / .5, 'up' if tmode == 'type' else tmode)
+            anim_text(img, 64, y0 + nb + 34, who, fit(d, who, 950, 56, 32, 'Bold'), (255, 255, 255), (t - sg('hook', 1) + .1) / .5, tmode)
+            anim_text(img, 64, y0 + nb + 120, hook_sub, fit(d, hook_sub, 950, 46, 28, 'Medium'), (255, 226, 190), (t - sg('hook', 1) - .6) / .5, tmode)
             return img
         if k == 'map':
-            T1 = 4.6   # 全島 → 縣市 → 鄉鎮（慢慢拉近）
-            if t < T1 + 1.2 or not st:
-                img, px, py = mp.render(clamp(t / (T1 if st else dur - 2.5)))
-            if st and t > T1 - .6:
-                u = ease2((t - (T1 - .6)) / (dur - 3.6 - (T1 - .6)))
+            T1 = 1.6                                   # 全島 → 縣市 → 鄉鎮：快速帶過
+            Zend = max(3.4, sg('map', 2) - .1)         # 唸到詳細地點時，剛好拉近到街道
+            if t < T1 + .9 or not st:
+                img, px, py = mp.render(clamp(t / (T1 if st else Zend)))
+            if st and t > T1 - .4:
+                u = ease2((t - (T1 - .4)) / (Zend - (T1 - .4)))
                 view = math.exp(lerp(math.log(st.layers[0][0]), math.log(760), u))
-                sm = st.render(view); a = ease2((t - (T1 - .6)) / 1.8)   # 換成街道地圖慢慢淡入，不會一閃
+                sm = st.render(view); a = ease2((t - (T1 - .4)) / .9)
                 sm = spotlight(sm, L, u)
                 img = sm if a >= 1 else Image.blend(img, sm, a)
                 px, py = W / 2, H * .47
             if st:
-                panel(img, L, 430, 560)
+                panel(img, L, 430, 600)
                 if t > T1: draw_text(img, (W - 40, H - 52), '地圖 © OpenStreetMap', F(22, 'Medium'), L['mut'], ease((t - T1) / .6), False, 'ra')
-            pin(img, px, py, L, (t - (dur - 3.8)) / .7, (t * .45) % 1, (t - (dur - 3.0)) / .5)
-            if st: scalebar(img, L, 760, ease((t - (dur - 2.8)) / .6))
+            pin(img, px, py, L, (t - (Zend - .5)) / .6, (t * .45) % 1, (t - Zend - .2) / .5)
+            if st: scalebar(img, L, 760, ease((t - Zend - .6) / .6))
             d = ImageDraw.Draw(img)
-            anim_text(img, 60, 150, '在這裡走失', F(84, 'Black'), L['ink'], (t - .2) / .7, tmode, shadow=False)
-            lab = area; anim_text(img, 62, 262, lab, fit(d, lab, 950, 56, 30, 'Bold'), L['hi'], (t - .8) / .7, tmode, shadow=False)
-            if place:   # 詳細地點：一開始就出現，整段都留著
+            anim_text(img, 60, 150, '在這裡走失', F(84, 'Black'), L['ink'], (t - .1) / .5, tmode, shadow=False)
+            wl = when
+            anim_text(img, 62, 262, area, fit(d, area, 950, 56, 30, 'Bold'), L['hi'], (t - sg('map', 1) + .1) / .5, 'fade', shadow=False)
+            anim_text(img, 62, 336, wl + ' 走失', fit(d, wl + ' 走失', 950, 40, 26, 'Medium'), L['mut'], (t - sg('map', 0) + .1) / .5, 'fade', shadow=False)
+            y = 1440
+            if place:   # 詳細地點：唸到的時候放大出現在下方，一直留到這段結束
                 lab2 = place if place.endswith('附近') else place + '附近'
-                anim_text(img, 62, 338, lab2, fit(d, lab2, 950, 52, 30, 'Black'), L['ink'], (t - 1.2) / .7, 'fade', shadow=False)
-            y = 1600
+                fp = fit(d, lab2, 980, 78, 40, 'Black')
+                anim_text(img, W // 2, y, lab2, fp, L['ink'], (t - sg('map', 2) + .1) / .5, 'up', shadow=False, anchor='ma'); y += fp.size + 34
             near = [x for x in (st.nearby if st else []) if x not in place][:3]
             if near:
                 lab3 = '附近地標：' + '、'.join(near)
-                draw_text(img, (W // 2, y), lab3, fit(d, lab3, 980, 42, 28, 'Bold'), L['hi'], ease((t - (dur - 2.4)) / .7), False, 'ma'); y += 66
-            draw_text(img, (W // 2, y), '住附近的朋友，出門多留意一下', F(38, 'Medium'), L['mut'], ease((t - (dur - 1.8)) / .7), False, 'ma')
+                draw_text(img, (W // 2, y), lab3, fit(d, lab3, 980, 42, 28, 'Bold'), L['hi'], ease((t - sg('map', 2) - .8) / .6), False, 'ma'); y += 66
+            draw_text(img, (W // 2, y), '住附近的朋友，出門多留意一下', F(38, 'Medium'), L['mut'], ease((t - sg('map', 3) + .1) / .6), False, 'ma')
             return img
         if k == 'look':
             img = darken(shots[1].at(p), .5, .6).convert('RGBA')
-            draw_text(img, (60, 150), t_look, fit(ImageDraw.Draw(img), t_look, 960, 96, 50, 'Black'), (255, 255, 255), ease((t - .1) / .5))
+            draw_text(img, (60, 150), t_look, fit(ImageDraw.Draw(img), t_look, 960, 96, 50, 'Black'), (255, 255, 255), ease((t - sg('look', 0) + .3) / .5))
             locl = f"在{area}{(' ' + place) if place else ''}走失"
             draw_text(img, (62, 272), locl, fit(ImageDraw.Draw(img), locl, 950, 40, 26, 'Bold'), (255, 226, 190), ease((t - .3) / .5))
             y = 1080 if len(look_notes) >= 3 else 1220
             for i, (big, small) in enumerate(look_notes):
-                h = chip(img, 60, y, big, small, L, (t - .9 - i * 1.3) / .6) or (120 + (52 if small else 0))
+                h = chip(img, 60, y, big, small, L, (t - sg('look', i + 1) + .15) / .5) or (120 + (52 if small else 0))
                 y += h + 26
             return img
         if k == 'todo':
@@ -700,7 +711,7 @@ def build(c, photos, out, look=None, seed=None):
             ink = L['ink'] if L['name'] != 'night' else (255, 255, 255)
             draw_text(img, (60, 160), t_todo, fit(ImageDraw.Draw(img), t_todo, 960, 96, 50, 'Black'), ink, ease((t - .05) / .45), False)
             for i, (a, b) in enumerate(todo):
-                q = (t - .7 - i * 1.4) / .6; y = 520 + i * 330
+                q = (t - sg('todo', i + 1) + .15) / .5; y = 520 + i * 330
                 if q <= 0: continue
                 lay = Image.new('RGBA', (W, 300), (0, 0, 0, 0)); dd = ImageDraw.Draw(lay)
                 dd.ellipse([60, 20, 160, 120], fill=L['hi'] + (255,))
@@ -716,7 +727,7 @@ def build(c, photos, out, look=None, seed=None):
         locl = f"走失地點：{area}{(' ' + place) if place else ''}"
         draw_text(img, (60, 1080), locl, fit(d, locl, 960, 40, 26, 'Bold'), (255, 226, 190), ease((t - .3) / .5))
         y = 1170
-        tq = (t - .5) / .6
+        tq = (t - sg('call', 0) + .1) / .5
         if tq > 0:
             box = Image.new('RGBA', (960, 330), (0, 0, 0, 0)); bd = ImageDraw.Draw(box)
             bd.rounded_rectangle([0, 0, 959, 329], radius=36, fill=L['chip'] + (245,))
@@ -727,9 +738,9 @@ def build(c, photos, out, look=None, seed=None):
             s = back(tq); bw, bh = int(960 * (.9 + .1 * s)), int(330 * (.9 + .1 * s))
             box = box.resize((bw, bh), Image.BILINEAR); box.putalpha(box.getchannel('A').point(lambda v: int(v * ease(tq))))
             img.alpha_composite(box, (int(60 + (960 - bw) / 2), int(y + (330 - bh) / 2)))
-        draw_text(img, (W // 2, 1560), '也可以到汪喵回家的協尋頁留下線索', F(40, 'Bold'), (255, 255, 255), ease((t - 1.8) / .6), True, 'ma')
-        draw_text(img, (W // 2, 1625), '汪喵回家只是幫忙集中力量的網站，線索會直接交給家人', F(32, 'Medium'), (225, 225, 225), ease((t - 2.6) / .6), True, 'ma')
-        draw_text(img, (W // 2, 1700), 'App Store 搜尋「汪喵回家」', F(46, 'Black'), (255, 226, 190), ease((t - 3.4) / .6), True, 'ma')
+        draw_text(img, (W // 2, 1560), '也可以到汪喵回家的協尋頁留下線索', F(40, 'Bold'), (255, 255, 255), ease((t - sg('call', 3 if f['phone'] else 1) + .1) / .6), True, 'ma')
+        draw_text(img, (W // 2, 1625), '汪喵回家只是幫忙集中力量的網站，線索會直接交給家人', F(32, 'Medium'), (225, 225, 225), ease((t - sg('call', 3 if f['phone'] else 1) - .5) / .6), True, 'ma')
+        draw_text(img, (W // 2, 1700), 'App Store 搜尋「汪喵回家」', F(46, 'Black'), (255, 226, 190), ease((t - sg('call', 4 if f['phone'] else 2) + .1) / .6), True, 'ma')
         return img
 
     def frame(T):
