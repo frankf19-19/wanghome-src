@@ -1,0 +1,31 @@
+name: Reel test (manual)
+# 手動測試新版協尋 Reel：用公開案件產生畫面和影片，結果放在 artifact
+on:
+  workflow_dispatch:
+    inputs:
+      case_id: { description: "案件 id", required: true }
+      extra: { description: "補充欄位 JSON（例如 notes、contact_phone）", required: false, default: "{}" }
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/reel
+            icon-512.png
+          sparse-checkout-cone-mode: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk fonts-dejavu-core >/dev/null
+          pip install -q pillow
+      - run: python3 scripts/reel/test_reel.py "${{ inputs.case_id }}" '${{ inputs.extra }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel-test
+          path: |
+            reel-test/look*/still_*.jpg
+            reel-test/full/reel.mp4

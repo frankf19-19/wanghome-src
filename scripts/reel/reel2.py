@@ -197,6 +197,9 @@ class TaiwanMap:
         self.v0 = (118.2 if outlying else 119.9, 21.85, 122.1, 25.35) if not outlying else (118.1, 21.85, 122.1, 26.4)
         self.v1 = bbox(self.county['p']) if self.county else self.v0
         self.v2 = bbox(self.town['p']) if self.town else self.v1
+        hw, hh = (self.v2[2] - self.v2[0]) / 2, (self.v2[3] - self.v2[1]) / 2   # 鄉鎮那一格以走失點為中心
+        self.v2 = (self.pt[0] - hw, self.pt[1] - hh, self.pt[0] + hw, self.pt[1] + hh)
+        self.town_m = max(hw * 2 * 111320 * math.cos(math.radians(self.pt[1])) * 1.8, 4000)   # 鄉鎮畫面寬幾公尺
     def cam(self, v, pad=1.35, cy=.47):
         x0, y0, x1, y1 = v; cx, cyy = (x0 + x1) / 2, (y0 + y1) / 2
         k = math.cos(math.radians(cyy))
@@ -230,6 +233,65 @@ class TaiwanMap:
             for ring in self.town['p']: poly(ring, mix(L['land2'], L['hi'], .55 * al), mix(L['edge'], L['hi'], al), 3)
         img = img.resize((W, H), Image.LANCZOS).convert('RGBA')
         return img, P(*self.pt)[0] / S, P(*self.pt)[1] / S
+
+# ---------- 街道地圖（OpenStreetMap 圖磚，經汪喵回家自己的轉接，Cloudflare 會快取；拿不到就跳過這段）
+TILE_URL = os.environ.get('REEL_TILE_URL', 'https://wangmiaotw.com/api/tile/{z}/{x}/{y}.png')
+TILE_CACHE = os.environ.get('REEL_TILE_CACHE', '/tmp/reel_tiles')
+def _tile(z, x, y):
+    import urllib.request
+    os.makedirs(TILE_CACHE, exist_ok=True); fp = f'{TILE_CACHE}/{z}_{x}_{y}.png'
+    if not os.path.exists(fp):
+        req = urllib.request.Request(TILE_URL.format(z=z, x=x, y=y), headers={'User-Agent': 'WangMiaoHome-Reel/1.0 (https://wangmiaotw.com)', 'Referer': 'https://wangmiaotw.com/'})
+        with urllib.request.urlopen(req, timeout=20) as r: data = r.read()
+        open(fp + '.tmp', 'wb').write(data); os.replace(fp + '.tmp', fp)
+    return Image.open(fp).convert('RGB')
+def _wpx(lng, lat, z):   # 經緯度 → 世界像素座標
+    n = 256 * 2 ** z; x = (lng + 180) / 360 * n; r = math.radians(lat)
+    return x, (1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2 * n
+class StreetMap:
+    """在走失點周圍拼兩層圖磚：z14（看整個區）、z16（看得到街名）。每格只做裁切縮放，很快。"""
+    def __init__(self, lng, lat, L):
+        self.lng, self.lat, self.L = lng, lat, L; self.layers = []
+        for z, (cw, ch) in ((14, (1400, 2300)), (16, (1300, 2200))):
+            cx, cy = _wpx(lng, lat, z); x0, y0 = int(cx - cw / 2), int(cy - ch / 2)
+            tx0, ty0, tx1, ty1 = x0 // 256, y0 // 256, (x0 + cw) // 256, (y0 + ch) // 256
+            can = Image.new('RGB', ((tx1 - tx0 + 1) * 256, (ty1 - ty0 + 1) * 256))
+            for tx in range(tx0, tx1 + 1):
+                for ty in range(ty0, ty1 + 1): can.paste(_tile(z, tx, ty), ((tx - tx0) * 256, (ty - ty0) * 256))
+            self.layers.append((z, self.tint(can), cx - tx0 * 256, cy - ty0 * 256))
+        self.mpp16 = 156543.03 * math.cos(math.radians(lat)) / 2 ** 16   # z16 每像素幾公尺
+    def tint(self, im):
+        """把 OSM 的彩色底圖轉成跟這支影片同一套顏色（雙色調），街道、街名都留著"""
+        L = self.L; g = ImageOps.grayscale(im); g = ImageOps.autocontrast(g, cutoff=1)
+        if L['name'] == 'night':
+            return ImageOps.colorize(ImageOps.invert(g), black=L['sea'], mid=L['land'], white=(214, 222, 232), midpoint=110)
+        return ImageOps.colorize(g, black=mix(L['ink'], L['land2'], .25), mid=L['land2'], white=L['land'], midpoint=150)
+    def render(self, view_m):
+        """view_m：畫面寬度幾公尺（走失點固定在畫面 (W/2, H*.47)）"""
+        z16w = view_m / self.mpp16   # 換成 z16 像素
+        out = None
+        for z, can, cx, cy in self.layers:
+            vw = z16w / 2 ** (16 - z); s = vw / W; vh = H * s
+            box = (cx - W / 2 * s, cy - H * .47 * s, cx + W / 2 * s, cy + H * .53 * s)
+            fr = can.resize((W, H), Image.LANCZOS if s < 1 else Image.BILINEAR, box=box)
+            if z == 14: out = fr; continue
+            # 畫面寬度 3.5 公里以內就換成看得到街名的 z16
+            a = clamp((3500 - view_m) / 1500)
+            if a > 0: out = Image.blend(out, fr, a)
+        return out.convert('RGBA')
+
+def panel(img, L, top=430, bot=460):
+    """地圖上下加一層漸層底色，標題和地名才不會被街道干擾"""
+    k = ('panel', L['name'], top, bot)
+    if k not in _SH:
+        m = Image.new('L', (1, H))
+        for y in range(H):
+            a = 0
+            if y < top: a = 1 if y < top * .55 else 1 - (y - top * .55) / (top * .45)
+            if y > H - bot: a = max(a, 1 if y > H - bot * .6 else (y - (H - bot)) / (bot * .4))
+            m.putpixel((0, y), int(235 * clamp(a)))
+        _SH[k] = m.resize((W, H))
+    img.paste(Image.new('RGBA', (W, H), L['sea'] + (255,)), (0, 0), _SH[k])
 
 def pin(img, x, y, L, p, pulse):
     """走失點：掉下來＋一圈一圈擴散"""
@@ -271,9 +333,13 @@ def build(c, photos, out, look=None, seed=None):
     for i in range(3): shots.append(Shot(photos[i % len(photos)], moves[i]))
     tmode = rnd.choice(['up', 'fade', 'type'])
     mp = TaiwanMap(c.get('lost_city'), c.get('lost_district'), c.get('lost_lat'), c.get('lost_lng'), L)
+    st = None
+    if os.environ.get('REEL_NO_STREET') != '1':
+        try: st = StreetMap(mp.pt[0], mp.pt[1], L)
+        except Exception as e: print('街道地圖拿不到，這支只用縣市地圖：', str(e)[:120], file=sys.stderr)
 
     # 場景：(名稱, 秒數)；地圖可能在特徵前或後
-    order = [('hook', 3.6), ('map', 4.6), ('look', 4.8), ('todo', 3.4), ('call', 4.4)]
+    order = [('hook', 3.6), ('map', 6.4 if st else 4.6), ('look', 4.8), ('todo', 3.4), ('call', 4.4)]
     if rnd.random() < .5: order[1], order[2] = order[2], order[1]
     trans = rnd.choice(['fade', 'slide', 'zoom'])
     TR = .45
@@ -303,8 +369,17 @@ def build(c, photos, out, look=None, seed=None):
             anim_text(img, 64, y0 + nb + 120, hook_sub, fit(d, hook_sub, 950, 46, 28, 'Medium'), (255, 226, 190), (t - .7) / .5, tmode)
             return img
         if k == 'map':
-            img, px, py = mp.render(clamp(t / (dur - 1.0)))
-            pin(img, px, py, L, (t - (dur - 1.7)) / .55, (t * .7) % 1)
+            T1 = 3.0   # 全島 → 縣市 → 鄉鎮
+            if t < T1 + .7 or not st:
+                img, px, py = mp.render(clamp(t / (T1 if st else dur - 1.0)))
+            if st and t > T1 - .3:
+                u = ease2((t - (T1 - .3)) / (dur - 1.3 - (T1 - .3)))
+                view = math.exp(lerp(math.log(mp.town_m), math.log(1150), u))
+                sm = st.render(view); a = ease2((t - (T1 - .3)) / .8)
+                img = sm if a >= 1 else Image.blend(img, sm, a)
+                px, py = W / 2, H * .47
+            if st: panel(img, L)
+            pin(img, px, py, L, (t - (dur - 1.9)) / .55, (t * .7) % 1)
             d = ImageDraw.Draw(img)
             anim_text(img, 60, 150, '在這裡走失', F(84, 'Black'), L['ink'], (t - .15) / .5, tmode, shadow=False)
             lab = area; anim_text(img, 62, 262, lab, fit(d, lab, 950, 56, 30, 'Bold'), L['hi'], (t - .5) / .5, tmode, shadow=False)
