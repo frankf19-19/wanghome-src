@@ -3339,7 +3339,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.10.5';
+const BUILD = 'v8.10.6';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -5370,7 +5370,7 @@ async function renderChat(id){const _n=navId;setTitle('訊息');chatThemeApply()
       if(error)toast(error.message.replace(/^.*?:\s*/,''),4500);else{await pull();ping()}tmp.remove();regroup();busy=false});
     const askOwner=()=>busy?null:xPick('請對方證明是飼主',CHAT_ASKS.map(t=>[t,t]).concat([['__own','自己寫一個問題…']]),'',async v=>{let q=v;if(v==='__own'){q=await textSheet({title:'想請對方回答什麼？',max:200,placeholder:'例：毛孩最喜歡的玩具是什麼？'});if(!q||!q.trim())return}send('ask',q.trim())});
     // 快速回覆：案件對話剛開始時
-    {const QR=ch.kind==='dm'?[]:ch.kind==='rehome'?(helper?['你好，我是申請領養的人','可以多傳幾張照片或影片嗎？','平常吃什麼、有什麼習慣？','方便約時間見面嗎？']:['可以介紹一下你家的環境嗎？','家裡還有其他動物嗎？','平常誰會照顧牠？','方便約時間見面嗎？']):helper?['我在附近看到很像毛孩的毛孩','毛孩現在在我這裡，很安全','可以多傳幾張毛孩的照片嗎？','方便接電話嗎？']:['謝謝你！請問在哪裡看到的？','可以傳照片給我確認嗎？','毛孩現在還在那附近嗎？','方便接電話嗎？'];
+    {const QR=ch.kind==='dm'?[]:ch.kind==='rehome'?(helper?['你好，我是申請領養的人','可以多傳幾張照片或影片嗎？','平常吃什麼、有什麼習慣？','方便約時間見面嗎？']:['可以介紹一下你家的環境嗎？','家裡還有其他動物嗎？','平常誰會照顧毛孩？','方便約時間見面嗎？']):helper?['我在附近看到很像毛孩的毛孩','毛孩現在在我這裡，很安全','可以多傳幾張毛孩的照片嗎？','方便接電話嗎？']:['謝謝你！請問在哪裡看到的？','可以傳照片給我確認嗎？','毛孩現在還在那附近嗎？','方便接電話嗎？'];
       if(QR.length&&!msgs.some(m=>m.sender_id===me().id)){const qb=document.createElement('div');qb.className='chquick';qb.innerHTML=QR.map(q=>`<button type="button">${esc(q)}</button>`).join('');form.before(qb);qb.onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;qb.remove();inp.value=b.textContent;form.requestSubmit()}}}}
   {const ub=$('#chUnblk');if(ub)ub.onclick=async()=>{await sb.rpc('user_block',{p_user:other.user_id,p_on:false});toast('已解除封鎖');rerender(()=>renderChat(id))}}
   const pickTheme=()=>chatThemeSheet();

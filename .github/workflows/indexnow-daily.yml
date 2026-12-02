@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       full:
-        description: "送整份 sitemap（非領養頁）"
+        description: "送整份 sitemap（非領養頁）— 只在大改版後用，平常不要"
         required: false
         default: "false"
 jobs:
@@ -14,4 +14,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
       - run: python3 scripts/indexnow_daily.py ${{ github.event.inputs.full == 'true' && '--full' || '' }}
