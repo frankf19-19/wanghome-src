@@ -367,35 +367,6 @@ class StreetMap:
         cx0, cy0 = Wp / 2, Hp * .47
         def near(x, y): return math.hypot(x - cx0, y - cy0) * mpp
         sz = int(fs * .92); stroke = max(4, sz // 7)
-        # 路名：沿著路的方向，離走失點近的優先
-        named = {}
-        for tx, ty, ext, f in self.feats.get('transportation_name', []):
-            p = f['properties']; n = name(p)
-            if not n or len(n) > 10: continue
-            for ln in geoms(f)[1]:
-                q = self.pts(tx, ty, ext, ln, ox, oy, k); i = 0
-                while i < len(q) - 1:
-                    j = i + 1; a0 = math.atan2(q[j][1] - q[i][1], q[j][0] - q[i][0])
-                    while j + 1 < len(q) and abs(math.atan2(q[j + 1][1] - q[j][1], q[j + 1][0] - q[j][0]) - a0) < .25: j += 1
-                    (x1, y1), (x2, y2) = q[i], q[j]; seg = math.hypot(x2 - x1, y2 - y1)
-                    if seg > d.textlength(n, font=F(sz, 'Bold')) + sz:
-                        dd = near((x1 + x2) / 2, (y1 + y2) / 2)
-                        if dd < named.get(n, (1e9,))[0]: named[n] = (dd, x1, y1, x2, y2)
-                    i = j
-        done = 0
-        for n, (dd, x1, y1, x2, y2) in sorted(named.items(), key=lambda kv: kv[1][0]):
-            if done >= 3: break
-            f = F(sz, 'Bold'); tw = d.textlength(n, font=f); pad = sz * .4
-            lay = Image.new('RGBA', (int(tw + pad * 2), int(sz * 1.3 + pad * 2)), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
-            ld.text((pad, pad), n, font=f, fill=C['lab'], stroke_width=stroke, stroke_fill=C['halo'])
-            ang = -math.degrees(math.atan2(y2 - y1, x2 - x1)); ang = ang - 180 if ang > 90 else ang + 180 if ang < -90 else ang
-            lay = lay.rotate(ang, expand=True, resample=Image.BICUBIC)
-            for tpos in (.5, .35, .65, .2, .8):   # 沿著路找一個放得下的位置
-                mx, my = x1 + (x2 - x1) * tpos, y1 + (y2 - y1) * tpos
-                ix, iy = lay.width * .18, lay.height * .18   # 斜的字外框比實際大，檢查時縮一點
-                bx = (mx - lay.width / 2 + ix, my - lay.height / 2 + iy, mx + lay.width / 2 - ix, my + lay.height / 2 - iy)
-                if free(bx):
-                    img.paste(lay, (int(mx - lay.width / 2), int(my - lay.height / 2)), lay); boxes.append(bx); done += 1; break
         # 地標：最近的 4 個，同一個顏色的小圓圈＋一個字
         pois = []
         for tx, ty, ext, f in self.feats.get('poi', []):
@@ -419,6 +390,35 @@ class StreetMap:
             d.text((x, y + 1), ch, font=F(int(r * 1.15), 'Black'), fill=(255, 255, 255), anchor='mm')
             d.text((x + r + 14, y), n, font=f, fill=C['lab'], anchor='lm', stroke_width=stroke, stroke_fill=C['halo'])
             boxes.append(b); shown += 1; seen.add(n)
+        # 路名：沿著路的方向，離走失點近的優先
+        named = {}
+        for tx, ty, ext, f in self.feats.get('transportation_name', []):
+            p = f['properties']; n = name(p)
+            if not n or len(n) > 10: continue
+            for ln in geoms(f)[1]:
+                q = self.pts(tx, ty, ext, ln, ox, oy, k); i = 0
+                while i < len(q) - 1:
+                    j = i + 1; a0 = math.atan2(q[j][1] - q[i][1], q[j][0] - q[i][0])
+                    while j + 1 < len(q) and abs(math.atan2(q[j + 1][1] - q[j][1], q[j + 1][0] - q[j][0]) - a0) < .25: j += 1
+                    (x1, y1), (x2, y2) = q[i], q[j]; seg = math.hypot(x2 - x1, y2 - y1)
+                    if seg > d.textlength(n, font=F(sz, 'Bold')) + sz:
+                        dd = near((x1 + x2) / 2, (y1 + y2) / 2)
+                        if dd < named.get(n, (1e9,))[0]: named[n] = (dd, x1, y1, x2, y2)
+                    i = j
+        done = 0
+        for n, (dd, x1, y1, x2, y2) in sorted(named.items(), key=lambda kv: kv[1][0]):
+            if done >= 2: break
+            f = F(sz, 'Bold'); tw = d.textlength(n, font=f); pad = sz * .4
+            lay = Image.new('RGBA', (int(tw + pad * 2), int(sz * 1.3 + pad * 2)), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+            ld.text((pad, pad), n, font=f, fill=C['lab'], stroke_width=stroke, stroke_fill=C['halo'])
+            ang = -math.degrees(math.atan2(y2 - y1, x2 - x1)); ang = ang - 180 if ang > 90 else ang + 180 if ang < -90 else ang
+            lay = lay.rotate(ang, expand=True, resample=Image.BICUBIC)
+            for tpos in (.5, .35, .65, .2, .8):   # 沿著路找一個放得下的位置
+                mx, my = x1 + (x2 - x1) * tpos, y1 + (y2 - y1) * tpos
+                ix, iy = lay.width * .18, lay.height * .18   # 斜的字外框比實際大，檢查時縮一點
+                bx = (mx - lay.width / 2 + ix, my - lay.height / 2 + iy, mx + lay.width / 2 - ix, my + lay.height / 2 - iy)
+                if free(bx):
+                    img.paste(lay, (int(mx - lay.width / 2), int(my - lay.height / 2)), lay); boxes.append(bx); done += 1; break
         # 地名：最近的 1 個
         rank = {'village': 2, 'suburb': 2, 'quarter': 3, 'neighbourhood': 4, 'hamlet': 4}
         places = []
