@@ -359,7 +359,7 @@ class StreetMap:
         if not detail: return img
         Hf = 760 / mpp * H / W; Wf = 760 / mpp; sc = Hf / H        # 最後停住的畫面（在這張圖上的大小）
         fb = (Wp / 2 - Wf / 2 + 30 * sc, Hp * .47 - Hf * .47 + 440 * sc, Wp / 2 + Wf / 2 - 30 * sc, Hp * .47 + Hf * .53 - 620 * sc)
-        boxes = [(Wp / 2 - fs * 2.4, Hp * .47 - fs * 4.4, Wp / 2 + fs * 2.4, Hp * .47 + fs * 1.4)]   # 走失點標記的位置留空
+        boxes = [(Wp / 2 - 90 * sc, Hp * .47 - 330 * sc, Wp / 2 + 320 * sc, Hp * .47 + 60 * sc)]   # 走失點標記和「走失地點」小牌的位置留空
         def free(b):
             if b[0] < fb[0] or b[1] < fb[1] or b[2] > fb[2] or b[3] > fb[3]: return False
             return not any(b[0] < o[2] and b[2] > o[0] and b[1] < o[3] and b[3] > o[1] for o in boxes)
@@ -555,7 +555,17 @@ def build(c, photos, out, look=None, seed=None):
 
     who = f['who']; when = f['when']
     hook_sub = f"{when}走失" + (f"・已經第 {dl} 天" if dl >= 2 else '')
-    look_notes = f['notes'] or [(who[:10], '')]
+    # 沒取名字的毛孩：標題改用「這隻狗狗／這隻貓咪」，不要一直重複「黑色米克斯女生」
+    named = bool((c.get('name') or '').strip())
+    it = n if named else ('這隻貓咪' if c.get('species') == 'cat' else '這隻狗狗')
+    t_look = f'{n}的樣子' if named else '長這個樣子'; t_todo = f'看到{it}的話'; t_call = f'請幫{it}回家'
+    # 特徵卡去掉重複（例如「米克斯・女生」和「黑色米克斯女生」）
+    look_notes, seen_txt = [], ''
+    for big, small in (f['notes'] or [(who[:10], '')]):
+        core = re.sub(r'[・、，\s]', '', big)
+        if not core or (core in seen_txt) or (len(look_notes) and all(ch in seen_txt for ch in core)): continue
+        look_notes.append((big, small)); seen_txt += core + re.sub(r'[・、，\s]', '', small or '')
+    look_notes = look_notes or [(who[:10], '')]
     todo = rnd.choice([
         [('看到請不要追、不要大聲叫', '容易受驚，越追跑越遠'), ('先拍照，記下時間和地點', '往哪個方向走也很重要'), ('聯絡家人或到汪喵回家回報', '')],
         [('慢慢蹲下，不要追', '大聲叫反而會跑走'), ('拍照、記下在哪裡看到', '時間、方向都是線索'), ('馬上告訴家人', '電話或汪喵回家都可以')],
@@ -605,7 +615,7 @@ def build(c, photos, out, look=None, seed=None):
             return img
         if k == 'look':
             img = darken(shots[1].at(p), .5, .6).convert('RGBA')
-            draw_text(img, (60, 150), f'{n}的樣子', fit(ImageDraw.Draw(img), f'{n}的樣子', 960, 96, 50, 'Black'), (255, 255, 255), ease((t - .1) / .5))
+            draw_text(img, (60, 150), t_look, fit(ImageDraw.Draw(img), t_look, 960, 96, 50, 'Black'), (255, 255, 255), ease((t - .1) / .5))
             y = 1080 if len(look_notes) >= 3 else 1220
             for i, (big, small) in enumerate(look_notes):
                 h = chip(img, 60, y, big, small, L, (t - .9 - i * 1.3) / .6) or (120 + (52 if small else 0))
@@ -615,7 +625,7 @@ def build(c, photos, out, look=None, seed=None):
             img = shots[2].at(p).filter(ImageFilter.GaussianBlur(26))
             img = Image.blend(img, Image.new('RGB', (W, H), L['bg']), .62).convert('RGBA')
             ink = L['ink'] if L['name'] != 'night' else (255, 255, 255)
-            draw_text(img, (60, 160), f'看到{n}的話', fit(ImageDraw.Draw(img), f'看到{n}的話', 960, 96, 50, 'Black'), ink, ease((t - .05) / .45), False)
+            draw_text(img, (60, 160), t_todo, fit(ImageDraw.Draw(img), t_todo, 960, 96, 50, 'Black'), ink, ease((t - .05) / .45), False)
             for i, (a, b) in enumerate(todo):
                 q = (t - .7 - i * 1.4) / .6; y = 520 + i * 330
                 if q <= 0: continue
@@ -629,7 +639,7 @@ def build(c, photos, out, look=None, seed=None):
             return img
         # call：聯絡
         img = darken(shots[0].at(1 - p * .6), .35, .9).convert('RGBA'); d = ImageDraw.Draw(img)
-        draw_text(img, (60, 150), f'請幫{n}回家', fit(d, f'請幫{n}回家', 960, 100, 50, 'Black'), (255, 255, 255), ease((t - .05) / .45))
+        draw_text(img, (60, 150), t_call, fit(d, t_call, 960, 100, 50, 'Black'), (255, 255, 255), ease((t - .05) / .45))
         y = 1170
         tq = (t - .5) / .6
         if tq > 0:
