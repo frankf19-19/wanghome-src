@@ -282,7 +282,7 @@ class StreetMap:
                     for f in lay['features']:
                         self.feats.setdefault(lname, []).append((tx, ty, ext, f))
         # 三張圖：寬度（公尺）、每像素幾公尺、字多大、畫不畫建築和小地名
-        specs = [(start_m, start_m / 1500, 62, False), (start_m * .5, start_m * .5 / 2300, 54, False), (2100, 2100 / 3700, 46, True)]
+        specs = [(start_m, start_m / 1500, 62, False), (start_m * .5, start_m * .5 / 2300, 58, False), (2100, 2100 / 3700, 56, True)]
         self.layers = [(w, mpp, self.draw(w, mpp, fs, det)) for w, mpp, fs, det in specs]
 
     def pts(self, tx, ty, ext, coords, ox, oy, k):
@@ -379,12 +379,16 @@ class StreetMap:
         named = {}
         for tx, ty, ext, f in self.feats.get('transportation_name', []):
             p = f['properties']; n = name(p); c = p.get('class', 'minor')
-            if not n or len(n) > 12 or (c not in MAJOR and c not in ('tertiary', 'minor') ) or (c == 'minor' and not detail): continue
+            if not n or len(n) > 12 or (c not in MAJOR and c not in ('tertiary', 'minor') ) or (c == 'minor' and not detail and len(n) > 6): continue
             for ln in geoms(f)[1]:
                 q = self.pts(tx, ty, ext, ln, ox, oy, k)
-                for i in range(len(q) - 1):
-                    (x1, y1), (x2, y2) = q[i], q[i + 1]; seg = math.hypot(x2 - x1, y2 - y1)
+                i = 0
+                while i < len(q) - 1:   # 往後接，方向差不多就算同一段
+                    j = i + 1; a0 = math.atan2(q[j][1] - q[i][1], q[j][0] - q[i][0])
+                    while j + 1 < len(q) and abs(math.atan2(q[j + 1][1] - q[j][1], q[j + 1][0] - q[j][0]) - a0) < .25: j += 1
+                    (x1, y1), (x2, y2) = q[i], q[j]; seg = math.hypot(x2 - x1, y2 - y1)
                     if seg > named.get((n, c), (0,))[0]: named[(n, c)] = (seg, x1, y1, x2, y2, c)
+                    i = j
         for (n, c), (seg, x1, y1, x2, y2, _) in sorted(named.items(), key=lambda kv: (kv[0][1] not in MAJOR, -kv[1][0])):
             sz = int(fs * (.95 if c in MAJOR else .82))
             if seg < d.textlength(n, font=F(sz, 'Bold')) + sz: continue
