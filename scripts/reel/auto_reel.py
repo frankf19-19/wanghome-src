@@ -216,7 +216,7 @@ def main():
     P = random.choice(PALETTES); style = random.choice(['polaroid', 'rounded'])
     f, Y = scenes(c, photos, out, P, style)
     poster(c, photos, out, P, style, f)
-    mus = sorted(os.listdir(os.path.join(HERE, 'music'))); music = os.path.join(HERE, 'music', random.choice(mus))
+    mus = sorted([x for x in os.listdir(os.path.join(HERE, 'music')) if x.endswith('.m4a')]); music = os.path.join(HERE, 'music', random.choice(mus))
     encode(out, Y, music)
     print(json.dumps({'ok': True, 'style': style, 'music': os.path.basename(music)}))
 

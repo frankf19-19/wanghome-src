@@ -234,54 +234,191 @@ class TaiwanMap:
         img = img.resize((W, H), Image.LANCZOS).convert('RGBA')
         return img, P(*self.pt)[0] / S, P(*self.pt)[1] / S
 
-# ---------- 街道地圖（OpenStreetMap 圖磚，經汪喵回家自己的轉接，Cloudflare 會快取；拿不到就跳過這段）
-TILE_URL = os.environ.get('REEL_TILE_URL', 'https://wangmiaotw.com/api/tile/{z}/{x}/{y}.png')
+# ---------- 街道地圖（自己畫的向量地圖：OpenFreeMap／OpenStreetMap 資料，路、河、公園、建築、路名都用我們的字型畫，放大也清楚）
+VT_JSON = os.environ.get('REEL_VT_JSON', 'https://tiles.openfreemap.org/planet')
 TILE_CACHE = os.environ.get('REEL_TILE_CACHE', '/tmp/reel_tiles')
-def _tile(z, x, y):
+def _get(url):
     import urllib.request
-    os.makedirs(TILE_CACHE, exist_ok=True); fp = f'{TILE_CACHE}/{z}_{x}_{y}.png'
+    req = urllib.request.Request(url, headers={'User-Agent': 'WangMiaoHome-Reel/1.0 (https://wangmiaotw.com)'})
+    with urllib.request.urlopen(req, timeout=25) as r: return r.read()
+_VT_URL = None
+def _vtile(x, y, z=14):
+    global _VT_URL
+    import mapbox_vector_tile
+    os.makedirs(TILE_CACHE, exist_ok=True); fp = f'{TILE_CACHE}/v{z}_{x}_{y}.pbf'
     if not os.path.exists(fp):
-        req = urllib.request.Request(TILE_URL.format(z=z, x=x, y=y), headers={'User-Agent': 'WangMiaoHome-Reel/1.0 (https://wangmiaotw.com)', 'Referer': 'https://wangmiaotw.com/'})
-        with urllib.request.urlopen(req, timeout=20) as r: data = r.read()
+        if _VT_URL is None: _VT_URL = json.loads(_get(VT_JSON))['tiles'][0]
+        data = _get(_VT_URL.replace('{z}', str(z)).replace('{x}', str(x)).replace('{y}', str(y)))
         open(fp + '.tmp', 'wb').write(data); os.replace(fp + '.tmp', fp)
-    return Image.open(fp).convert('RGB')
-def _wpx(lng, lat, z):   # 經緯度 → 世界像素座標
+    return mapbox_vector_tile.decode(open(fp, 'rb').read(), default_options={'y_coord_down': True})
+def _wpx(lng, lat, z):   # 經緯度 → 世界像素座標（256 像素一格）
     n = 256 * 2 ** z; x = (lng + 180) / 360 * n; r = math.radians(lat)
     return x, (1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2 * n
+
+MAPC = {   # 每種氣氛的地圖顏色：底、水、綠地、建築、小路、大路、路邊線、字、字的外框
+    'night': dict(land=(30, 38, 48), water=(20, 44, 64), green=(34, 50, 46), bld=(42, 51, 62), minor=(70, 82, 96), major=(196, 150, 92), case=(18, 24, 32), rail=(90, 100, 112), lab=(226, 232, 238), halo=(24, 31, 40), poi=(236, 178, 104)),
+    'paper': dict(land=(245, 239, 227), water=(184, 208, 214), green=(218, 228, 200), bld=(230, 220, 204), minor=(255, 255, 255), major=(250, 222, 170), case=(204, 188, 164), rail=(170, 156, 136), lab=(66, 54, 44), halo=(245, 239, 227), poi=(176, 90, 52)),
+    'mist':  dict(land=(238, 242, 244), water=(168, 198, 214), green=(212, 230, 214), bld=(222, 228, 232), minor=(255, 255, 255), major=(250, 230, 190), case=(176, 190, 200), rail=(150, 164, 174), lab=(30, 48, 60), halo=(238, 242, 244), poi=(48, 104, 136)),
+}
+ROAD_W = {'motorway': 24, 'trunk': 20, 'primary': 17, 'secondary': 14, 'tertiary': 12, 'minor': 8.5, 'service': 5.5, 'track': 3.5, 'path': 2.5}
+MAJOR = {'motorway', 'trunk', 'primary', 'secondary'}
+POI_OK = {'school', 'college', 'university', 'place_of_worship', 'hospital', 'park', 'police', 'town_hall', 'library', 'stadium', 'railway', 'bus'}
+
 class StreetMap:
-    """在走失點周圍拼兩層圖磚：z14（看整個區）、z16（看得到街名）。每格只做裁切縮放，很快。"""
-    def __init__(self, lng, lat, L):
-        self.lng, self.lat, self.L = lng, lat, L; self.layers = []
-        for z, (cw, ch) in ((14, (1400, 2300)), (16, (1300, 2200))):
-            cx, cy = _wpx(lng, lat, z); x0, y0 = int(cx - cw / 2), int(cy - ch / 2)
-            tx0, ty0, tx1, ty1 = x0 // 256, y0 // 256, (x0 + cw) // 256, (y0 + ch) // 256
-            can = Image.new('RGB', ((tx1 - tx0 + 1) * 256, (ty1 - ty0 + 1) * 256))
-            for tx in range(tx0, tx1 + 1):
-                for ty in range(ty0, ty1 + 1): can.paste(_tile(z, tx, ty), ((tx - tx0) * 256, (ty - ty0) * 256))
-            self.layers.append((z, self.tint(can), cx - tx0 * 256, cy - ty0 * 256))
-        self.mpp16 = 156543.03 * math.cos(math.radians(lat)) / 2 ** 16   # z16 每像素幾公尺
-    def tint(self, im):
-        """把 OSM 的彩色底圖轉成跟這支影片同一套顏色（雙色調），街道、街名都留著"""
-        L = self.L; g = ImageOps.grayscale(im); g = ImageOps.autocontrast(g, cutoff=1)
-        if L['name'] == 'night':
-            return ImageOps.colorize(ImageOps.invert(g), black=L['sea'], mid=L['land'], white=(214, 222, 232), midpoint=110)
-        g = ImageOps.autocontrast(g, cutoff=2)
-        return ImageOps.colorize(g, black=mix(L['ink'], L['land2'], .5), mid=mix(L['land2'], L['edge'], .25), white=L['land'], midpoint=170)
+    """以走失點為中心，先畫三張不同比例的大圖（遠、中、近），每格只做裁切縮小，所以又快又清楚"""
+    def __init__(self, lng, lat, L, start_m=7000):
+        self.L = L; self.C = MAPC[L['name']]; self.lat = lat
+        self.mpp14 = 156543.03 * math.cos(math.radians(lat)) / 2 ** 14   # z14 每像素幾公尺
+        self.cx14, self.cy14 = _wpx(lng, lat, 14)
+        # 需要的圖磚（z14 一格約 2.2 公里）
+        half_w = start_m / 2 / self.mpp14; half_h = half_w * H / W * 1.08
+        tx0, tx1 = int((self.cx14 - half_w) // 256), int((self.cx14 + half_w) // 256)
+        ty0, ty1 = int((self.cy14 - half_h) // 256), int((self.cy14 + half_h) // 256)
+        self.feats = {}
+        for tx in range(tx0, tx1 + 1):
+            for ty in range(ty0, ty1 + 1):
+                for lname, lay in _vtile(tx, ty).items():
+                    ext = lay.get('extent', 4096)
+                    for f in lay['features']:
+                        self.feats.setdefault(lname, []).append((tx, ty, ext, f))
+        # 三張圖：寬度（公尺）、每像素幾公尺、字多大、畫不畫建築和小地名
+        specs = [(start_m, start_m / 1500, 62, False), (start_m * .5, start_m * .5 / 2300, 54, False), (2100, 2100 / 3700, 46, True)]
+        self.layers = [(w, mpp, self.draw(w, mpp, fs, det)) for w, mpp, fs, det in specs]
+
+    def pts(self, tx, ty, ext, coords, ox, oy, k):
+        return [((tx * 256 + x / ext * 256 - ox) * k, (ty * 256 + y / ext * 256 - oy) * k) for x, y in coords]
+
+    def draw(self, wm, mpp, fs, detail):
+        C = self.C; Wp = int(wm / mpp); Hp = int(Wp * H / W * 1.06)
+        img = Image.new('RGB', (Wp, Hp), C['land']); d = ImageDraw.Draw(img)
+        k = self.mpp14 / mpp   # z14 像素 → 這張圖的像素
+        ox = self.cx14 - Wp / 2 / k; oy = self.cy14 - Hp * .47 / k
+        def geoms(f):
+            g = f['geometry']; t = g['type']; c = g['coordinates']
+            if t in ('Polygon',): return 'poly', [c]
+            if t == 'MultiPolygon': return 'poly', c
+            if t == 'LineString': return 'line', [c]
+            if t == 'MultiLineString': return 'line', c
+            if t == 'Point': return 'pt', [[c]]
+            if t == 'MultiPoint': return 'pt', [[p] for p in c]
+            return None, []
+        def polys(layer, col, cond=lambda p: True):
+            for tx, ty, ext, f in self.feats.get(layer, []):
+                if not cond(f['properties']): continue
+                kind, gs = geoms(f)
+                if kind != 'poly': continue
+                for poly in gs:
+                    if len(poly[0]) > 2: d.polygon(self.pts(tx, ty, ext, poly[0], ox, oy, k), fill=col)
+                    for hole in poly[1:]:
+                        if len(hole) > 2: d.polygon(self.pts(tx, ty, ext, hole, ox, oy, k), fill=C['land'])
+        green = {'park', 'grass', 'wood', 'forest', 'meadow', 'garden', 'cemetery', 'farmland', 'scrub', 'recreation_ground', 'pitch', 'golf_course'}
+        polys('landcover', C['green'], lambda p: p.get('class') in green or p.get('subclass') in green)
+        polys('landuse', C['green'], lambda p: p.get('class') in green)
+        polys('park', C['green'])
+        polys('water', C['water'])
+        px = lambda m: max(1, int(m / mpp))
+        for tx, ty, ext, f in self.feats.get('waterway', []):
+            kind, gs = geoms(f)
+            if kind != 'line': continue
+            w = px(14 if f['properties'].get('class') == 'river' else 5)
+            for ln in gs: d.line(self.pts(tx, ty, ext, ln, ox, oy, k), fill=C['water'], width=w, joint='curve')
+        if detail: polys('building', C['bld'])
+        roads = [(tx, ty, ext, f) for tx, ty, ext, f in self.feats.get('transportation', []) if geoms(f)[0] == 'line']
+        def rclass(p): return p.get('class', 'minor')
+        order = ['path', 'track', 'service', 'minor', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway']
+        roads.sort(key=lambda r: order.index(rclass(r[3]['properties'])) if rclass(r[3]['properties']) in order else 0)
+        for casing in (True, False):
+            for tx, ty, ext, f in roads:
+                p = f['properties']; c = rclass(p)
+                if c in ('rail', 'transit'):
+                    if not casing:
+                        for ln in geoms(f)[1]: d.line(self.pts(tx, ty, ext, ln, ox, oy, k), fill=C['rail'], width=px(3))
+                    continue
+                if c in ('path', 'track') and not detail: continue
+                if c == 'service' and wm > 4000: continue
+                w = px(ROAD_W.get(c, 8))
+                if w < 2 and not casing and c not in MAJOR: w = 2
+                col = C['major'] if c in MAJOR else C['minor']
+                for ln in geoms(f)[1]:
+                    q = self.pts(tx, ty, ext, ln, ox, oy, k)
+                    if casing: d.line(q, fill=C['case'], width=w + max(2, w // 4), joint='curve')
+                    else: d.line(q, fill=col, width=w, joint='curve')
+        # ---- 字：路名、地名、地標；彼此不重疊
+        boxes = []
+        def free(b):
+            for o in boxes:
+                if b[0] < o[2] and b[2] > o[0] and b[1] < o[3] and b[3] > o[1]: return False
+            return True
+        def label(text, x, y, size, col, ang=0, weight='Bold', dot=None):
+            f = F(size, weight); tw = d.textlength(text, font=f); th = size * 1.25
+            pad = size * .35
+            if ang:
+                lay = Image.new('RGBA', (int(tw + pad * 2), int(th + pad * 2)), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+                ld.text((pad, pad), text, font=f, fill=col, stroke_width=max(3, size // 8), stroke_fill=C['halo'])
+                lay = lay.rotate(ang, expand=True, resample=Image.BICUBIC)
+                b = (x - lay.width / 2, y - lay.height / 2, x + lay.width / 2, y + lay.height / 2)
+                if not free(b): return False
+                img.paste(lay, (int(b[0]), int(b[1])), lay); boxes.append(b); return True
+            b = (x - tw / 2 - pad, y - th / 2 - pad, x + tw / 2 + pad, y + th / 2 + pad)
+            if not free(b): return False
+            if dot: d.ellipse([x - tw / 2 - size * .9, y - size * .28, x - tw / 2 - size * .34, y + size * .28], fill=dot, outline=C['halo'], width=2)
+            d.text((x, y), text, font=f, fill=col, anchor='mm', stroke_width=max(3, size // 8), stroke_fill=C['halo']); boxes.append(b); return True
+        boxes.append((Wp / 2 - fs * 2.2, Hp * .47 - fs * 4, Wp / 2 + fs * 2.2, Hp * .47 + fs * 1.2))   # 走失點標記的位置留空
+        def name(p): return (p.get('name:zh-Hant') or p.get('name:zh') or p.get('name') or '').strip()
+        # 地名（村里、社區）
+        rank = {'city': 0, 'town': 1, 'village': 2, 'suburb': 2, 'quarter': 3, 'neighbourhood': 4, 'hamlet': 4, 'isolated_dwelling': 6}
+        places = []
+        for tx, ty, ext, f in self.feats.get('place', []):
+            p = f['properties']; n = name(p); r = rank.get(p.get('class'), 5)
+            if not n or (r >= 4 and not detail) or r >= 6: continue
+            kind, gs = geoms(f)
+            if kind == 'pt': places.append((r, n, self.pts(tx, ty, ext, gs[0], ox, oy, k)[0]))
+        for r, n, (x, y) in sorted(places):
+            if 0 < x < Wp and 0 < y < Hp: label(n, x, y, int(fs * (1.25 if r <= 2 else 1.0)), C['lab'], 0, 'Black')
+        # 路名：沿著路的方向
+        named = {}
+        for tx, ty, ext, f in self.feats.get('transportation_name', []):
+            p = f['properties']; n = name(p); c = p.get('class', 'minor')
+            if not n or len(n) > 12 or (c not in MAJOR and c not in ('tertiary', 'minor') ) or (c == 'minor' and not detail): continue
+            for ln in geoms(f)[1]:
+                q = self.pts(tx, ty, ext, ln, ox, oy, k)
+                for i in range(len(q) - 1):
+                    (x1, y1), (x2, y2) = q[i], q[i + 1]; seg = math.hypot(x2 - x1, y2 - y1)
+                    if seg > named.get((n, c), (0,))[0]: named[(n, c)] = (seg, x1, y1, x2, y2, c)
+        for (n, c), (seg, x1, y1, x2, y2, _) in sorted(named.items(), key=lambda kv: (kv[0][1] not in MAJOR, -kv[1][0])):
+            sz = int(fs * (.95 if c in MAJOR else .82))
+            if seg < d.textlength(n, font=F(sz, 'Bold')) + sz: continue
+            mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+            if not (sz < mx < Wp - sz and sz < my < Hp - sz): continue
+            ang = -math.degrees(math.atan2(y2 - y1, x2 - x1))
+            if ang > 90: ang -= 180
+            if ang < -90: ang += 180
+            label(n, mx, my, sz, C['lab'], ang)
+        # 地標：學校、廟、公園、醫院、派出所…
+        if detail or wm < 4000:
+            pois = []
+            for tx, ty, ext, f in self.feats.get('poi', []):
+                p = f['properties']; n = name(p)
+                if not n or len(n) > 10 or p.get('class') not in POI_OK: continue
+                kind, gs = geoms(f)
+                if kind == 'pt': pois.append((p.get('rank', 50), n, self.pts(tx, ty, ext, gs[0], ox, oy, k)[0]))
+            for r, n, (x, y) in sorted(pois)[:40]:
+                if 0 < x < Wp and 0 < y < Hp: label(n, x + fs * .3, y, int(fs * .8), C['poi'], 0, 'Bold', dot=C['poi'])
+        return img
+
     def render(self, view_m):
         """view_m：畫面寬度幾公尺（走失點固定在畫面 (W/2, H*.47)）"""
-        z16w = view_m / self.mpp16   # 換成 z16 像素
         out = None
-        a16 = clamp((2600 - view_m) / 1000)   # 畫面寬度 2.6 公里以內慢慢換成看得到街名的 z16
-        for z, can, cx, cy in self.layers:
-            if z == 16 and a16 <= 0: continue
-            s = z16w / 2 ** (16 - z) / W
-            box = [cx - W / 2 * s, cy - H * .47 * s, cx + W / 2 * s, cy + H * .53 * s]
-            if box[0] < 0 or box[1] < 0 or box[2] > can.width or box[3] > can.height:   # 超出拼好的範圍：縮回去（不會發生在正常鏡頭內）
-                k = min(cx / (W / 2 * s), cy / (H * .47 * s), (can.width - cx) / (W / 2 * s), (can.height - cy) / (H * .53 * s), 1)
-                box = [cx - W / 2 * s * k, cy - H * .47 * s * k, cx + W / 2 * s * k, cy + H * .53 * s * k]
-            fr = can.resize((W, H), Image.LANCZOS if s < 1 else Image.BILINEAR, box=tuple(box))
-            if z == 14: out = fr
-            else: out = Image.blend(out, fr, a16) if a16 < 1 else fr
+        for i, (wm, mpp, can) in enumerate(self.layers):
+            nxt = self.layers[i + 1][0] if i + 1 < len(self.layers) else 0
+            if view_m > wm * 1.02 and i > 0: break
+            s = view_m / mpp / W   # 這張圖上的寬度 ÷ 畫面寬
+            cx, cy = can.width / 2, can.height * .47
+            bw, bh = W * s, H * s
+            box = (max(0, cx - bw / 2), max(0, cy - bh * .47), min(can.width, cx + bw / 2), min(can.height, cy + bh * .53))
+            fr = can.resize((W, H), Image.LANCZOS, box=box, reducing_gap=2.0)
+            a = 1 if i == 0 else clamp((wm - view_m) / (wm * .25))   # 拉近到這張圖範圍內，慢慢換成更細的圖
+            out = fr if out is None or a >= 1 else Image.blend(out, fr, a)
         return out.convert('RGBA')
 
 def panel(img, L, top=430, bot=460):
@@ -339,14 +476,14 @@ def build(c, photos, out, look=None, seed=None):
     mp = TaiwanMap(c.get('lost_city'), c.get('lost_district'), c.get('lost_lat'), c.get('lost_lng'), L)
     st = None
     if os.environ.get('REEL_NO_STREET') != '1':
-        try: st = StreetMap(mp.pt[0], mp.pt[1], L)
+        try: st = StreetMap(mp.pt[0], mp.pt[1], L, min(7000, max(4000, mp.town_m)))
         except Exception as e: print('街道地圖拿不到，這支只用縣市地圖：', str(e)[:120], file=sys.stderr)
 
     # 場景：(名稱, 秒數)；地圖可能在特徵前或後
-    order = [('hook', 3.6), ('map', 6.4 if st else 4.6), ('look', 4.8), ('todo', 3.4), ('call', 4.4)]
+    order = [('hook', 4.8), ('map', 9.6 if st else 6.0), ('look', 7.2), ('todo', 6.6), ('call', 7.0)]
     if rnd.random() < .5: order[1], order[2] = order[2], order[1]
     trans = rnd.choice(['fade', 'slide', 'zoom'])
-    TR = .45
+    TR = .6
     starts = []; t0 = 0
     for k, dur in order: starts.append(t0); t0 += dur
     total = t0
@@ -369,35 +506,37 @@ def build(c, photos, out, look=None, seed=None):
             d = ImageDraw.Draw(img); fn = fit(d, f'找{n}', 960, 190, 90, 'Black')
             nb = fn.getbbox(f'找{n}')[3]; y0 = 1360
             anim_text(img, 60, y0, f'找{n}', fn, (255, 255, 255), (t + .25) / .6, 'up' if tmode == 'type' else tmode)
-            anim_text(img, 64, y0 + nb + 34, who, fit(d, who, 950, 56, 32, 'Bold'), (255, 255, 255), (t - .35) / .5, tmode)
-            anim_text(img, 64, y0 + nb + 120, hook_sub, fit(d, hook_sub, 950, 46, 28, 'Medium'), (255, 226, 190), (t - .7) / .5, tmode)
+            anim_text(img, 64, y0 + nb + 34, who, fit(d, who, 950, 56, 32, 'Bold'), (255, 255, 255), (t - .7) / .6, tmode)
+            anim_text(img, 64, y0 + nb + 120, hook_sub, fit(d, hook_sub, 950, 46, 28, 'Medium'), (255, 226, 190), (t - 1.4) / .6, tmode)
             return img
         if k == 'map':
-            T1 = 3.0   # 全島 → 縣市 → 鄉鎮
-            if t < T1 + .7 or not st:
-                img, px, py = mp.render(clamp(t / (T1 if st else dur - 1.0)))
-            if st and t > T1 - .3:
-                u = ease2((t - (T1 - .3)) / (dur - 1.3 - (T1 - .3)))
-                view = math.exp(lerp(math.log(min(mp.town_m, 9000)), math.log(850), u))
-                sm = st.render(view); a = ease2((t - (T1 - .3)) / .8)
+            T1 = 3.4   # 全島 → 縣市 → 鄉鎮
+            if t < T1 + .9 or not st:
+                img, px, py = mp.render(clamp(t / (T1 if st else dur - 2.0)))
+            if st and t > T1 - .4:
+                u = ease2((t - (T1 - .4)) / (dur - 2.6 - (T1 - .4)))
+                view = math.exp(lerp(math.log(st.layers[0][0]), math.log(760), u))
+                sm = st.render(view); a = ease2((t - (T1 - .4)) / 1.0)
                 img = sm if a >= 1 else Image.blend(img, sm, a)
                 px, py = W / 2, H * .47
-            if st: panel(img, L)
-            pin(img, px, py, L, (t - (dur - 1.9)) / .55, (t * .7) % 1)
+            if st:
+                panel(img, L)
+                if t > T1: draw_text(img, (W - 40, H - 52), '地圖 © OpenStreetMap', F(22, 'Medium'), L['mut'], ease((t - T1) / .6), False, 'ra')
+            pin(img, px, py, L, (t - (dur - 3.0)) / .6, (t * .55) % 1)
             d = ImageDraw.Draw(img)
-            anim_text(img, 60, 150, '在這裡走失', F(84, 'Black'), L['ink'], (t - .15) / .5, tmode, shadow=False)
-            lab = area; anim_text(img, 62, 262, lab, fit(d, lab, 950, 56, 30, 'Bold'), L['hi'], (t - .5) / .5, tmode, shadow=False)
+            anim_text(img, 60, 150, '在這裡走失', F(84, 'Black'), L['ink'], (t - .15) / .6, tmode, shadow=False)
+            lab = area; anim_text(img, 62, 262, lab, fit(d, lab, 950, 56, 30, 'Bold'), L['hi'], (t - .6) / .6, tmode, shadow=False)
             if place:
                 lab2 = place + '附近'
-                draw_text(img, (W // 2, 1640), lab2, fit(d, lab2, 960, 60, 32, 'Black'), L['ink'], ease((t - (dur - 1.4)) / .5), False, 'ma')
-            draw_text(img, (W // 2, 1735), '住附近的朋友，出門多留意一下', F(40, 'Medium'), L['mut'], ease((t - (dur - 1.0)) / .5), False, 'ma')
+                draw_text(img, (W // 2, 1640), lab2, fit(d, lab2, 960, 60, 32, 'Black'), L['ink'], ease((t - (dur - 2.4)) / .6), False, 'ma')
+            draw_text(img, (W // 2, 1735), '住附近的朋友，出門多留意一下', F(40, 'Medium'), L['mut'], ease((t - (dur - 1.8)) / .6), False, 'ma')
             return img
         if k == 'look':
             img = darken(shots[1].at(p), .5, .6).convert('RGBA')
             draw_text(img, (60, 150), f'{n}的樣子', fit(ImageDraw.Draw(img), f'{n}的樣子', 960, 96, 50, 'Black'), (255, 255, 255), ease((t - .1) / .5))
             y = 1080 if len(look_notes) >= 3 else 1220
             for i, (big, small) in enumerate(look_notes):
-                h = chip(img, 60, y, big, small, L, (t - .6 - i * .7) / .5) or (120 + (52 if small else 0))
+                h = chip(img, 60, y, big, small, L, (t - .9 - i * 1.3) / .6) or (120 + (52 if small else 0))
                 y += h + 26
             return img
         if k == 'todo':
@@ -406,7 +545,7 @@ def build(c, photos, out, look=None, seed=None):
             ink = L['ink'] if L['name'] != 'night' else (255, 255, 255)
             draw_text(img, (60, 160), f'看到{n}的話', fit(ImageDraw.Draw(img), f'看到{n}的話', 960, 96, 50, 'Black'), ink, ease((t - .05) / .45), False)
             for i, (a, b) in enumerate(todo):
-                q = (t - .45 - i * .55) / .45; y = 520 + i * 330
+                q = (t - .7 - i * 1.4) / .6; y = 520 + i * 330
                 if q <= 0: continue
                 lay = Image.new('RGBA', (W, 300), (0, 0, 0, 0)); dd = ImageDraw.Draw(lay)
                 dd.ellipse([60, 20, 160, 120], fill=L['hi'] + (255,))
@@ -420,7 +559,7 @@ def build(c, photos, out, look=None, seed=None):
         img = darken(shots[0].at(1 - p * .6), .35, .9).convert('RGBA'); d = ImageDraw.Draw(img)
         draw_text(img, (60, 150), f'請幫{n}回家', fit(d, f'請幫{n}回家', 960, 100, 50, 'Black'), (255, 255, 255), ease((t - .05) / .45))
         y = 1170
-        tq = (t - .35) / .5
+        tq = (t - .5) / .6
         if tq > 0:
             box = Image.new('RGBA', (960, 330), (0, 0, 0, 0)); bd = ImageDraw.Draw(box)
             bd.rounded_rectangle([0, 0, 959, 329], radius=36, fill=L['chip'] + (245,))
@@ -431,9 +570,9 @@ def build(c, photos, out, look=None, seed=None):
             s = back(tq); bw, bh = int(960 * (.9 + .1 * s)), int(330 * (.9 + .1 * s))
             box = box.resize((bw, bh), Image.BILINEAR); box.putalpha(box.getchannel('A').point(lambda v: int(v * ease(tq))))
             img.alpha_composite(box, (int(60 + (960 - bw) / 2), int(y + (330 - bh) / 2)))
-        draw_text(img, (W // 2, 1560), '也可以到汪喵回家的協尋頁留下線索', F(40, 'Bold'), (255, 255, 255), ease((t - 1.0) / .5), True, 'ma')
-        draw_text(img, (W // 2, 1625), '汪喵回家只是幫忙集中力量的網站，線索會直接交給家人', F(32, 'Medium'), (225, 225, 225), ease((t - 1.3) / .5), True, 'ma')
-        draw_text(img, (W // 2, 1700), 'App Store 搜尋「汪喵回家」', F(46, 'Black'), (255, 226, 190), ease((t - 1.6) / .5), True, 'ma')
+        draw_text(img, (W // 2, 1560), '也可以到汪喵回家的協尋頁留下線索', F(40, 'Bold'), (255, 255, 255), ease((t - 1.8) / .6), True, 'ma')
+        draw_text(img, (W // 2, 1625), '汪喵回家只是幫忙集中力量的網站，線索會直接交給家人', F(32, 'Medium'), (225, 225, 225), ease((t - 2.6) / .6), True, 'ma')
+        draw_text(img, (W // 2, 1700), 'App Store 搜尋「汪喵回家」', F(46, 'Black'), (255, 226, 190), ease((t - 3.4) / .6), True, 'ma')
         return img
 
     def frame(T):
@@ -478,11 +617,11 @@ def main():
     photos = [ImageOps.exif_transpose(Image.open(p)) for p in c['photos_local'][:3]]
     f, L, frame, total, meta = build(c, photos, out, look, seed)
     if '--stills' in args:   # 只輸出幾格檢查畫面
-        for s in [1.8, 5.5, 7.6, 10.5, 14.0, 17.5, 19.6]:
+        for s in [2.5, 6.0, 9.0, 11.5, 13.6, 18.0, 23.5, 30.0, 33.5]:
             if s < total: frame(s).save(f'{out}/still_{s:04.1f}.jpg', quality=88)
         print(json.dumps(meta, ensure_ascii=False)); return
     rnd = random.Random(seed if seed is not None else (c.get('id') or None))
-    mus = sorted(os.listdir(os.path.join(HERE, 'music'))); music = os.path.join(HERE, 'music', rnd.choice(mus))
+    mus = sorted(x for x in os.listdir(os.path.join(HERE, 'music')) if x.endswith('.m4a')); music = os.path.join(HERE, 'music', rnd.choice(mus))
     P = rnd.choice(A.PALETTES); A.poster(c, photos, out, P, rnd.choice(['polaroid', 'rounded']), f)
     render(frame, total, out, music)
     meta['music'] = os.path.basename(music); print(json.dumps(dict(ok=True, **meta), ensure_ascii=False))

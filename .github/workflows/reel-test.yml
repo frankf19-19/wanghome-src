@@ -21,7 +21,7 @@ jobs:
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-cjk fonts-dejavu-core >/dev/null
-          pip install -q pillow
+          pip install -q pillow mapbox-vector-tile
       - run: python3 scripts/reel/test_reel.py "${{ inputs.case_id }}" '${{ inputs.extra }}'
       - name: 結果推到 reel-test 分支（方便檢查）
         run: |
