@@ -151,6 +151,8 @@ function caption(c: any, where: "fb" | "ig" | "th"): string {
     "汪喵回家只是幫忙集中力量的網站，完全免費，希望每一隻走失的毛孩都能早點回家。",
     JOIN(),
     where === "th" ? null : `#汪喵回家 #走失協尋 #${sp.t} #${city}${sp.t}`,
+    // Android 還沒上架：告訴大家用瀏覽器就能直接用，不然 Android 的人看到 App Store 就放棄了
+    where === "fb" ? `Android／電腦免下載，直接打開：${SITE}app` : where === "ig" ? "Android 免下載：點個人簡介的連結就能用" : "Android 免下載，用瀏覽器打開汪喵回家網站就能用",
     "App Store 搜尋『汪喵回家』",
   ].filter((x) => x !== null).join("\n");
 }

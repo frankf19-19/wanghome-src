@@ -3339,7 +3339,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.10.6';
+const BUILD = 'v8.10.7';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -9141,11 +9141,16 @@ async function renderSetUsername(){
   if(!me()){goReplace('#/login');return}const _n=navId;setTitle('設定使用者名稱');app.innerHTML=pageSkel?pageSkel('form'):'';
   const p=await getProfile().catch(()=>null);if(_n!==navId)return;
   if(p&&p.username){__unOk=me().id;goReplace(takeReturn());return}
-  const m=(me().user_metadata)||{};let sug=String(m.full_name||m.name||m.nickname||'').replace(/[^A-Za-z0-9_一-鿿㐀-䶿]/g,'').slice(0,20);if(sug.length<2)sug='';
+  const m=(me().user_metadata)||{};let sug=String(m.full_name||m.name||m.nickname||'').replace(/[^A-Za-z0-9_一-鿿㐀-䶿]/g,'').slice(0,20);
+  // 讓加入更快：先幫他想好一個可以用的名稱（沒有名字就用 Email 前面或「毛孩夥伴」＋數字；被用走了就自動加數字），直接按確定就好
+  if(sug.length<2)sug=String((me().email||'').split('@')[0]).replace(/[^A-Za-z0-9_]/g,'').slice(0,14);
+  if(sug.length<2)sug='毛孩夥伴'+Math.floor(1000+Math.random()*9000);
+  for(let i=0;i<3;i++){const ok=await unAvailable(sug);if(ok!==false)break;sug=sug.slice(0,15)+Math.floor(100+Math.random()*900)}
+  if(_n!==navId)return;
   app.innerHTML=`<div class="card login-card" style="max-width:520px;margin:20px auto">
     <img class="login-duo" src="duo.svg" alt="" width="150" height="102">
     <h1>設定使用者名稱</h1>
-    <p class="muted">其他人會看到這個名稱（例如你回報目擊時）。<b>設定後就不能修改</b>，請確認後再送出。</p>
+    <p class="muted">我們先幫你想好一個，<b>直接按確定就完成了</b>；想換也可以自己改。其他人會看到這個名稱（例如你回報目擊時），設定後就不能修改。</p>
     <form id="unf" data-nodirty novalidate>
       <label class="f"><span><b class="lbl">使用者名稱</b><small class="hint">2–20 字，中英文、數字、底線</small></span><input type="text" id="un" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" enterkeyhint="done" value="${esc(sug)}" required></label>
       <p class="small un-msg" id="unMsg" aria-live="polite"></p>
