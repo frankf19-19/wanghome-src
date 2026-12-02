@@ -64,17 +64,19 @@ class Shot:
     """照片運鏡：先做一張比畫面大一點的底圖（橫的照片用模糊延伸＋原圖），每格只做裁切＋縮放"""
     def __init__(self, im, move, w=W, h=H):
         im = ImageOps.exif_transpose(im).convert('RGB'); self.w, self.h = w, h
+        im = ImageOps.autocontrast(im, cutoff=.6, preserve_tone=True) if hasattr(ImageOps, 'autocontrast') else im
         big_w, big_h = int(w * 1.18), int(h * 1.18)
         ar = im.width / im.height
-        if ar > 0.75:   # 橫的或方的照片：直接裁會切掉太多，用模糊延伸當底，原圖完整放中間偏上
+        need = max(big_w / im.width, big_h / im.height)   # 直接滿版要放大幾倍
+        if ar > 0.75 or need > 1.7:   # 橫的照片、或照片太小：完整放中間，後面用模糊延伸，不硬放大到糊掉   # 橫的或方的照片：直接裁會切掉太多，用模糊延伸當底，原圖完整放中間偏上
             base = cover(im, big_w, big_h).filter(ImageFilter.GaussianBlur(40))
             base = Image.blend(base, Image.new('RGB', base.size, (0, 0, 0)), .35)
             fw = big_w; fh = int(fw / ar)
             if fh > big_h * .78: fh = int(big_h * .78); fw = int(fh * ar)
-            ph = im.resize((fw, fh), Image.LANCZOS)
+            ph = im.resize((fw, fh), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))
             base.paste(ph, ((big_w - fw) // 2, int(big_h * .40 - fh / 2)))
         else:
-            base = cover(im, big_w, big_h, .5, .38)
+            base = cover(im, big_w, big_h, .5, .38).filter(ImageFilter.UnsharpMask(radius=2, percent=55, threshold=2))
         self.base = base; self.move = move
     def at(self, t):
         bw, bh = self.base.size; m = self.move; e = ease2(t)
@@ -513,6 +515,26 @@ def scalebar(img, L, view_m, a):
     d.text((x0 + px_ + 16, y0 - 22), f'{m} 公尺', font=F(30, 'Bold'), fill=col)
     img.alpha_composite(lay)
 
+# ---------- 旁白（台灣口音的自然女聲；拿不到就不加，影片照做）
+VOICE = os.environ.get('REEL_VOICE', 'zh-TW-HsiaoChenNeural')
+def tts(text, path):
+    try:
+        import asyncio, edge_tts
+        async def go(): await edge_tts.Communicate(text, VOICE, rate='-8%', pitch='-2Hz').save(path)
+        asyncio.run(go())
+        dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path], capture_output=True, text=True).stdout.strip())
+        return dur if dur > .3 else None
+    except Exception as e:
+        print('旁白產生失敗，這支不加旁白：', str(e)[:120], file=sys.stderr); return None
+CN = '零一二三四五六七八九'
+def speak_phone(p):
+    d = re.sub(r'\D', '', p or '')
+    if not d: return ''
+    parts = [d[:4], d[4:7], d[7:]] if len(d) == 10 and d.startswith('09') else [d[:2], d[2:6], d[6:]] if len(d) >= 9 else [d]
+    return '、'.join(''.join(CN[int(x)] for x in g) for g in parts if g)
+def speak_when(w):
+    return re.sub(r'(\d+)/(\d+)', r'\1月\2日', w).replace(' ', '')
+
 # ---------- 文字資料
 def days_lost(iso):
     t = datetime.fromisoformat(iso.replace('Z', '+00:00')); n = (datetime.now(timezone.utc) - t).days
@@ -567,6 +589,29 @@ def build(c, photos, out, look=None, seed=None):
         if not core or (core in seen_txt) or (len(look_notes) and all(ch in seen_txt for ch in core)): continue
         look_notes.append((big, small)); seen_txt += core + re.sub(r'[・、，\s]', '', small or '')
     look_notes = look_notes or [(who[:10], '')]
+
+    whos = re.sub(r'[・\s]', '', who)
+    lines = {
+        'hook': (f'請大家幫忙找{n}。{n}是一隻{whos}。' if named else f'請大家幫忙找一隻{whos}。'),
+        'map': f"{speak_when(when)}，在{area}{(place + '附近') if place and not place.endswith('附近') else place}走失。住在附近的朋友，出門請多留意。",
+        'look': f"{it}的特徵是：" + '、'.join(re.sub(r'[・]', '，', b) for b, _ in look_notes) + '。',
+        'todo': '如果看到，請不要追，也不要大聲叫。先拍照，記下時間和地點，再聯絡家人。',
+        'call': (f"聯絡電話是{speak_phone(f['phone'])}，請找{f['call']}。也可以到汪喵回家留下線索。謝謝你幫忙分享。" if f['phone']
+                 else '有任何線索，請到汪喵回家的協尋頁留言。謝謝你幫忙分享。'),
+    }
+    voice = {}
+    if os.environ.get('REEL_NO_VOICE') != '1':
+        for k, txt in lines.items():
+            vp = f'{out}/voice_{k}.mp3'; dv = tts(txt, vp)
+            if dv: voice[k] = (vp, dv)
+            else: voice = {}; break
+    LEAD = {'hook': .5, 'map': 1.4, 'look': .6, 'todo': .6, 'call': .6}
+    if voice:   # 每段至少要唸得完，唸完再留一點時間看
+        order = [(k, max(d, LEAD[k] + voice[k][1] + (1.0 if k != 'map' else 2.2))) for k, d in order]
+        starts = []; t0 = 0
+        for k, dur in order: starts.append(t0); t0 += dur
+        total = t0
+    vtrack = [(starts[i] + LEAD[k], voice[k][0]) for i, (k, _) in enumerate(order) if k in voice]
     todo = rnd.choice([
         [('看到請不要追、不要大聲叫', '容易受驚，越追跑越遠'), ('先拍照，記下時間和地點', '往哪個方向走也很重要'), ('聯絡家人或到汪喵回家回報', '')],
         [('慢慢蹲下，不要追', '大聲叫反而會跑走'), ('拍照、記下在哪裡看到', '時間、方向都是線索'), ('馬上告訴家人', '電話或汪喵回家都可以')],
@@ -682,9 +727,9 @@ def build(c, photos, out, look=None, seed=None):
         brand(img, (255, 255, 255) if k not in ('map', 'todo') or L['name'] == 'night' else L['ink'])
         return img.convert('RGB')
 
-    return f, L, frame, total, dict(look=L['name'], order=[k for k, _ in order], trans=trans, text=tmode)
+    return f, L, frame, total, dict(look=L['name'], order=[k for k, _ in order], trans=trans, text=tmode, voice=vtrack)
 
-def render(frame, total, out, music):
+def render(frame, total, out, music, voice=None):
     n = int(round(total * FPS)); tmp = f'{out}/v.tmp.mp4'
     p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                           '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', tmp], stdin=subprocess.PIPE)
@@ -692,9 +737,29 @@ def render(frame, total, out, music):
     p.stdin.close()
     if p.wait(): raise RuntimeError('ffmpeg 編碼失敗')
     os.replace(tmp, f'{out}/v.mp4')
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', f'{out}/v.mp4', '-i', music, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
-                    '-af', f'volume=0.75,afade=t=in:d=0.6,afade=t=out:st={total - 1.2:.2f}:d=1.2', '-c:a', 'aac', '-b:a', '128k', '-shortest',
-                    '-movflags', '+faststart', f'{out}/reel.tmp.mp4'], check=True)
+    import numpy as np
+    SR = 44100; N = int(total * SR)
+    def dec(path):
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+        return np.frombuffer(raw, np.float32).reshape(-1, 2)
+    mus = np.zeros((N, 2), np.float32); m = dec(music)[:N]; mus[:len(m)] = m
+    vo = np.zeros((N, 2), np.float32); on = np.zeros(N, np.float32)
+    for st_, vp in (voice or []):
+        v = dec(vp); i = int(st_ * SR); j = min(N, i + len(v))
+        if j > i: vo[i:j] += v[:j - i] * 1.15; on[max(0, i - int(.25 * SR)):min(N, j + int(.35 * SR))] = 1
+    if voice:   # 音樂在旁白時壓低，前後平滑
+        k = int(.3 * SR); ker = np.ones(k, np.float32) / k
+        on = np.convolve(on, ker, mode='same')
+        gain = (0.62 - 0.40 * on)[:, None]
+    else: gain = 0.75
+    t = np.arange(N) / SR
+    fade = np.minimum(1, t / .6) * np.minimum(1, np.maximum(0, (total - t) / 1.4))
+    mix = mus * gain * fade[:, None] + vo
+    peak = np.abs(mix).max()
+    if peak > .97: mix *= .97 / peak
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', f'{out}/a.wav'], input=mix.astype(np.float32).tobytes(), check=True)
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', f'{out}/v.mp4', '-i', f'{out}/a.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
+                    '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', f'{out}/reel.tmp.mp4'], check=True)
     os.replace(f'{out}/reel.tmp.mp4', f'{out}/reel.mp4')
 
 def main():
@@ -710,7 +775,7 @@ def main():
     rnd = random.Random(seed if seed is not None else (c.get('id') or None))
     mus = sorted(x for x in os.listdir(os.path.join(HERE, 'music')) if x.endswith('.m4a')); music = os.path.join(HERE, 'music', rnd.choice(mus))
     P = rnd.choice(A.PALETTES); A.poster(c, photos, out, P, rnd.choice(['polaroid', 'rounded']), f)
-    render(frame, total, out, music)
+    render(frame, total, out, music, meta.get('voice'))
     meta['music'] = os.path.basename(music); print(json.dumps(dict(ok=True, **meta), ensure_ascii=False))
 
 if __name__ == '__main__':

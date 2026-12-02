@@ -77,7 +77,7 @@ PIECES = [
     dict(id='m_street', key=61, bpm=66, prog=[(4, 'add9'), (1, 'add9'), (5, 'triad'), (6, '7')], style='broken'),
 ]
 
-def compose(P, piano, total=41.0, seed=0):
+def compose(P, piano, total=50.0, seed=0):
     rnd = random.Random(seed); beat = 60 / P['bpm']; bar = beat * 4
     out = np.zeros((int((total + 3) * SR), 2))
     def put(sig, t, gain=1.):
