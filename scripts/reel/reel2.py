@@ -763,7 +763,7 @@ def render(frame, total, out, music, voice=None):
     if peak > .97: mix *= .97 / peak
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', f'{out}/a.wav'], input=mix.astype(np.float32).tobytes(), check=True)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', f'{out}/v.mp4', '-i', f'{out}/a.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
-                    '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', f'{out}/reel.tmp.mp4'], check=True)
+                    '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', f'{out}/reel.tmp.mp4'], check=True)
     os.replace(f'{out}/reel.tmp.mp4', f'{out}/reel.mp4')
 
 def main():
