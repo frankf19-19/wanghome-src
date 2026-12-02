@@ -265,8 +265,8 @@ class StreetMap:
         L = self.L; g = ImageOps.grayscale(im); g = ImageOps.autocontrast(g, cutoff=1)
         if L['name'] == 'night':
             return ImageOps.colorize(ImageOps.invert(g), black=L['sea'], mid=L['land'], white=(214, 222, 232), midpoint=110)
-        g = ImageOps.autocontrast(g, cutoff=3)
-        return ImageOps.colorize(g, black=mix(L['ink'], L['land2'], .1), mid=mix(L['land2'], L['edge'], .35), white=L['land'], midpoint=175)
+        g = ImageOps.autocontrast(g, cutoff=2)
+        return ImageOps.colorize(g, black=mix(L['ink'], L['land2'], .5), mid=mix(L['land2'], L['edge'], .25), white=L['land'], midpoint=170)
     def render(self, view_m):
         """view_m：畫面寬度幾公尺（走失點固定在畫面 (W/2, H*.47)）"""
         z16w = view_m / self.mpp16   # 換成 z16 像素
@@ -295,7 +295,7 @@ def panel(img, L, top=430, bot=460):
             if y > H - bot: a = max(a, 1 if y > H - bot * .6 else (y - (H - bot)) / (bot * .4))
             m.putpixel((0, y), int(235 * clamp(a)))
         _SH[k] = m.resize((W, H))
-    img.paste(Image.new('RGBA', (W, H), L['sea'] + (255,)), (0, 0), _SH[k])
+    img.paste(Image.new('RGBA', (W, H), (L['sea'] if L['name'] == 'night' else L['bg']) + (255,)), (0, 0), _SH[k])
 
 def pin(img, x, y, L, p, pulse):
     """走失點：掉下來＋一圈一圈擴散"""
