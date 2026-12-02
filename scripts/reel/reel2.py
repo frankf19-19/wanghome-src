@@ -2,7 +2,7 @@
 # 用法：python3 reel2.py case.json outdir [--look N] [--seed N]
 #   case.json 欄位同 auto_reel.py（name, species, sex, age_text, breed, colour, features, collar_desc, has_chip,
 #   lost_at, lost_city, lost_district, lost_place, lost_lat, lost_lng, contact_name, contact_phone, id, photos_local）
-#   另外可選 notes：[[大字, 小字], ...] 手動指定特徵卡（人工發文時用）
+#   另外可選 reel_notes：[[大字, 小字], ...] 手動指定特徵卡（人工發文時用）
 # 輸出：outdir/reel.mp4、outdir/poster.jpg（poster 沿用 auto_reel 的海報）
 #
 # 跟第一代的差別：
@@ -505,7 +505,8 @@ def build(c, photos, out, look=None, seed=None):
     rnd = random.Random(seed if seed is not None else (c.get('id') or None))
     L = LOOKS[look] if look is not None else rnd.choice(LOOKS)
     f = A.facts(c)
-    if c.get('notes'): f['notes'] = [tuple(x) for x in c['notes']][:3]
+    rn = c.get('reel_notes')   # 人工指定的特徵卡 [[大字, 小字], ...]（注意：案件本身的 notes 是飼主寫的文字，不是這個）
+    if isinstance(rn, list) and rn and all(isinstance(x, (list, tuple)) and len(x) == 2 for x in rn): f['notes'] = [tuple(x) for x in rn][:3]
     else:   # 特徵照標點分成好讀的字卡，不要硬切在第 9 個字
         notes = [x for x in f['notes'] if x[1] not in ('特徵',) and not (len(x[0]) == 9 and x[1] and x[0] + x[1] in A.scrub(c.get('features') or c.get('collar_desc') or ''))]
         feat = A.scrub(c.get('features') or '') + ('，' + A.scrub(c.get('collar_desc') or '') if c.get('features') and c.get('collar_desc') else '')
