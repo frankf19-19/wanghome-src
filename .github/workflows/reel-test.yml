@@ -6,7 +6,7 @@ on:
       case_id: { description: "案件 id", required: true }
       extra: { description: "補充欄位 JSON（例如 notes、contact_phone）", required: false, default: "{}" }
 permissions:
-  contents: read
+  contents: write
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -23,9 +23,10 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-noto-cjk fonts-dejavu-core >/dev/null
           pip install -q pillow
       - run: python3 scripts/reel/test_reel.py "${{ inputs.case_id }}" '${{ inputs.extra }}'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: reel-test
-          path: |
-            reel-test/look*/still_*.jpg
-            reel-test/full/reel.mp4
+      - name: 結果推到 reel-test 分支（方便檢查）
+        run: |
+          mkdir -p /tmp/o && cp -r reel-test/look0 reel-test/look1 reel-test/look2 /tmp/o/ && cp reel-test/full/reel.mp4 /tmp/o/
+          find /tmp/o -name '*.png' -delete; find /tmp/o -name '*.mp4' ! -path '/tmp/o/reel.mp4' -delete
+          cd /tmp/o && git init -q && git checkout -q -b reel-test && git add -A
+          git -c user.name=bot -c user.email=bot@wangmiaotw.com commit -qm "reel test ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" reel-test
