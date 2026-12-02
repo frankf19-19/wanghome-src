@@ -359,7 +359,7 @@ class StreetMap:
         if not detail: return img
         Hf = 760 / mpp * H / W; Wf = 760 / mpp; sc = Hf / H        # 最後停住的畫面（在這張圖上的大小）
         fb = (Wp / 2 - Wf / 2 + 30 * sc, Hp * .47 - Hf * .47 + 440 * sc, Wp / 2 + Wf / 2 - 30 * sc, Hp * .47 + Hf * .53 - 620 * sc)
-        boxes = [(Wp / 2 - 90 * sc, Hp * .47 - 330 * sc, Wp / 2 + 320 * sc, Hp * .47 + 60 * sc)]   # 走失點標記和「走失地點」小牌的位置留空
+        boxes = [(Wp / 2 - 70 * sc, Hp * .47 - 300 * sc, Wp / 2 + 270 * sc, Hp * .47 + 50 * sc)]   # 走失點標記和「走失地點」小牌的位置留空
         def free(b):
             if b[0] < fb[0] or b[1] < fb[1] or b[2] > fb[2] or b[3] > fb[3]: return False
             return not any(b[0] < o[2] and b[2] > o[0] and b[1] < o[3] and b[3] > o[1] for o in boxes)
@@ -556,7 +556,8 @@ def build(c, photos, out, look=None, seed=None):
     who = f['who']; when = f['when']
     hook_sub = f"{when}走失" + (f"・已經第 {dl} 天" if dl >= 2 else '')
     # 沒取名字的毛孩：標題改用「這隻狗狗／這隻貓咪」，不要一直重複「黑色米克斯女生」
-    named = bool((c.get('name') or '').strip())
+    nm = (c.get('name') or '').strip()
+    named = bool(nm) and not re.search(r'(米克斯|男生|女生|狗狗|貓咪|小狗|小貓|[黑白黃棕灰橘花虎咖]色)', nm)   # 「黑色米克斯女生」這種是描述，不是名字
     it = n if named else ('這隻貓咪' if c.get('species') == 'cat' else '這隻狗狗')
     t_look = f'{n}的樣子' if named else '長這個樣子'; t_todo = f'看到{it}的話'; t_call = f'請幫{it}回家'
     # 特徵卡去掉重複（例如「米克斯・女生」和「黑色米克斯女生」）
