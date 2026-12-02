@@ -265,7 +265,8 @@ class StreetMap:
         L = self.L; g = ImageOps.grayscale(im); g = ImageOps.autocontrast(g, cutoff=1)
         if L['name'] == 'night':
             return ImageOps.colorize(ImageOps.invert(g), black=L['sea'], mid=L['land'], white=(214, 222, 232), midpoint=110)
-        return ImageOps.colorize(g, black=mix(L['ink'], L['land2'], .25), mid=L['land2'], white=L['land'], midpoint=150)
+        g = ImageOps.autocontrast(g, cutoff=3)
+        return ImageOps.colorize(g, black=mix(L['ink'], L['land2'], .1), mid=mix(L['land2'], L['edge'], .35), white=L['land'], midpoint=175)
     def render(self, view_m):
         """view_m：畫面寬度幾公尺（走失點固定在畫面 (W/2, H*.47)）"""
         z16w = view_m / self.mpp16   # 換成 z16 像素
@@ -377,7 +378,7 @@ def build(c, photos, out, look=None, seed=None):
                 img, px, py = mp.render(clamp(t / (T1 if st else dur - 1.0)))
             if st and t > T1 - .3:
                 u = ease2((t - (T1 - .3)) / (dur - 1.3 - (T1 - .3)))
-                view = math.exp(lerp(math.log(min(mp.town_m, 9000)), math.log(1150), u))
+                view = math.exp(lerp(math.log(min(mp.town_m, 9000)), math.log(850), u))
                 sm = st.render(view); a = ease2((t - (T1 - .3)) / .8)
                 img = sm if a >= 1 else Image.blend(img, sm, a)
                 px, py = W / 2, H * .47

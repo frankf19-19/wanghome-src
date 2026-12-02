@@ -11,4 +11,4 @@ c["photos_local"] = loc; c.setdefault("contact_phone", ""); json.dump(c, open("r
 H = os.path.dirname(os.path.abspath(__file__))
 for look in (0, 1, 2):
     subprocess.run([sys.executable, f"{H}/reel2.py", "reel-test/c.json", f"reel-test/look{look}", "--stills", "--look", str(look), "--seed", "5"], check=True)
-subprocess.run([sys.executable, f"{H}/reel2.py", "reel-test/c.json", "reel-test/full", "--look", "0", "--seed", "5"], check=True)
+subprocess.run([sys.executable, f"{H}/reel2.py", "reel-test/c.json", "reel-test/full", "--look", str(extra.get("_look", 0)), "--seed", "5"], check=True)
