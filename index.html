@@ -814,7 +814,7 @@ select:focus,input:focus,textarea:focus{border-color:var(--red)}
 
 /* ===== v3.18 手機介面：更簡單、更可愛 ===== */
 .bs-hello{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;column-gap:12px}
-.bs-duo{display:block;width:66px;height:45px}
+.bs-duo{display:block;width:66px;height:45px;object-fit:contain}
 .nw{white-space:nowrap}
 .m-br{display:none}
 /* 大按鈕：淡淡的腳印花紋 */
@@ -3341,7 +3341,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.10.7';
+const BUILD = 'v8.10.8';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -4636,7 +4636,7 @@ async function loadMyPets(_n){const el=$('#myPets');if(!el)return;
 }
 function deskStartHTML(){return `  <section class="bigstart" aria-label="你需要什麼幫忙">
     ${mineHTML()}
-    ${me()?'<div id="albBanner"></div>':''}${me()&&BD_ON?buddyHomeHTML():`<div class="bs-hero"><div class="bs-txt"><p class="bs-hello">嗨<span id="hiName"></span>！<br>今天要<em>幫什麼忙</em>呢？</p>${me()||getMine().length?'':'<p class="bs-sub">全台走失狗貓協尋＋毛孩健康手冊，免註冊就能用。</p>'}</div><img class="bs-duo" src="duo.svg" alt="" width="220" height="150" aria-hidden="true"></div>`}
+    ${me()?'<div id="albBanner"></div>':''}${me()&&BD_ON?buddyHomeHTML():`<div class="bs-hero"><div class="bs-txt"><p class="bs-hello">嗨<span id="hiName"></span>！<br>今天要<em>幫什麼忙</em>呢？</p>${me()||getMine().length?'':'<p class="bs-sub">全台走失狗貓協尋＋毛孩健康手冊，免註冊就能用。</p>'}</div><img class="bs-duo" src="duo.webp" alt="" width="220" height="150" aria-hidden="true"></div>`}
     <div class="tiles4">
       <a href="#/new" class="tile4 tp"><span class="te">${ic("megaphone")}</span><b>毛孩走失了</b><small>登記・做協尋海報</small></a>
       <a href="#/seen" class="tile4 tm"><span class="te">${ic("eye")}</span><b>看到／撿到</b><small>拍照回報給飼主</small></a>
@@ -5647,8 +5647,8 @@ async function renderHealth(){const _n=navId;
   const hMeds=medsA||[];let hLogs=[];if(hMeds.length){const {data,error}=await sb.from('pet_med_logs').select('id,med_id,slot,given_at').in('med_id',hMeds.map(x=>x.id)).gte('given_at',todayStartISO());hLogs=data||[];if(error)medLogFail(_n)}
   const p=prof||{};const petName={};(pets||[]).forEach(x=>petName[x.id]=x.name);
   const ds=dues||[];const overdue=ds.filter(r=>r.next_due<todayStr()).length;const soon=ds.filter(r=>r.next_due>=todayStr()&&r.next_due<=addDays(todayStr(),14)).length;
-  if(!(pets||[]).length){(_n===navId?app:_void).innerHTML=`<div class="health-hero art"><img src="duo.svg" alt="" width="220" height="150"><div><h1>毛孩健康手冊</h1><p class="lede">先建立第一隻毛孩，就可以開始記錄回診、疫苗和驅蟲，到期前自動提醒。</p></div></div>
-    <div class="empty-card" style="margin-top:16px"><div class="big"><img src="duo.svg" alt="" width="120" height="82"></div><b>還沒有毛孩檔案</b><p class="small">名字、照片、晶片號碼、生日，一次填好；走失時也能一鍵轉成協尋案件。</p><div class="btns"><a class="btn green" href="#/pet/new">建立第一隻毛孩</a></div></div>`;return}
+  if(!(pets||[]).length){(_n===navId?app:_void).innerHTML=`<div class="health-hero art"><img src="duo.webp" alt="" width="220" height="150"><div><h1>毛孩健康手冊</h1><p class="lede">先建立第一隻毛孩，就可以開始記錄回診、疫苗和驅蟲，到期前自動提醒。</p></div></div>
+    <div class="empty-card" style="margin-top:16px"><div class="big"><img src="duo.webp" alt="" width="120" height="82"></div><b>還沒有毛孩檔案</b><p class="small">名字、照片、晶片號碼、生日，一次填好；走失時也能一鍵轉成協尋案件。</p><div class="btns"><a class="btn green" href="#/pet/new">建立第一隻毛孩</a></div></div>`;return}
   if(_n!==navId)return;   // 使用者已經換頁：不要畫到別的頁面上
   setTimeout(palSegBadge,50);(_n===navId?app:_void).innerHTML=`${petSegHTML('health')}<div class="health-hero row"><div><h1>健康手冊</h1></div><a class="btn green" href="#/health/add">${ic("plus")} 新增紀錄</a></div>
   <div id="xLostBar"></div>
@@ -5673,7 +5673,7 @@ async function renderHealth(){const _n=navId;
 function petSegHTML(on){return ''}   // 交朋友已經是底部獨立分頁，不再需要切換列
 function renderHealthLanding(){
   app.innerHTML=`${petSegHTML('health')}<div class="health-hero art">
-    <img class="hh-img" src="duo.svg" alt="" width="220" height="150">
+    <img class="hh-img" src="duo.webp" alt="" width="220" height="150">
     <div><h1>我的毛孩</h1>
     <p class="lede">回診、疫苗、驅蟲、體重，全部記在同一個地方。到期前自動提醒，看醫生時打開完整健康資料給獸醫看。免費，只有你自己看得到。</p>
     <a class="btn lg green" href="#/pet/new" style="margin-top:6px">免費開始使用</a></div>
@@ -5965,7 +5965,7 @@ async function loadFoundList(el,more){
 function emptyCard(kind){
   const where=homeState.city.length?`${esc(homeState.city.join('、'))}`:'目前';
   return kind==='lost'
-   ?`<div class="empty-slim"><img src="duo.svg" alt="" width="64" height="44"><div><b>${where}沒有協尋中的走失毛孩</b><small>這是好消息！毛孩走失的話，前 48 小時最關鍵，越早登記越好。</small></div><a class="btn sm" href="#/new">登記走失</a></div>`
+   ?`<div class="empty-slim"><img src="duo.webp" alt="" width="64" height="44"><div><b>${where}沒有協尋中的走失毛孩</b><small>這是好消息！毛孩走失的話，前 48 小時最關鍵，越早登記越好。</small></div><a class="btn sm" href="#/new">登記走失</a></div>`
    :`<div class="empty-slim"><span class="es-ic">${ic("hand")}</span><div><b>${where}沒有拾獲／目擊通報</b><small>看到疑似走失的狗貓？登記後會自動比對附近的走失案件。</small></div><a class="btn green sm" href="#/found/new">我看到／撿到</a></div>`;
 }
 // 清單是空的時候：下面放「登記後會長這樣」的畫面介紹（點進去是介紹頁，不是案件）
@@ -9157,7 +9157,7 @@ async function renderSetUsername(){
   for(let i=0;i<3;i++){const ok=await unAvailable(sug);if(ok!==false)break;sug=sug.slice(0,15)+Math.floor(100+Math.random()*900)}
   if(_n!==navId)return;
   app.innerHTML=`<div class="card login-card" style="max-width:520px;margin:20px auto">
-    <img class="login-duo" src="duo.svg" alt="" width="150" height="102">
+    <img class="login-duo" src="duo.webp" alt="" width="150" height="102">
     <h1>設定使用者名稱</h1>
     <p class="muted">我們先幫你想好一個，<b>直接按確定就完成了</b>；想換也可以自己改。其他人會看到這個名稱（例如你回報目擊時），設定後就不能修改。</p>
     <form id="unf" data-nodirty novalidate>
@@ -9184,7 +9184,7 @@ function renderLogin(){
   const draw=()=>{setTitle('登入／註冊');
     const soc=socialBtnsHTML(false).replace('<div class="sl-or"><span>或</span></div>','');
     app.innerHTML=`<div class="card login-card lg2">
-    <img class="login-duo" src="duo.svg" alt="" width="130" height="88">
+    <img class="login-duo" src="duo.webp" alt="" width="130" height="88">
     <h1>登入或註冊</h1>${(()=>{try{const p=JSON.parse(localStorage.getItem('wm_pend_follow')||'null');if(p&&Date.now()-p.t<3600e3)return '<p class="login-pend">'+ic('star')+' 登入後會<b>自動幫你追蹤</b>這隻毛孩，有目擊、回家都會通知你。免費，按一下 LINE／Google／Apple 就完成。</p>'}catch(_){}return ''})()}
     <p class="lg2-sub">免費・一分鐘完成・不會寄廣告給你</p>
     ${soc?`<div class="lg2-soc">${soc}</div><div class="lg2-or"><span>或用 Email</span></div>`:''}

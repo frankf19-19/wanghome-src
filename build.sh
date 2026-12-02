@@ -17,7 +17,7 @@ cp sw.js manifest.webmanifest _headers dist/
 [ -f sitemap.xml ] && cp sitemap.xml dist/ || true   # 改由 functions/sitemap.xml.js 即時產生
 [ -f 404.html ] && cp 404.html dist/
 cp google*.html BingSiteAuth.xml 73080c78bdeeab41a5d6fcb7fa0d1bc7.txt dist/ 2>/dev/null || true   # 搜尋引擎驗證檔（Search Console / Bing）與 IndexNow 金鑰檔
-cp ./*.png ./*.svg ./shot-*.jpg dist/
+cp ./*.png ./*.svg ./duo.webp ./shot-*.jpg dist/
 mkdir -p dist/vendor && cp vendor/*.js vendor/*.css dist/vendor/
 # 散步冒險的插圖
 # 散步冒險的程式和樣式（進到散步日記才下載）
