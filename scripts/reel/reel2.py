@@ -526,6 +526,25 @@ def tts(text, path):
         return dur if dur > .3 else None
     except Exception as e:
         print('旁白產生失敗，這支不加旁白：', str(e)[:120], file=sys.stderr); return None
+def tts_seq(segs, path):
+    """segs：[(文字, 語速, 音高, 句後停頓秒)]。一句一句產生再接起來，語氣比整段一次唸自然、有起伏"""
+    try:
+        import asyncio, edge_tts, numpy as np
+        SR = 24000; parts = []
+        for i, (txt, rate, pitch, pause) in enumerate(segs):
+            tmp = f'{path}.{i}.mp3'
+            async def go(): await edge_tts.Communicate(txt, VOICE, rate=rate, pitch=pitch).save(tmp)
+            asyncio.run(go())
+            raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', tmp, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+            a = np.frombuffer(raw, np.float32)
+            nz = np.where(np.abs(a) > .01)[0]   # 去掉每句前後多餘的靜音，停頓由我們控制
+            if len(nz): a = a[max(0, nz[0] - int(.03 * SR)):nz[-1] + int(.08 * SR)]
+            parts += [a, np.zeros(int(pause * SR), np.float32)]; os.remove(tmp)
+        x = np.concatenate(parts[:-1]) if parts else np.zeros(1, np.float32)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', path], input=x.astype(np.float32).tobytes(), check=True)
+        return len(x) / SR if len(x) > SR * .3 else None
+    except Exception as e:
+        print('旁白產生失敗，這支不加旁白：', str(e)[:120], file=sys.stderr); return None
 CN = '零一二三四五六七八九'
 def speak_phone(p):
     d = re.sub(r'\D', '', p or '')
@@ -591,21 +610,27 @@ def build(c, photos, out, look=None, seed=None):
     look_notes = look_notes or [(who[:10], '')]
 
     whos = re.sub(r'[・\s]', '', who)
+    placep = (place + '附近') if place and not place.endswith('附近') else place
+    days = f'已經{dl}天沒有回家了。' if dl >= 2 else ''
+    # (文字, 語速, 音高, 句後停頓)：開頭懇切、地點清楚、結尾溫暖
     lines = {
-        'hook': (f'請大家幫忙找{n}。{n}是一隻{whos}。' if named else f'請大家幫忙找一隻{whos}。'),
-        'map': f"{speak_when(when)}，在{area}{(place + '附近') if place and not place.endswith('附近') else place}走失。住在附近的朋友，出門請多留意。",
-        'look': f"{it}的特徵是：" + '、'.join(re.sub(r'[・]', '，', b) for b, _ in look_notes) + '。',
-        'todo': '如果看到，請不要追，也不要大聲叫。先拍照，記下時間和地點，再聯絡家人。',
-        'call': (f"聯絡電話是{speak_phone(f['phone'])}，請找{f['call']}。也可以到汪喵回家留下線索。謝謝你幫忙分享。" if f['phone']
-                 else '有任何線索，請到汪喵回家的協尋頁留言。謝謝你幫忙分享。'),
+        'hook': ([(f'拜託大家，幫忙找{n}。', '-14%', '-3Hz', .55), (f'{n}是一隻{whos}，{days}' if days else f'{n}是一隻{whos}。', '-9%', '-2Hz', 0)] if named
+                 else [('拜託大家，幫忙找這隻狗狗。' if c.get('species') != 'cat' else '拜託大家，幫忙找這隻貓咪。', '-14%', '-3Hz', .55), (f'是一隻{whos}，{days}' if days else f'是一隻{whos}。', '-9%', '-2Hz', 0)]),
+        'map': [(f'{speak_when(when)}，', '-10%', '-1Hz', .25), (f'在{area}，', '-12%', '-1Hz', .25), (f'{placep}走失。' if placep else '走失。', '-14%', '-2Hz', .6),
+                ('住在附近的朋友，出門的時候，請多留意一下。', '-10%', '+0Hz', 0)],
+        'look': [(f'{it}的特徵是……', '-10%', '-1Hz', .35)] + [(re.sub(r'[・]', '，', b) + ('。' if i == len(look_notes) - 1 else '，'), '-10%', '-1Hz', .3) for i, (b, _) in enumerate(look_notes)],
+        'todo': [('如果你看到了，', '-10%', '+0Hz', .3), ('請不要追，也不要大聲叫，', '-12%', '-1Hz', .35), ('先拍照，記下時間和地點，', '-10%', '-1Hz', .3), ('再聯絡家人。', '-12%', '-1Hz', 0)],
+        'call': ([('聯絡電話是，', '-10%', '+0Hz', .25), (speak_phone(f['phone']) + '。', '-20%', '-1Hz', .3), (f"請找{f['call']}。", '-10%', '+0Hz', .55),
+                  ('一個轉發，就可能幫'+ (n if named else '毛孩') + '回家。', '-10%', '+1Hz', .35), ('謝謝你。', '-14%', '+2Hz', 0)] if f['phone']
+                 else [('有任何線索，請到汪喵回家的協尋頁留言。', '-10%', '+0Hz', .5), ('一個轉發，就可能幫毛孩回家。', '-10%', '+1Hz', .35), ('謝謝你。', '-14%', '+2Hz', 0)]),
     }
     voice = {}
     if os.environ.get('REEL_NO_VOICE') != '1':
         for k, txt in lines.items():
-            vp = f'{out}/voice_{k}.mp3'; dv = tts(txt, vp)
+            vp = f'{out}/voice_{k}.wav'; dv = tts_seq(txt, vp)
             if dv: voice[k] = (vp, dv)
             else: voice = {}; break
-    LEAD = {'hook': .5, 'map': 1.4, 'look': .6, 'todo': .6, 'call': .6}
+    LEAD = {'hook': .5, 'map': 1.0, 'look': .6, 'todo': .6, 'call': .6}
     if voice:   # 每段至少要唸得完，唸完再留一點時間看
         order = [(k, max(d, LEAD[k] + voice[k][1] + (.75 if k != 'map' else 1.8))) for k, d in order]
         starts = []; t0 = 0
@@ -649,10 +674,10 @@ def build(c, photos, out, look=None, seed=None):
             d = ImageDraw.Draw(img)
             anim_text(img, 60, 150, '在這裡走失', F(84, 'Black'), L['ink'], (t - .2) / .7, tmode, shadow=False)
             lab = area; anim_text(img, 62, 262, lab, fit(d, lab, 950, 56, 30, 'Bold'), L['hi'], (t - .8) / .7, tmode, shadow=False)
-            y = 1560
-            if place:
+            if place:   # 詳細地點：一開始就出現，整段都留著
                 lab2 = place if place.endswith('附近') else place + '附近'
-                draw_text(img, (W // 2, y), lab2, fit(d, lab2, 960, 60, 32, 'Black'), L['ink'], ease((t - (dur - 3.0)) / .7), False, 'ma'); y += 84
+                anim_text(img, 62, 338, lab2, fit(d, lab2, 950, 52, 30, 'Black'), L['ink'], (t - 1.2) / .7, 'fade', shadow=False)
+            y = 1600
             near = [x for x in (st.nearby if st else []) if x not in place][:3]
             if near:
                 lab3 = '附近地標：' + '、'.join(near)
@@ -662,6 +687,8 @@ def build(c, photos, out, look=None, seed=None):
         if k == 'look':
             img = darken(shots[1].at(p), .5, .6).convert('RGBA')
             draw_text(img, (60, 150), t_look, fit(ImageDraw.Draw(img), t_look, 960, 96, 50, 'Black'), (255, 255, 255), ease((t - .1) / .5))
+            locl = f"在{area}{(' ' + place) if place else ''}走失"
+            draw_text(img, (62, 272), locl, fit(ImageDraw.Draw(img), locl, 950, 40, 26, 'Bold'), (255, 226, 190), ease((t - .3) / .5))
             y = 1080 if len(look_notes) >= 3 else 1220
             for i, (big, small) in enumerate(look_notes):
                 h = chip(img, 60, y, big, small, L, (t - .9 - i * 1.3) / .6) or (120 + (52 if small else 0))
@@ -686,6 +713,8 @@ def build(c, photos, out, look=None, seed=None):
         # call：聯絡
         img = darken(shots[0].at(1 - p * .6), .35, .9).convert('RGBA'); d = ImageDraw.Draw(img)
         draw_text(img, (60, 150), t_call, fit(d, t_call, 960, 100, 50, 'Black'), (255, 255, 255), ease((t - .05) / .45))
+        locl = f"走失地點：{area}{(' ' + place) if place else ''}"
+        draw_text(img, (60, 1080), locl, fit(d, locl, 960, 40, 26, 'Bold'), (255, 226, 190), ease((t - .3) / .5))
         y = 1170
         tq = (t - .5) / .6
         if tq > 0:
