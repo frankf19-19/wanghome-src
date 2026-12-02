@@ -26,6 +26,7 @@ if npx --yes terser@5.31.0 walk.js -c -m -o dist/walk.js 2>/tmp/terser.log && [ 
 cp walk.css dist/walk.css
 mkdir -p dist/art && cp art/*.webp dist/art/
 mkdir -p dist/art/pet && cp art/pet/*.webp dist/art/pet/
+mkdir -p dist/art/ui && cp art/ui/*.webp dist/art/ui/
 mkdir -p dist/art/k && cp art/k/*.webp dist/art/k/
 # 散步冒險的補給站（全台灣 OSM，每月更新）
 [ -d osm/st ] && mkdir -p dist/osm/st && cp osm/st/*.json dist/osm/st/ || true

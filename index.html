@@ -1691,6 +1691,13 @@ a.tagcta,a.tagcta .tx b{color:#141E22!important;text-decoration:none!important}a
 .pal-say{display:flex;gap:8px;align-items:flex-end;margin-bottom:6px}.pal-say textarea{flex:1;min-height:46px}.pal-say .btn{flex:none}
 .seo-intro{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* 毛孩小學堂 */
+.uiart{display:block;object-fit:contain}
+.bigbtn .bb-ic.bb-art{width:64px;height:64px;padding:0;background:rgba(255,255,255,.9)!important;overflow:visible}
+.bigbtn .bb-ic.bb-art img{width:60px;height:60px;filter:drop-shadow(0 3px 4px rgba(90,40,30,.16))}
+.lc-ic .uiart{width:44px;height:44px}
+.lh-ic .uiart{width:124px;height:124px;filter:drop-shadow(0 8px 12px rgba(90,40,30,.18))}
+.empty-card .big .uiart{width:112px;height:112px;margin:0 auto}
+
 .lgroup{background:var(--sheet);border-radius:22px;box-shadow:var(--lift);overflow:hidden;margin-top:12px}
 .lcard{display:flex;align-items:center;gap:14px;padding:12px 14px;color:var(--ink)!important;text-decoration:none!important;min-height:72px}
 .lcard+.lcard{box-shadow:0 -1px 0 var(--line)}
@@ -3341,7 +3348,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.10.8';
+const BUILD = 'v8.10.9';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -4362,12 +4369,12 @@ function renderSeen(){
   setTitle('看到或撿到毛孩');
   app.innerHTML=`<h1>你遇到的是哪一種？</h1><p class="tipbox ic-tip" style="margin:6px 0 12px"><span class="tb-ic">${ic('alert')}</span><span><b>先別追</b>，追趕只會讓毛孩跑更遠。拍照、記下時間地點就好。</p>
   <div class="choose">
-    <a class="bigbtn b-red" href="#/injured"><span class="bb-ic">${ic("aid")}</span><span class="bb-t"><b>毛孩受傷了</b><small>一鍵通報位置、撥打 1959 救援</small></span><span class="bb-go" aria-hidden="true">›</span></a>
-    <a class="bigbtn b-green" href="#/found/new?k=found"><span class="bb-ic">${pawSvg()}</span><span class="bb-t"><b>毛孩在我這裡</b><small>我已經帶走、收留或送醫了</small></span><span class="bb-go" aria-hidden="true">›</span></a>
-    <a class="bigbtn b-white" href="#/found/new?k=seen"><span class="bb-ic">${ic("eye")}</span><span class="bb-t"><b>我看到，但沒有帶走</b><small>在路上、公園看到流浪或走失的</small></span><span class="bb-go" aria-hidden="true">›</span></a>
+    <a class="bigbtn b-red" href="#/injured"><span class="bb-ic bb-art">${artImg("scn1",60)}</span><span class="bb-t"><b>毛孩受傷了</b><small>一鍵通報位置、撥打 1959 救援</small></span><span class="bb-go" aria-hidden="true">›</span></a>
+    <a class="bigbtn b-green" href="#/found/new?k=found"><span class="bb-ic bb-art">${artImg("scn2",60)}</span><span class="bb-t"><b>毛孩在我這裡</b><small>我已經帶走、收留或送醫了</small></span><span class="bb-go" aria-hidden="true">›</span></a>
+    <a class="bigbtn b-white" href="#/found/new?k=seen"><span class="bb-ic bb-art">${artImg("scn3",60)}</span><span class="bb-t"><b>我看到，但沒有帶走</b><small>在路上、公園看到流浪或走失的</small></span><span class="bb-go" aria-hidden="true">›</span></a>
   </div>
-  <a class="bigbtn b-white" href="#/photo" style="margin-top:12px"><span class="bb-ic">${ic("camera")}</span><span class="bb-t"><b>用照片找找看毛孩的主人</b><small>上傳照片，AI 比對走失協尋和收容所</small></span><span class="bb-go" aria-hidden="true">›</span></a>
-  <a class="bigbtn b-white" href="#/lost" style="margin-top:12px"><span class="bb-ic">${ic("search")}</span><span class="bb-t"><b>是協尋名單上的某一隻</b><small>找到毛孩的案件，直接回報給飼主</small></span><span class="bb-go" aria-hidden="true">›</span></a>`;
+  <a class="bigbtn b-white" href="#/photo" style="margin-top:12px"><span class="bb-ic bb-art">${artImg("scn4",60)}</span><span class="bb-t"><b>用照片找找看毛孩的主人</b><small>上傳照片，AI 比對走失協尋和收容所</small></span><span class="bb-go" aria-hidden="true">›</span></a>
+  <a class="bigbtn b-white" href="#/lost" style="margin-top:12px"><span class="bb-ic bb-art">${artImg("scn5",60)}</span><span class="bb-t"><b>是協尋名單上的某一隻</b><small>找到毛孩的案件，直接回報給飼主</small></span><span class="bb-go" aria-hidden="true">›</span></a>`;
 }
 function renderSetup(){
   setTitle('初始設定');
@@ -5925,9 +5932,9 @@ async function loadList(){
   if(error){el.innerHTML=`<div class="empty-card" style="grid-column:1/-1"><div class="big">${ic('wifi')}</div><b>網路好像不太穩，清單沒有載入</b><p class="small">換個有訊號的地方，或等一下再試。</p><div class="btns"><button type="button" class="btn" onclick="loadList()">再試一次</button></div></div>`;['#cLost','#cFound','#xN'].forEach(k=>{const c=$(k);if(c&&c.textContent==='…')c.textContent='–'});{const c=$('#xCnt');if(c)c.textContent=''}return}
   if(!data.length){
     if(window.xListDone)xListDone(0,lim);
-    if(homeState.near&&!(homeState.q||homeState.chip||fCount()>0)){el.innerHTML=`<div class="empty-card"><div class="big">${ic("pin")}</div><b>你附近約 60 公里內沒有協尋中的案件</b><p class="small">按上面的「取消距離排序」看全台。</p></div>`;return}
+    if(homeState.near&&!(homeState.q||homeState.chip||fCount()>0)){el.innerHTML=`<div class="empty-card"><div class="big">${artImg("scn6",112)}</div><b>你附近約 60 公里內沒有協尋中的案件</b><p class="small">按上面的「取消距離排序」看全台。</p></div>`;return}
     const filtered=homeState.q||homeState.chip||fCount()>0;
-    if(filtered){el.innerHTML=`<div class="empty-card"><div class="big">${ic("search")}</div><b>找不到符合條件的案件</b><p class="small">試試別的關鍵字，或清除篩選看全部。</p><button type="button" class="btn" id="btnClearF">清除篩選</button></div>`;
+    if(filtered){el.innerHTML=`<div class="empty-card"><div class="big">${artImg("scn5",112)}</div><b>找不到符合條件的案件</b><p class="small">試試別的關鍵字，或清除篩選看全部。</p><button type="button" class="btn" id="btnClearF">清除篩選</button></div>`;
       $('#btnClearF').onclick=()=>{Object.assign(homeState,{q:'',chip:'',reward:false,status:['searching'],species:[],city:[],sex:[],colour:[],breed:[],days:0,photo:false,src:[]});$('#fQ').value='';{const c=$('#fCnt');if(c)c.textContent='';const a=$('#fActive');if(a)a.innerHTML=''}loadList()};return}
     el.innerHTML=emptyCard('lost');return}
   const ord=homeState.near?sortNear(data,'lost_lat','lost_lng'):data;
@@ -5958,7 +5965,7 @@ async function loadFoundList(el,more){
   const {data,error}=await q;if(my!==listSeq||!el.isConnected)return;el.classList.remove('ldim');
   if(error&&more&&el.querySelector('#btnMore')){const b=el.querySelector('#btnMore');homeState.limit=Math.max(24,(homeState.limit||48)-24);b.disabled=false;b.textContent='沒有載入成功，再試一次';toast('網路不穩，請再試一次');return}   // 載入更多失敗：保留已經顯示的卡片
   if(error){el.innerHTML=`<div class="empty-card" style="grid-column:1/-1"><div class="big">${ic('wifi')}</div><b>網路好像不太穩，清單沒有載入</b><p class="small">換個有訊號的地方，或等一下再試。</p><div class="btns"><button type="button" class="btn" onclick="loadList()">再試一次</button></div></div>`;['#cLost','#cFound'].forEach(k=>{const c=$(k);if(c&&c.textContent==='…')c.textContent='–'});return}
-  if(!data.length){if(homeState.near){el.innerHTML=`<div class="empty-card"><div class="big">${ic("pin")}</div><b>你附近約 60 公里內沒有拾獲／目擊通報</b><p class="small">按上面的「取消距離排序」看全台。</p></div>`;return}el.innerHTML=emptyCard('found');return}
+  if(!data.length){if(homeState.near){el.innerHTML=`<div class="empty-card"><div class="big">${artImg("scn6",112)}</div><b>你附近約 60 公里內沒有拾獲／目擊通報</b><p class="small">按上面的「取消距離排序」看全台。</p></div>`;return}el.innerHTML=emptyCard('found');return}
   el.innerHTML=sortNear(data,'lat','lng').map(foundCardHTML).join('')+moreBtn(data.length,lim);bindMore(el);
   if(window.xListDone)xListDone(data.length,lim);
 }
@@ -6746,7 +6753,7 @@ async function renderReport(id){const _n=navId;
   const {data:c,error:ce}=await sb.from('cases_public').select('id,name,lost_city,lost_district,lost_lat,lost_lng,photos,status,contact_name,contact_phone,contact_line,source').eq('id',id).single();
   if(_n!==navId)return;
   if(!c){(_n===navId?app:_void).innerHTML=isNetErr(ce)?netErrHTML():'<div class="empty">找不到案件</div>';return}
-  if(c.status!=='searching'){setTitle(c.name);(_n===navId?app:_void).innerHTML=`<div class="empty-card"><div class="big">${c.status==='found'?'🏠':ic('flag')}</div><b>${esc(c.name)} ${c.status==='found'?'已經找到了，謝謝你的關心！':'的協尋已結束'}</b><p class="small">這個案件不再接受目擊回報。</p><a class="btn" href="#/case/${esc(c.id)}">看案件頁</a> <a class="btn ghost" href="#/">看其他走失毛孩</a></div>`;return}
+  if(c.status!=='searching'){setTitle(c.name);(_n===navId?app:_void).innerHTML=`<div class="empty-card"><div class="big">${c.status==='found'?artImg('scn8',120):ic('flag')}</div><b>${esc(c.name)} ${c.status==='found'?'已經找到了，謝謝你的關心！':'的協尋已結束'}</b><p class="small">這個案件不再接受目擊回報。</p><a class="btn" href="#/case/${esc(c.id)}">看案件頁</a> <a class="btn ghost" href="#/">看其他走失毛孩</a></div>`;return}
   setTitle(`回報目擊 ${c.name}`);
   (_n===navId?app:_void).innerHTML=`<h1>回報目擊：${esc(c.name)}</h1>
   <div style="display:flex;gap:10px;align-items:center;margin:8px 0 12px">${c.photos?.[0]?thumbImg(c.photos[0],'','style="width:70px;height:70px;border-radius:10px;object-fit:cover"'):''}<div class="small muted"><b>${esc(c.lost_city)}${esc(c.lost_district||'')}</b><br>不確定是不是毛孩也請回報，飼主會自行判斷。</div></div>
@@ -7618,7 +7625,7 @@ async function renderAdopt(){const _n=navId;
   const save=()=>{try{localStorage.setItem('wh_adopt',JSON.stringify({city:st.city,dist:st.dist,kind:st.kind}))}catch(_){}};
   const sum=()=>{const n=st.dist.length+st.variety.length+st.colour.length+st.ster.length+nMore();const e=$('#aSum');if(e)e.innerHTML=n?`已選 ${n} 個條件 <button type="button" class="linkbtn" id="aClear">全部清除</button>`:'';const c=$('#aClear');if(c)c.onclick=()=>{['dist','variety','colour','ster','size','sex','age'].forEach(k=>st[k]=[]);st.photo=true;st.limit=30;renderAdopt()}};
   const load=async()=>{const el=$('#aList');if(!el)return;save();sum();{const m=$('#afMore'),sl=$('#aSortL');if(m)m.hidden=!st.city;if(sl)sl.style.visibility=st.city?'':'hidden'}
-    if(!st.city){el.innerHTML=`<div class="empty-card"><div class="big">${ic('pin')}</div><b>先選你住的縣市</b><p class="small">選好就會列出那裡收容所等待領養的${st.kind==='貓'?'貓':'狗'}。</p><div class="citygrid">${Object.keys(MOA_AREA).map(c=>`<button type="button" class="btn ghost" data-city="${c}">${c}</button>`).join('')}</div></div>`;
+    if(!st.city){el.innerHTML=`<div class="empty-card"><div class="big">${artImg("scn6",112)}</div><b>先選你住的縣市</b><p class="small">選好就會列出那裡收容所等待領養的${st.kind==='貓'?'貓':'狗'}。</p><div class="citygrid">${Object.keys(MOA_AREA).map(c=>`<button type="button" class="btn ghost" data-city="${c}">${c}</button>`).join('')}</div></div>`;
       el.querySelectorAll('[data-city]').forEach(b=>b.onclick=()=>{st.city=b.dataset.city;st.dist=[];$('#aCity').value=st.city;load()});return}
     const my=navId,seq=++adoptSeq;const stale=()=>seq!==adoptSeq||my!==navId||!el.isConnected;   // 換了條件或換頁：舊的結果不要蓋上來
     let rows;const pr=fetchAdopt(st.city,st.kind);
@@ -7639,7 +7646,7 @@ async function renderAdopt(){const _n=navId;
     sum();
     let list=rows.filter(r=>inD(r)&&(!st.size.length||st.size.includes(r.size))&&(!st.sex.length||st.sex.includes(r.sex))&&(!st.age.length||st.age.includes(r.age))&&(!st.photo||r.photo)&&(!st.variety.length||st.variety.includes(r.variety||'混種'))&&(!st.colour.length||st.colour.includes(r.colour))&&(!st.ster.length||st.ster.includes(r.ster)));
     list.sort((a,b)=>st.sort==='old'?(a.created||'9').localeCompare(b.created||'9'):(b.created||'').localeCompare(a.created||''));
-    if(!list.length){{const xn=$('#xN');if(xn)xn.textContent='0';const xc=$('#xCnt');if(xc)xc.textContent='0 隻・'}el.innerHTML=`<div class="empty-card"><div class="big">${ic('search')}</div><b>${esc(st.city)}目前沒有符合條件的${st.kind==='貓'?'貓':'狗'}</b><p class="small">試試少選幾個條件，或換個縣市看看。</p></div>`;return}
+    if(!list.length){{const xn=$('#xN');if(xn)xn.textContent='0';const xc=$('#xCnt');if(xc)xc.textContent='0 隻・'}el.innerHTML=`<div class="empty-card"><div class="big">${artImg("scn5",112)}</div><b>${esc(st.city)}目前沒有符合條件的${st.kind==='貓'?'貓':'狗'}</b><p class="small">試試少選幾個條件，或換個縣市看看。</p></div>`;return}
     adoptOrder=list.map(r=>r.id);
     {const xn=$('#xN');if(xn)xn.textContent=list.length.toLocaleString();const w=$('#xWhereT');if(w)w.textContent=st.city;const xc=$('#xCnt');if(xc)xc.textContent=list.length+' 隻・';const fc=$('#xaFc');if(fc){const n=st.dist.length+st.variety.length+st.colour.length+st.ster.length+st.size.length+st.sex.length+st.age.length;fc.textContent=n||'';fc.classList.toggle('on',!!n)}}
     const shown=list.slice(0,st.limit);
@@ -7705,7 +7712,7 @@ async function renderIntake(){const _n=navId;setTitle('收容所新收的毛孩'
   <h2 id="channels">其他協尋管道</h2><div id="iChan">${channelsHTML(st.city)}</div>`;
   const load=async()=>{const el=$('#iList');if(!el)return;try{localStorage.setItem('wh_adopt',JSON.stringify({city:st.city,dist:st.dist,kind:st.kind}))}catch(_){}
     $('#iChan').innerHTML=channelsHTML(st.city);
-    if(!st.city){el.innerHTML=`<div class="empty-card"><div class="big">${ic('pin')}</div><b>先選走失的縣市</b><div class="citygrid">${Object.keys(MOA_AREA).map(c=>`<button type="button" class="btn ghost" data-city="${c}">${c}</button>`).join('')}</div></div>`;
+    if(!st.city){el.innerHTML=`<div class="empty-card"><div class="big">${artImg("scn6",112)}</div><b>先選走失的縣市</b><div class="citygrid">${Object.keys(MOA_AREA).map(c=>`<button type="button" class="btn ghost" data-city="${c}">${c}</button>`).join('')}</div></div>`;
       el.querySelectorAll('[data-city]').forEach(b=>b.onclick=()=>{st.city=b.dataset.city;st.dist=[];$('#iCity').value=st.city;load()});return}
     const my=navId,ck=st.city+st.kind+intakeState.days;el.dataset.k=ck;const stale=()=>my!==navId||!el.isConnected||el.dataset.k!==ck;
     if(!adoptCache[adoptKey(adoptArea(st.city),st.kind)])el.innerHTML='<div class="empty">讀取收容所資料中…（第一次約需幾秒）</div>';
@@ -7716,7 +7723,7 @@ async function renderIntake(){const _n=navId;setTitle('收容所新收的毛孩'
     const shelters=Object.values(sh).map(r=>`<li><b>${esc(r.shelter)}</b>${adoptTel(r)?` <a href="tel:${esc(adoptTel(r))}">${esc(r.tel)}</a>`:''}${r.addr?`<small>${esc(r.addr)}</small>`:''}</li>`).join('');
     adoptOrder=list.map(r=>r.id);
     el.innerHTML=(list.length?`<p class="small muted" style="margin:0 0 8px">${esc(st.city)}最近 ${intakeState.days} 天新收了 <b>${list.length}</b> 隻${st.kind==='貓'?'貓':'狗'}</p><div class="grid">${list.slice(0,60).map(intakeCard).join('')}</div>`
-      :`<div class="empty-card"><div class="big">${ic('search')}</div><b>${esc(st.city)}最近 ${intakeState.days} 天沒有新收的${st.kind==='貓'?'貓':'狗'}</b><p class="small">可以把時間拉長，或打電話問收容所（有些還沒上傳到系統）。</p></div>`)
+      :`<div class="empty-card"><div class="big">${artImg("scn5",112)}</div><b>${esc(st.city)}最近 ${intakeState.days} 天沒有新收的${st.kind==='貓'?'貓':'狗'}</b><p class="small">可以把時間拉長，或打電話問收容所（有些還沒上傳到系統）。</p></div>`)
       +(shelters?`<details class="more" style="margin-top:14px"><summary>${esc(st.city)}的收容所電話</summary><ul class="shel">${shelters}</ul></details>`:'')
       +`<p class="small muted" style="margin-top:12px">資料來源：農業部「動物認領養」開放資料。實際狀況以收容所為準。</p>`};
   $('#iKind').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.kind=b.dataset.v;st.variety=[];st.colour=[];$('#iKind').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});load()});
@@ -7770,7 +7777,7 @@ async function renderGovLost(){setTitle('全台遺失申報');const st=govState;
     if(my!==navId||!el.isConnected)return;
     const list=rows.filter(r=>(!st.sp||r.sp===st.sp)&&(!st.city||r.city===st.city)&&govAgo(r)<=st.days);
     el.innerHTML=list.length?`<p class="small muted" style="margin:0 0 8px">${esc(st.city||'全台')}共 <b>${list.length}</b> 筆遺失申報</p><div class="grid">${list.slice(0,90).map(govCard).join('')}</div>${list.length>90?'<p class="small muted">只列出最新 90 筆，可以選縣市縮小範圍。</p>':''}`
-      :`<div class="empty-card"><div class="big">${ic('search')}</div><b>${esc(st.city||'全台')}這段時間沒有遺失申報</b><p class="small">可以把時間拉長，或換個縣市。</p></div>`;
+      :`<div class="empty-card"><div class="big">${artImg("scn5",112)}</div><b>${esc(st.city||'全台')}這段時間沒有遺失申報</b><p class="small">可以把時間拉長，或換個縣市。</p></div>`;
     bindGov(el,list)};
   $('#gSp').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.sp=b.dataset.v;$('#gSp').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});load()});
   $('#gCity').onchange=e=>{st.city=e.target.value;load()};$('#gDays').onchange=e=>{st.days=+e.target.value;load()};
@@ -7811,7 +7818,7 @@ async function renderAdoptOne(id){const _n=navId;
   let failed=false,gone=false;
   if(!r){app.innerHTML='<div class="empty">讀取中…</div>';try{const j=await moaJson(`&animal_id=${encodeURIComponent(id)}`);if(j[0]){if(j[0].animal_status==='OPEN')r=adoptRow(j[0]);else gone=true}}catch(_){failed=true}if(_n!==navId)return}
   if(failed){app.innerHTML=`<div class="empty-card"><b>${esc(ADOPT_ERR)}</b><p><button type="button" class="btn" id="aRetry">再試一次</button></p><p class="small"><a href="#/adopt">回領養清單</a></p></div>`;$('#aRetry').onclick=()=>renderAdoptOne(id);return}
-  if(!r){app.innerHTML=`<div class="empty-card"><div class="big">🏡</div><b>這隻毛孩已經不在待領養名單</b><p class="small">${gone?'可能已經被領養了。':'可能已經被領養，或編號有誤。'}</p><a class="btn" href="#/adopt">看其他等待領養的毛孩</a></div>`;return}
+  if(!r){app.innerHTML=`<div class="empty-card"><div class="big">${artImg("lrn9",112)}</div><b>這隻毛孩已經不在待領養名單</b><p class="small">${gone?'可能已經被領養了。':'可能已經被領養，或編號有誤。'}</p><a class="btn" href="#/adopt">看其他等待領養的毛孩</a></div>`;return}
   setTitle(`領養 ${adoptTitle(r)}`);
   const link=adoptLink(r),d=waitDays(r),map=r.addr?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.shelter+' '+r.addr)}`:'';
   if(!/^#\/adopt(\/|\?|$)/.test(window.__fromHash||''))adoptOrder=[];   // 不是從領養清單點進來（例如收藏）：不顯示上一隻／下一隻
@@ -9753,7 +9760,7 @@ async function renderPals(){const _n=navId;const q=qs(location.hash);const tab=q
     const rows=(data||[]).filter(c=>!bl.has(c.owner_id)&&!hd.has(c.pet_id));
     await Promise.all([palLikedLoad(),palMineLoad()]);if(_n!==navId)return;
     if(tab==='swipe'&&rows.length){palDeck(box,rows);return}
-    if(!rows.length){box.innerHTML=`<div class="empty-card"><div class="big">${ic('paw')}</div><b>${st.city||st.sp?`${esc((st.city||'').replace(/^臺/,'台')+(st.dist||''))}還沒有${st.sp==='cat'?'貓咪':st.sp==='dog'?'狗狗':'毛孩'}名片`:'還沒有毛孩名片'}</b><p class="small">當第一個吧！把你家毛孩放上來，附近的毛孩就找得到毛孩。</p><button type="button" class="btn ghost" id="palInvite">${ic('share')} 邀請朋友一起放上來</button></div>`;
+    if(!rows.length){box.innerHTML=`<div class="empty-card"><div class="big">${artImg("scn8",112)}</div><b>${st.city||st.sp?`${esc((st.city||'').replace(/^臺/,'台')+(st.dist||''))}還沒有${st.sp==='cat'?'貓咪':st.sp==='dog'?'狗狗':'毛孩'}名片`:'還沒有毛孩名片'}</b><p class="small">當第一個吧！把你家毛孩放上來，附近的毛孩就找得到毛孩。</p><button type="button" class="btn ghost" id="palInvite">${ic('share')} 邀請朋友一起放上來</button></div>`;
       {const b=$('#palInvite');if(b)b.onclick=()=>share('汪喵回家・毛孩交朋友：把你家毛孩放上名片牆，一起找散步夥伴、揪團約玩！','https://wangmiaotw.com/#/pals')}return}
     if(me())rows.sort((a,b)=>palSortKey(b)-palSortKey(a));
     box.innerHTML=`<div class="pals-grid">${rows.map((c,i)=>`<div class="pal-cw">${palBadge(c)}<button type="button" class="pal-card" data-i="${i}"><span class="pal-ph ${c.species==='cat'?'cat':''}">${c.photo?thumbImg(c.photo,c.name):spIc(c.species)}</span><b>${esc(c.name)}</b><small>${esc([c.breed,c.age_text].filter(Boolean).join('・')||(c.species==='cat'?'貓咪':'狗狗'))}</small><small class="pal-loc">${ic('pin')} ${esc((c.city||'').replace(/^臺/,'台')+(c.district||''))}</small>${palScoreHTML(c)}${(c.tags||[]).length?`<span class="pal-tags">${c.tags.slice(0,3).map(t=>`<i>${esc(t)}</i>`).join('')}</span>`:''}</button>${palLikeBtn(c,i)}</div>`).join('')}</div>`;
@@ -11485,52 +11492,53 @@ async function renderThanks(){const _n=navId;
    毛孩小學堂：狗狗、貓咪的照顧小知識（一般常識，實際以獸醫師建議為準）
    ============================================================ */
 const LEARN=[
- {id:'dog-food',sp:'dog',c:'p',ic:'🍫',t:'狗狗不能吃的食物',s:'巧克力、葡萄、洋蔥…這些千萬別餵',b:[
+ {id:'dog-food',sp:'dog',c:'p',art:'lrn1',ic:'🍫',t:'狗狗不能吃的食物',s:'巧克力、葡萄、洋蔥…這些千萬別餵',b:[
   ['最常見的危險食物',['<b>巧克力、咖啡、茶</b>：含可可鹼和咖啡因，會造成嘔吐、心跳過快、抽搐。黑巧克力最危險。','<b>葡萄、葡萄乾</b>：少量就可能造成腎衰竭，每隻狗的耐受度不同，一顆都不要給。','<b>洋蔥、大蒜、韭菜、蔥</b>：生的熟的都不行，會破壞紅血球造成貧血。滷肉、湯汁裡也常有。','<b>木糖醇</b>：無糖口香糖、部分花生醬裡有，會讓血糖急降、傷肝。','<b>酒精、夏威夷豆、酪梨</b>：也都可能中毒。','<b>煮過的骨頭</b>：容易碎裂成尖片，刺傷腸胃。']],
   ['不小心吃到怎麼辦',['記下吃了什麼、大約多少、什麼時候吃的，把包裝帶著。','不要自己催吐，馬上打給動物醫院，依醫師指示處理。','夜間可以找 24 小時急診動物醫院。']]]},
- {id:'cat-food',sp:'cat',c:'l',ic:'🌷',t:'貓咪不能碰的東西',s:'百合花、洋蔥、巧克力，還有牛奶',b:[
+ {id:'cat-food',sp:'cat',c:'l',art:'lrn2',ic:'🌷',t:'貓咪不能碰的東西',s:'百合花、洋蔥、巧克力，還有牛奶',b:[
   ['最危險的：百合花',['<b>百合科植物</b>（百合、萱草等）對貓是劇毒，花瓣、葉子、花粉、甚至花瓶的水都可能造成急性腎衰竭。有養貓就不要放百合在家裡。']],
   ['其他要小心的',['<b>洋蔥、大蒜、蔥</b>：會造成貧血。','<b>巧克力、咖啡、酒精</b>：會中毒。','<b>葡萄、葡萄乾</b>：可能傷腎。','<b>牛奶</b>：大部分成貓有乳糖不耐，喝了容易拉肚子。','<b>狗飼料</b>：營養不夠貓用（例如牛磺酸），長期吃會生病。','<b>人吃的藥</b>：像普拿疼（乙醯胺酚）對貓非常危險，不要自己餵藥。']]]},
- {id:'dog-vaccine',sp:'dog',c:'m',ic:'💉',t:'狗狗的疫苗與預防',s:'狂犬病每年一次，心絲蟲要每個月預防',b:[
+ {id:'dog-vaccine',sp:'dog',c:'m',art:'lrn3',ic:'💉',t:'狗狗的疫苗與預防',s:'狂犬病每年一次，心絲蟲要每個月預防',b:[
   ['疫苗',['<b>狂犬病疫苗</b>：台灣法規規定狗狗每年要打一次。','<b>多合一疫苗</b>：預防犬瘟熱、犬小病毒等嚴重傳染病。幼犬要打完一系列，之後依醫師建議補強。','還沒打完疫苗的幼犬，先不要去狗公園或接觸陌生的狗。']],
   ['寄生蟲預防',['<b>心絲蟲</b>：由蚊子傳染，台灣一年四季都有蚊子，建議每個月預防。','<b>體內外驅蟲</b>：跳蚤、壁蝨、腸道寄生蟲，依產品說明定期使用。','可以在「毛孩健康手冊」設定到期提醒，時間到了手機會通知你。']]]},
- {id:'cat-health',sp:'cat',c:'b',ic:'🩺',t:'貓咪的疫苗與健康',s:'核心疫苗、每年健檢、多喝水',b:[
+ {id:'cat-health',sp:'cat',c:'b',art:'lrn4',ic:'🩺',t:'貓咪的疫苗與健康',s:'核心疫苗、每年健檢、多喝水',b:[
   ['疫苗',['<b>核心疫苗</b>：預防貓瘟（貓泛白血球減少症）、貓疱疹病毒、卡里西病毒，幼貓要打完一系列。','<b>狂犬病疫苗</b>：台灣規定貓咪每年要打。2025 年 7 月起，<b>完全養在室內、外出都裝在外出籠</b>的家貓可以免打；會到戶外活動的貓仍要每年施打。不確定的話可以問獸醫師或當地動物保護處。','核心疫苗就算完全不出門的貓也建議打，因為病毒可能被人帶回家。']],
   ['日常照顧',['<b>多喝水</b>：貓咪天生不愛喝水，可以多放幾個水碗、用流動飲水機，或吃濕食，對泌尿道比較好。','<b>每年健康檢查</b>：貓很會忍痛，生病時常常看不出來。7 歲以後建議更常檢查。','<b>注意尿尿</b>：一直跑貓砂盆卻尿不出來，可能是泌尿道阻塞，公貓特別危險，要立刻就醫。']]]},
- {id:'dog-heat',sp:'dog',c:'p',ic:'☀️',t:'夏天防中暑',s:'大口喘氣、牙齦很紅，要馬上處理',b:[
+ {id:'dog-heat',sp:'dog',c:'p',art:'lrn5',ic:'☀️',t:'夏天防中暑',s:'大口喘氣、牙齦很紅，要馬上處理',b:[
   ['怎麼預防',['避開中午出門散步，選清晨或傍晚，先用手背摸地面，太燙就不要走。','絕對不要把狗留在車上，即使開了窗，車內溫度也會很快升高。','短鼻子的狗（法鬥、巴哥、西施）、胖狗、老狗特別容易中暑。']],
   ['中暑的徵兆',['一直大口喘氣、流很多口水','牙齦或舌頭變得很紅或發紫','走路不穩、嘔吐、沒反應']],
   ['發生時怎麼辦',['馬上移到陰涼通風的地方。','用常溫或微涼的水沾濕身體（特別是腳掌、腋下、肚子），可以搭配電扇。<b>不要用冰水或冰塊</b>，會讓血管收縮反而散不了熱。','一邊降溫一邊送醫，就算看起來好了也要給醫師檢查。']]]},
- {id:'cat-safe',sp:'cat',c:'m',ic:'🪟',t:'防止貓咪走失與墜樓',s:'紗窗、門口、外出籠，三個地方最重要',b:[
+ {id:'cat-safe',sp:'cat',c:'m',art:'lrn6',ic:'🪟',t:'防止貓咪走失與墜樓',s:'紗窗、門口、外出籠，三個地方最重要',b:[
   ['家裡的防護',['<b>紗窗</b>：貓推得開一般紗窗，建議加裝防貓紗窗或窗戶限位器。高樓墜落在貓咪很常見。','<b>大門</b>：進出時先確認貓在哪裡，可以加一道防貓門或柵欄。','<b>陽台</b>：用網子圍起來，不要讓貓自己在陽台。']],
   ['出門的時候',['帶貓出門一定要用<b>外出籠</b>，不要用抱的，貓受驚嚇時會掙脫。','看醫生前先確認外出籠的門和扣環是好的。']],
   ['萬一走失',['大部分走失的室內貓會躲在附近，先仔細找家附近的機車底下、樓梯間、草叢。','晚上安靜的時候用平常的聲音叫毛孩。','到汪喵回家登記協尋，做海報貼在附近。']]]},
- {id:'cat-litter',sp:'cat',c:'b',ic:'🧺',t:'貓砂盆小知識',s:'數量、位置、清潔，貓咪才會乖乖用',b:[
+ {id:'cat-litter',sp:'cat',c:'b',art:'lrn7',ic:'🧺',t:'貓砂盆小知識',s:'數量、位置、清潔，貓咪才會乖乖用',b:[
   ['基本原則',['<b>數量</b>：建議「貓咪數量 + 1」個貓砂盆。','<b>位置</b>：放在安靜、不常有人經過的地方，和吃飯喝水的地方分開。','<b>大小</b>：至少是貓身長的 1.5 倍，貓才轉得過身。']],
   ['清潔',['每天至少清 1～2 次，貓咪很愛乾淨，太髒會不想用。','定期整盆換砂、清洗。']],
   ['突然亂尿尿？',['可能是生病（例如泌尿道問題），也可能是壓力或對貓砂盆不滿意。','先帶去給醫師檢查，排除身體的問題。']]]},
- {id:'dog-walk',sp:'dog',c:'l',ic:'🦮',t:'安全散步與防走失',s:'名牌、牽繩、放鞭炮的日子要特別小心',b:[
+ {id:'dog-walk',sp:'dog',c:'l',art:'lrn8',ic:'🦮',t:'安全散步與防走失',s:'名牌、牽繩、放鞭炮的日子要特別小心',b:[
   ['出門前',['戴上<b>寫有電話的名牌</b>，就算有晶片，撿到的人不一定能馬上掃描。','檢查項圈或胸背帶有沒有鬆，容易掙脫的狗建議用胸背帶。','牽繩不要用太長的伸縮繩，在路邊容易衝出去。']],
   ['特別容易走失的時候',['<b>過年、跨年放鞭炮煙火、打雷</b>：狗會受驚嚇暴衝，這幾天散步要更小心，在家也要關好門窗。','<b>搬家、出遊、寄宿</b>：到新環境狗狗容易想跑回家。']],
   ['平常就要準備',['拍幾張清楚的全身照和特徵照，走失時馬上能用。','到汪喵回家的「毛孩健康手冊」建立檔案，走失時一鍵轉成協尋。']]]},
- {id:'adopt-prep',sp:'all',c:'m',ic:'🏡',t:'新手領養準備清單',s:'領養前想清楚、帶回家前先準備好',b:[
+ {id:'adopt-prep',sp:'all',c:'m',art:'lrn9',ic:'🏡',t:'新手領養準備清單',s:'領養前想清楚、帶回家前先準備好',b:[
   ['領養前先想想',['毛孩可能陪伴你 10～20 年，未來搬家、工作、結婚生子都要把毛孩算進去。','每月飼料、預防針、看病大約要花多少，先估算一下。','家人都同意嗎？有人過敏嗎？房東允許養寵物嗎？']],
   ['要準備的東西',['狗：牽繩、項圈或胸背帶、名牌、碗、睡墊、飼料。','貓：貓砂盆和貓砂、抓板、外出籠、碗、飼料，窗戶加裝防護。']],
   ['帶回家之後',['先讓毛孩待在一個安靜的小空間，慢慢熟悉家裡。','一週內帶去動物醫院健康檢查，討論疫苗和驅蟲時間。','狗和貓依法都要做寵物登記（植入晶片），貓從 2026 年起沒登記也會被罰，走失時才找得回來。']]]},
- {id:'chip',sp:'all',c:'p',ic:'🔖',t:'晶片與寵物登記',s:'走失時最快找回毛孩的方法',b:[
+ {id:'chip',sp:'all',c:'p',art:'lrn10',ic:'🔖',t:'晶片與寵物登記',s:'走失時最快找回毛孩的方法',b:[
   ['為什麼要植入晶片',['晶片是一顆米粒大小的芯片，打在肩胛中間，終身有效。','被送到動物醫院或收容所時，掃描晶片就能查到飼主。','<b>狗和貓都依法必須做寵物登記</b>，貓從 2026 年起沒植入晶片登記會被罰款。']],
   ['登記完還要做的事',['<b>搬家、換電話要更新資料</b>，不然掃到晶片也聯絡不到你。','可以到農業部寵物登記管理資訊網查詢自己的登記資料。','把晶片號碼記在汪喵回家的毛孩檔案裡，走失時登記協尋更方便。']]]},
- {id:'neuter',sp:'all',c:'l',ic:'💗',t:'結紮的好處',s:'減少走失、降低部分疾病風險',b:[
+ {id:'neuter',sp:'all',c:'l',art:'lrn11',ic:'💗',t:'結紮的好處',s:'減少走失、降低部分疾病風險',b:[
   ['結紮可以',['降低發情時想往外跑的衝動，<b>減少走失</b>。','降低部分生殖系統疾病的風險，例如女生毛孩的子宮蓄膿。','減少流浪動物出生。']],
   ['小提醒',['什麼時候結紮比較適合，每隻毛孩狀況不同，請和獸醫師討論。','很多縣市有結紮補助，可以問當地動物保護處或動物醫院。']]]},
- {id:'vet-visit',sp:'all',c:'b',ic:'🏥',t:'帶毛孩看醫生要準備什麼',s:'把症狀記清楚，醫生更好判斷',b:[
+ {id:'vet-visit',sp:'all',c:'b',art:'lrn12',ic:'🏥',t:'帶毛孩看醫生要準備什麼',s:'把症狀記清楚，醫生更好判斷',b:[
   ['先記下來',['什麼時候開始不舒服、症狀是什麼（拍影片很有幫助）。','最近吃了什麼、有沒有亂吃東西、精神食慾如何。','大小便的狀況，可以拍照或帶樣本。']],
   ['要帶的東西',['過去的病歷、疫苗紀錄（可以直接打開汪喵回家的毛孩健康手冊給醫生看）。','正在吃的藥或保健品。','貓和小型犬用外出籠；大狗用牽繩。']],
   ['這些情況要馬上就醫',['呼吸困難、抽搐、昏倒','誤食毒物或異物','一直嘔吐、拉肚子帶血','男生貓咪一直蹲貓砂盆卻尿不出來']]]}
 ];
 const LEARN_C={p:'#FFC6D3',m:'#BFEBD9',b:'#FFE7A8',l:'#D9D2FF'};
 let learnTab='all';
-function learnCard(a){return `<a class="lcard" href="#/learn/${a.id}"><span class="lc-ic" style="background:${LEARN_C[a.c]}">${a.ic}</span><span class="lc-t"><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span>${ic('chev','mrc')}</a>`}
+function artImg(n,w){return `<img class="uiart" src="art/ui/${n}.webp" alt="" width="${w}" height="${w}" loading="lazy" decoding="async">`}
+function learnCard(a){return `<a class="lcard" href="#/learn/${a.id}"><span class="lc-ic" style="background:${LEARN_C[a.c]}">${a.art?artImg(a.art,44):a.ic}</span><span class="lc-t"><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span>${ic('chev','mrc')}</a>`}
 function renderLearn(){
   setTitle('毛孩小學堂');
   const tabs=[['all','全部'],['dog','🐶 狗狗'],['cat','🐱 貓咪']];
@@ -11549,7 +11557,7 @@ function renderLearnOne(id){
   if(!a){setTitle('找不到這篇文章');app.innerHTML=`<div class="empty-card"><b>找不到這篇文章</b><p><a class="btn" href="#/learn">回小學堂</a></p></div>`;return}
   setTitle(a.t);
   const rel=LEARN.filter(x=>x.id!==a.id&&(x.sp===a.sp||x.sp==='all'||a.sp==='all')).slice(0,3);
-  app.innerHTML=`<div class="lhero" style="background:${LEARN_C[a.c]}"><span class="lh-ic">${a.ic}</span><span class="lh-tag">${a.sp==='dog'?'狗狗':a.sp==='cat'?'貓咪':'狗狗・貓咪'}</span></div>
+  app.innerHTML=`<div class="lhero" style="background:${LEARN_C[a.c]}"><span class="lh-ic">${a.art?artImg(a.art,124):a.ic}</span><span class="lh-tag">${a.sp==='dog'?'狗狗':a.sp==='cat'?'貓咪':'狗狗・貓咪'}</span></div>
   <h1>${esc(a.t)}</h1><p class="lede">${esc(a.s)}</p>
   ${a.b.map(([h,items])=>`<section class="lsec"><h2>${esc(h)}</h2><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></section>`).join('')}
   <div class="notice" style="margin-top:18px">這是一般照顧常識，每隻毛孩狀況不同，身體不舒服請以獸醫師的診斷和建議為準。</div>
