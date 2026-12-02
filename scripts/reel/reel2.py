@@ -475,19 +475,42 @@ def panel(img, L, top=430, bot=460):
         _SH[k] = m.resize((W, H))
     img.paste(Image.new('RGBA', (W, H), (L['sea'] if L['name'] == 'night' else L['bg']) + (255,)), (0, 0), _SH[k])
 
-def pin(img, x, y, L, p, pulse):
-    """走失點：掉下來＋一圈一圈擴散"""
+def pin(img, x, y, L, p, pulse, tagp=0):
+    """走失點：掉下來、落地有柔和陰影，周圍一圈一圈擴散；停住後旁邊出現「走失地點」"""
     if p <= 0: return
-    lay = Image.new('RGBA', img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    S = 2; lay = Image.new('RGBA', (360 * S, 420 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    cx, cy = 180 * S, 300 * S   # 標記尖端在圖層裡的位置
     for i in range(3):
-        q = (pulse + i / 3) % 1
-        r = 20 + 150 * q; a = int(150 * (1 - q) * clamp(p * 2))
-        d.ellipse([x - r, y - r, x + r, y + r], outline=L['pin'] + (a,), width=6)
-    dy = -220 * (1 - ease(p)); yy = y + dy
-    d.ellipse([x - 16, y - 7, x + 16, y + 7], fill=(0, 0, 0, int(70 * p)))
-    d.ellipse([x - 34, yy - 104, x + 34, yy - 36], fill=L['pin'] + (255,))
-    d.polygon([(x - 28, yy - 58), (x + 28, yy - 58), (x, yy - 2)], fill=L['pin'] + (255,))
-    d.ellipse([x - 13, yy - 83, x + 13, yy - 57], fill=(255, 255, 255, 255))
+        q = (pulse + i / 3) % 1; r = (24 + 130 * q) * S; a = int(130 * (1 - q) ** 1.5 * clamp(p * 2))
+        d.ellipse([cx - r, cy - r * .55, cx + r, cy + r * .55], outline=L['pin'] + (a,), width=5 * S)
+    sh = Image.new('RGBA', lay.size, (0, 0, 0, 0)); sd = ImageDraw.Draw(sh)
+    land = clamp(p * 1.2); sd.ellipse([cx - 30 * S, cy - 9 * S, cx + 30 * S, cy + 9 * S], fill=(0, 0, 0, int(110 * land)))
+    sh = sh.filter(ImageFilter.GaussianBlur(7 * S)); lay.alpha_composite(sh)
+    dy = -240 * S * (1 - ease(p)); ty = cy + dy
+    def drop(R, D, col, off=0):   # 水滴形：圓＋兩條切線到尖端（尖端在 ty-off）
+        tip = ty - off; ccx, ccy = cx, tip - D
+        tx_ = R * math.sqrt(max(0, 1 - (R / D) ** 2)); tyy = R * R / D
+        d.ellipse([ccx - R, ccy - R, ccx + R, ccy + R], fill=col)
+        d.polygon([(ccx - tx_, ccy + tyy), (ccx + tx_, ccy + tyy), (cx, tip)], fill=col)
+    drop(50 * S, 96 * S, (255, 255, 255, 255))
+    drop(41 * S, 84 * S, L['pin'] + (255,), 12 * S)
+    d.ellipse([cx - 15 * S, ty - 111 * S, cx + 15 * S, ty - 81 * S], fill=(255, 255, 255, 255))
+    lay = lay.resize((360, 420), Image.LANCZOS)
+    img.alpha_composite(lay, (int(x - 180), int(y - 300)))
+    if tagp > 0:   # 小牌子
+        f = F(34, 'Black'); t = '走失地點'; tw = int(ImageDraw.Draw(img).textlength(t, font=f))
+        tg = Image.new('RGBA', (tw + 44, 62), (0, 0, 0, 0)); td = ImageDraw.Draw(tg)
+        td.rounded_rectangle([0, 0, tw + 43, 61], radius=31, fill=L['pin'] + (255,)); td.text((22, 8), t, font=f, fill=(255, 255, 255))
+        tg.putalpha(tg.getchannel('A').point(lambda v: int(v * ease(tagp))))
+        img.alpha_composite(tg, (int(x + 46), int(y - 118 + 16 * (1 - ease(tagp)))))
+
+def scalebar(img, L, view_m, a):
+    """比例尺：讓人知道「附近」大概多遠"""
+    if a <= 0: return
+    m = 200 if view_m > 600 else 100; px_ = m / view_m * W; x0, y0 = 60, H - 640
+    lay = Image.new('RGBA', img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay); col = L['ink'] + (int(220 * a),)
+    d.line([(x0, y0), (x0 + px_, y0)], fill=col, width=6); d.line([(x0, y0 - 14), (x0, y0 + 2)], fill=col, width=6); d.line([(x0 + px_, y0 - 14), (x0 + px_, y0 + 2)], fill=col, width=6)
+    d.text((x0 + px_ + 16, y0 - 22), f'{m} 公尺', font=F(30, 'Bold'), fill=col)
     img.alpha_composite(lay)
 
 # ---------- 文字資料
@@ -509,7 +532,7 @@ def build(c, photos, out, look=None, seed=None):
             if len(notes) >= 3: break
             notes.append((x[:14], x[14:30]) if len(x) > 14 else (x, ''))
         f['notes'] = notes[:3]
-    n = f['name']; area = f['area']; place = f['place']
+    full = f['name']; n = re.sub(r'[（(].*?[）)]', '', full).strip() or full; area = f['area']; place = f['place']
     dl = days_lost(c['lost_at'])
     shots = []
     moves = ['in', 'out', 'left', 'right']; rnd.shuffle(moves)
@@ -545,9 +568,9 @@ def build(c, photos, out, look=None, seed=None):
             img = darken(shots[0].at(clamp(t / (dur + 2))), .55, .82).convert('RGBA')
             tag(img, 60, 128, '走失協尋', L, (t + .3) / .5)
             draw_text(img, (60, 222), area + (' ' + place if place else ''), fit(ImageDraw.Draw(img), area + ' ' + place, 960, 46, 30, 'Bold'), (255, 255, 255), ease((t + .2) / .5))
-            d = ImageDraw.Draw(img); fn = fit(d, f'找{n}', 960, 190, 90, 'Black')
-            nb = fn.getbbox(f'找{n}')[3]; y0 = 1360
-            anim_text(img, 60, y0, f'找{n}', fn, (255, 255, 255), (t + .25) / .6, 'up' if tmode == 'type' else tmode)
+            d = ImageDraw.Draw(img); fn = fit(d, f'找{full}', 960, 190, 90, 'Black')
+            nb = fn.getbbox(f'找{full}')[3]; y0 = 1360
+            anim_text(img, 60, y0, f'找{full}', fn, (255, 255, 255), (t + .25) / .6, 'up' if tmode == 'type' else tmode)
             anim_text(img, 64, y0 + nb + 34, who, fit(d, who, 950, 56, 32, 'Bold'), (255, 255, 255), (t - .7) / .6, tmode)
             anim_text(img, 64, y0 + nb + 120, hook_sub, fit(d, hook_sub, 950, 46, 28, 'Medium'), (255, 226, 190), (t - 1.4) / .6, tmode)
             return img
@@ -565,7 +588,8 @@ def build(c, photos, out, look=None, seed=None):
             if st:
                 panel(img, L, 430, 560)
                 if t > T1: draw_text(img, (W - 40, H - 52), '地圖 © OpenStreetMap', F(22, 'Medium'), L['mut'], ease((t - T1) / .6), False, 'ra')
-            pin(img, px, py, L, (t - (dur - 3.8)) / .7, (t * .45) % 1)
+            pin(img, px, py, L, (t - (dur - 3.8)) / .7, (t * .45) % 1, (t - (dur - 3.0)) / .5)
+            if st: scalebar(img, L, 760, ease((t - (dur - 2.8)) / .6))
             d = ImageDraw.Draw(img)
             anim_text(img, 60, 150, '在這裡走失', F(84, 'Black'), L['ink'], (t - .2) / .7, tmode, shadow=False)
             lab = area; anim_text(img, 62, 262, lab, fit(d, lab, 950, 56, 30, 'Bold'), L['hi'], (t - .8) / .7, tmode, shadow=False)
@@ -631,12 +655,16 @@ def build(c, photos, out, look=None, seed=None):
         if idx + 1 < len(order) and t > dur - TR:
             nk, nd = order[idx + 1]; u = ease2((t - (dur - TR)) / TR)
             nxt = scene(nk, 0.0001 + (t - (dur - TR)), nd)
-            if trans == 'fade': img = Image.blend(img, nxt, u)
+            if trans in ('fade', 'zoom'):
+                dark = Image.new('RGBA', (W, H), (10, 12, 16, 255))
+                if u < .5:
+                    a = img
+                    if trans == 'zoom':
+                        z = 1 + .06 * u; a = img.resize((int(W * z), int(H * z)), Image.BILINEAR).crop((int(W * (z - 1) / 2), int(H * (z - 1) / 2), int(W * (z - 1) / 2) + W, int(H * (z - 1) / 2) + H))
+                    img = Image.blend(a, dark, u * 2 * .85)
+                else: img = Image.blend(dark, nxt, (u - .5) * 2 * .85 + .15)
             elif trans == 'slide':
                 off = int(W * u); can = Image.new('RGBA', (W, H)); can.paste(img, (-off, 0)); can.paste(nxt, (W - off, 0)); img = can
-            else:
-                z = 1 + .08 * u; zi = img.resize((int(W * z), int(H * z)), Image.BILINEAR).crop((int(W * (z - 1) / 2), int(H * (z - 1) / 2), int(W * (z - 1) / 2) + W, int(H * (z - 1) / 2) + H))
-                img = Image.blend(zi, nxt, u)
         # 片尾淡回第一個畫面，重播時接得起來
         if T > total - .35: img = Image.blend(img, scene('hook', 0.0001, order[0][1]), ease2((T - (total - .35)) / .35))
         progress(img, T, total, L if k in ('map', 'todo') else LOOKS[0])
