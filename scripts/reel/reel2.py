@@ -270,14 +270,17 @@ class StreetMap:
         """view_m：畫面寬度幾公尺（走失點固定在畫面 (W/2, H*.47)）"""
         z16w = view_m / self.mpp16   # 換成 z16 像素
         out = None
+        a16 = clamp((2600 - view_m) / 1000)   # 畫面寬度 2.6 公里以內慢慢換成看得到街名的 z16
         for z, can, cx, cy in self.layers:
-            vw = z16w / 2 ** (16 - z); s = vw / W; vh = H * s
-            box = (cx - W / 2 * s, cy - H * .47 * s, cx + W / 2 * s, cy + H * .53 * s)
-            fr = can.resize((W, H), Image.LANCZOS if s < 1 else Image.BILINEAR, box=box)
-            if z == 14: out = fr; continue
-            # 畫面寬度 3.5 公里以內就換成看得到街名的 z16
-            a = clamp((3500 - view_m) / 1500)
-            if a > 0: out = Image.blend(out, fr, a)
+            if z == 16 and a16 <= 0: continue
+            s = z16w / 2 ** (16 - z) / W
+            box = [cx - W / 2 * s, cy - H * .47 * s, cx + W / 2 * s, cy + H * .53 * s]
+            if box[0] < 0 or box[1] < 0 or box[2] > can.width or box[3] > can.height:   # 超出拼好的範圍：縮回去（不會發生在正常鏡頭內）
+                k = min(cx / (W / 2 * s), cy / (H * .47 * s), (can.width - cx) / (W / 2 * s), (can.height - cy) / (H * .53 * s), 1)
+                box = [cx - W / 2 * s * k, cy - H * .47 * s * k, cx + W / 2 * s * k, cy + H * .53 * s * k]
+            fr = can.resize((W, H), Image.LANCZOS if s < 1 else Image.BILINEAR, box=tuple(box))
+            if z == 14: out = fr
+            else: out = Image.blend(out, fr, a16) if a16 < 1 else fr
         return out.convert('RGBA')
 
 def panel(img, L, top=430, bot=460):
@@ -374,7 +377,7 @@ def build(c, photos, out, look=None, seed=None):
                 img, px, py = mp.render(clamp(t / (T1 if st else dur - 1.0)))
             if st and t > T1 - .3:
                 u = ease2((t - (T1 - .3)) / (dur - 1.3 - (T1 - .3)))
-                view = math.exp(lerp(math.log(mp.town_m), math.log(1150), u))
+                view = math.exp(lerp(math.log(min(mp.town_m, 9000)), math.log(1150), u))
                 sm = st.render(view); a = ease2((t - (T1 - .3)) / .8)
                 img = sm if a >= 1 else Image.blend(img, sm, a)
                 px, py = W / 2, H * .47
