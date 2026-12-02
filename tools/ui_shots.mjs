@@ -1,7 +1,7 @@
 // 介面截圖：用 Playwright 開正式站，手機與桌機各截一輪（給改版前後比對）
 import { chromium, devices } from "playwright";
 const BASE = process.env.BASE || "https://wangmiaotw.com/";
-const routes = (process.env.ROUTES || "#/,#/case/97aee9ea-194d-402e-8bcb-24c2cc3cbeb9,#/new,#/found/new,#/seen,#/photo,#/adopt,#/pals,#/learn,#/resources,#/intake,#/injured,#/about").split(",");
+const routes = (process.env.ROUTES_IN || process.env.ROUTES || "#/,#/case/97aee9ea-194d-402e-8bcb-24c2cc3cbeb9,#/new,#/found/new,#/seen,#/photo,#/adopt,#/pals,#/learn,#/resources,#/intake,#/injured,#/about").split(",");
 const extra = (process.env.PATHS || "g/dog-lost,l/%E8%87%BA%E5%8D%97%E5%B8%82,p/97aee9ea-194d-402e-8bcb-24c2cc3cbeb9").split(",").filter(Boolean);
 const tag = process.env.TAG || "before";
 const browser = await chromium.launch();

@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-itunes-app" content="app-id=6827632980">
 <script>
+/* v9 新介面預覽：網址加 ?v9=1 開啟、?v9=0 關閉（記在這台裝置） */
+(function(){try{var u=new URLSearchParams(location.search).get('v9');if(u==='1')localStorage.setItem('wm_v9','1');if(u==='0')localStorage.removeItem('wm_v9');if(localStorage.getItem('wm_v9')==='1')document.documentElement.classList.add('v9')}catch(_){}})();
+</script>
+<script>
 /* 使用者端錯誤紀錄（獨立一段：主程式有錯也會執行）：只送錯誤訊息、版本、頁面路徑（ID 和密碼換成 :x）、瀏覽器類型，不送個人資料。
    同一個錯誤每次開啟只送一次、最多 5 筆；瀏覽器外掛、跨網域「Script error.」不送。每日健檢會看同一個錯誤是否大量出現。 */
 (function(){var sent={},n=0;function send(msg,src,line){try{msg=String(msg||'').slice(0,300);if(!msg||n>=5||sent[msg])return;
@@ -3275,6 +3279,55 @@ html[data-theme=dark] .ha-box{background:#3B1C17;color:#F8D9D3}html[data-theme=d
 @media(max-width:520px){.vd-kv tr{display:grid;grid-template-columns:auto 1fr}.vd-kv th,.vd-kv td{width:auto}}
 .vd-sec{margin:8px 0}.vd-sec>b{display:block;font-size:14px;color:var(--ink-3)}.vd-sec p{margin:2px 0}.vd-sign{display:flex;align-items:flex-end;gap:8px;margin:28px 0 10px}.vd-line{flex:0 0 200px;border-bottom:1px solid var(--ink);height:28px}
 </style>
+<style id="v9css">
+/* ===== v9 新介面（預覽中：html.v9 才生效） ===== */
+html.v9{--paper:#FFF8F3;--sheet:#FFFFFF;--ink:#2B2320;--ink-2:#5C504A;--ink-3:#7D6F67;--line:#F1E3D8;--red:#E8692C;--red-ink:#B4481A;--red-fill:#E8692C;--red-soft:#FDE9DD;--brand:#E8692C;--beige:#FBEFE6;--lift:0 1px 0 rgba(150,80,40,.04),0 10px 24px -14px rgba(150,80,40,.35);--r-card:20px}
+html.v9 body{background:#FFF8F3}
+.v9hero,.v9duo{display:none}
+@media (max-width:760px){
+html.v9 .v9hero{display:block;position:relative;margin:4px -16px 0;padding:6px 16px 0;text-align:center;background:linear-gradient(180deg,#FFF8F3 0%,#FDE6D6 100%);border-radius:0 0 28px 28px;overflow:hidden}
+html.v9 .v9h-t{margin:6px 0 0;font-size:30px;font-weight:900;color:#3A2A22;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:6px}
+html.v9 .v9hero img{display:block;width:72%;max-width:300px;height:auto;margin:2px auto -6px}
+html.v9 .xbar .xlogo{font-weight:900;color:#3A2A22}
+html.v9 .xmode{margin-top:14px!important;box-shadow:var(--lift)!important}
+html.v9 .xmode .thumb{background:#E8692C!important}
+html.v9 .xt{font-size:18px!important;margin:16px 2px 10px!important}
+html.v9 .xt em{color:#E8692C}
+html.v9 .xsearch{border:1.5px solid #F1E3D8;box-shadow:none!important}
+html.v9 .xchip.on{background:#E8692C!important;color:#fff!important;border-color:#E8692C!important}
+/* 卡片：照片在上、白底資訊在下 */
+html.v9 .xfeed[data-v="grid"] .grid{gap:14px 12px!important}
+html.v9 .xfeed[data-v="grid"] .ccard{aspect-ratio:auto!important;display:flex!important;flex-direction:column;background:#fff!important;border-radius:20px!important;overflow:hidden;box-shadow:0 10px 24px -14px rgba(150,80,40,.45)!important}
+html.v9 .xfeed[data-v="grid"] .ccard .ph{position:relative!important;inset:auto!important;aspect-ratio:1/1!important;border-radius:0!important}
+html.v9 .xfeed[data-v="grid"] .ccard .ph::before{display:none!important}
+html.v9 .xfeed[data-v="grid"] .ccard .b{position:static!important;padding:10px 12px 12px!important;color:var(--ink)!important;display:flex;flex-direction:column;gap:2px!important}
+html.v9 .xfeed[data-v="grid"] .ccard .t{color:var(--ink)!important;font-size:17px!important;font-weight:800}
+html.v9 .xfeed[data-v="grid"] .ccard .loc{color:var(--ink-3)!important;font-size:12.5px!important}
+html.v9 .xfeed[data-v="grid"] .ccard .loc .ico{color:#E8692C}
+html.v9 .xfeed[data-v="grid"] .ccard .band{top:auto!important;bottom:10px!important;left:10px!important;background:#E8692C!important;color:#fff!important;border-radius:999px!important;padding:4px 10px!important;font-size:12px!important;font-weight:700}
+html.v9 .xfeed[data-v="grid"] .ccard .band::before{display:none!important}
+html.v9 .xfeed[data-v="grid"] .ccard .band.found{background:#1F9D6E!important}
+html.v9 .xfeed[data-v="grid"] .ccard .sexm{color:inherit!important;background:none!important}
+html.v9 .xfeed[data-v="grid"] .ccard.nopic .ph.noimg{position:relative!important;height:auto!important}
+html.v9 .xfeed[data-v="grid"] .xheart{background:rgba(255,255,255,.92)!important}
+/* 協尋頁 */
+html.v9 .gallery.xhero .main{border-radius:0 0 28px 28px}
+html.v9 .gallery .days{background:#E8692C!important;color:#fff!important;border-radius:999px!important}
+html.v9 .detail-head .card{border-radius:20px;border:0;box-shadow:var(--lift)}
+html.v9 .cact{display:grid!important;grid-template-columns:1fr auto;gap:10px}
+html.v9 .cact .cact-main{background:#E8692C!important;border-color:#E8692C!important;color:#fff!important;border-radius:999px!important;box-shadow:0 10px 20px -10px rgba(232,105,44,.8)!important}
+html.v9 .cact .call{background:#fff!important;color:#E8692C!important;border:2px solid #E8692C!important;border-radius:999px!important;box-shadow:none!important}
+html.v9 .cact .call .cact-num{display:none}
+html.v9 .sticky-cta .btn{background:#E8692C!important;border-color:#E8692C!important;border-radius:999px!important}
+/* 通報選項 */
+html.v9 .choose .bigbtn,html.v9 .bigbtn.b-white{background:#fff!important;color:var(--ink)!important;border:0!important;border-radius:20px!important;box-shadow:0 10px 24px -14px rgba(150,80,40,.4)!important}
+html.v9 .bigbtn .bb-go{color:#E8692C!important}
+html.v9 .bigbtn .bb-t small{color:var(--ink-3)!important}
+html.v9 .bigbtn .bb-ic.bb-art{background:#FFF1E7!important}
+html.v9 .v9duo{display:block;width:62%;max-width:240px;height:auto;margin:0 auto 4px}
+html.v9 .v9duo+h1{text-align:center}
+}
+</style>
 </head>
 <body>
 <a href="#app" class="skip" onclick="event.preventDefault();document.getElementById('app').focus()">跳到主要內容</a>
@@ -3348,7 +3401,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.10.9';
+const BUILD = 'v8.11.0';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -4367,7 +4420,7 @@ document.addEventListener('submit',e=>{if(__wiz&&e.target===__wiz.form)__wiz.onS
 
 function renderSeen(){
   setTitle('看到或撿到毛孩');
-  app.innerHTML=`<h1>你遇到的是哪一種？</h1><p class="tipbox ic-tip" style="margin:6px 0 12px"><span class="tb-ic">${ic('alert')}</span><span><b>先別追</b>，追趕只會讓毛孩跑更遠。拍照、記下時間地點就好。</p>
+  app.innerHTML=`<img class="v9duo" src="duo.webp" alt="" width="240" height="160"><h1>你遇到的是哪一種？</h1><p class="tipbox ic-tip" style="margin:6px 0 12px"><span class="tb-ic">${ic('alert')}</span><span><b>先別追</b>，追趕只會讓毛孩跑更遠。拍照、記下時間地點就好。</p>
   <div class="choose">
     <a class="bigbtn b-red" href="#/injured"><span class="bb-ic bb-art">${artImg("scn1",60)}</span><span class="bb-t"><b>毛孩受傷了</b><small>一鍵通報位置、撥打 1959 救援</small></span><span class="bb-go" aria-hidden="true">›</span></a>
     <a class="bigbtn b-green" href="#/found/new?k=found"><span class="bb-ic bb-art">${artImg("scn2",60)}</span><span class="bb-t"><b>毛孩在我這裡</b><small>我已經帶走、收留或送醫了</small></span><span class="bb-go" aria-hidden="true">›</span></a>
@@ -5482,6 +5535,7 @@ function xView(){try{return localStorage.getItem('wh_xv')||'big'}catch(_){return
 function xBellHTML(){const n=me()?inboxUnread():0;return `<a class="xbell" href="#/inbox" aria-label="通知${n?'，'+n+' 則未讀':''}">${XI.bell}${n?`<i class="xbadge">${n>9?'9+':n}</i>`:''}</a>`}
 function xHeadHTML(mode,title,where){return `<section class="xh">
   <div class="xbar"><a href="#/" class="xlogo"><img src="icon.svg" alt="" width="30" height="30">汪喵回家</a><a class="xbell" href="#/chats" aria-label="訊息">${tbI('chat')}<i class="xbadge" id="tbChatN"${__chatN?'':' hidden'}>${__chatN>9?'9+':__chatN}</i></a><span id="xBell">${xBellHTML()}</span></div>
+  ${mode==='lost'?'<div class="v9hero" aria-hidden="true"><p class="v9h-t">一起幫毛孩回家<svg viewBox="0 0 24 24" width="22" height="22"><path fill="#F08A4B" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3.1 1.8-2 3.3-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></p><img src="duo.webp" alt="" width="330" height="220"></div>':''}
   <nav class="xmode x3 ${mode==='adopt'||mode==='rehome'?mode:''}" aria-label="切換"><i class="thumb" aria-hidden="true"></i><a href="#/" class="${mode==='lost'?'on':''}" ${mode==='lost'?'aria-current="page"':''}>${ic('search')}找走失</a><a href="#/adopt" class="${mode==='adopt'?'on':''}" ${mode==='adopt'?'aria-current="page"':''}>${XI.adopt}領養</a><a href="#/rehome" class="${mode==='rehome'?'on':''}" ${mode==='rehome'?'aria-current="page"':''}>${ic('home')}送養</a></nav>
   ${title==null?'':`<h1 class="xt"><button type="button" class="xwhere" id="xWhere" aria-label="換地區，目前：${esc(where)}"><span id="xWhereT">${esc(where)}</span>${XI.down}</button><span id="xTitle">${title}</span></h1>`}
 </section>`}
