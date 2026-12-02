@@ -27,7 +27,7 @@ def req(method, path, body=None, ctype="application/json", extra=None):
 def todo():
     now = datetime.now(timezone.utc)
     q = urllib.parse.urlencode([
-        ("select", "id,name,species,sex,age_text,breed,colour,features,collar_desc,has_chip,lost_at,lost_city,lost_district,lost_place,photos,owner_id,contact_name,contact_phone,phone_public,created_at"),
+        ("select", "id,name,species,sex,age_text,breed,colour,features,collar_desc,has_chip,lost_at,lost_city,lost_district,lost_place,lost_lat,lost_lng,photos,owner_id,contact_name,contact_phone,phone_public,created_at"),
         ("status", "eq.searching"), ("social_ok", "is.true"), ("social_posted_at", "is.null"), ("social_reel_url", "is.null"),
         ("hidden", "not.is.true"), ("or", "(source.is.null,source.eq.site)"),
         ("created_at", "lt." + (now - timedelta(minutes=10)).isoformat()), ("created_at", "gt." + (now - timedelta(hours=72)).isoformat()),
@@ -64,7 +64,7 @@ def main():
                 if not c.get("phone_public"): cj["contact_phone"] = ""
                 cj["photos_local"] = loc
                 json.dump(cj, open(os.path.join(d, "c.json"), "w"), ensure_ascii=False)
-                r = subprocess.run([sys.executable, os.path.join(HERE, "auto_reel.py"), os.path.join(d, "c.json"), os.path.join(d, "out")], capture_output=True, text=True, timeout=600)
+                r = subprocess.run([sys.executable, os.path.join(HERE, "reel2.py"), os.path.join(d, "c.json"), os.path.join(d, "out")], capture_output=True, text=True, timeout=600)
                 if r.returncode: raise RuntimeError(r.stderr[-400:])
                 urls = {}
                 for name, ct in (("reel.mp4", "video/mp4"), ("poster.jpg", "image/jpeg")):
