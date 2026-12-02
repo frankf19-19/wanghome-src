@@ -436,11 +436,12 @@ class StreetMap:
                 dist = math.hypot(x - Wp / 2, y - Hp * .47) * mpp
                 pois.append((dist, n, c, x, y))
             pois.sort()
-            if detail: self.nearby = [n for dist, n, c, x, y in pois if dist < 900][:12]
+            if detail: self.nearby = list(dict.fromkeys(n for dist, n, c, x, y in pois if dist < 900))[:12]
+            seen = set()
             shown = 0
             for dist, n, c, x, y in pois:
                 if shown >= (22 if detail else 10): break
-                if not (0 < x < Wp and 0 < y < Hp): continue
+                if not (0 < x < Wp and 0 < y < Hp) or n in seen: continue
                 ch, col = POI_ICON[c]; sz = int(fs * .82); r = sz * .62
                 f = F(sz, 'Bold'); tw = d.textlength(n, font=f)
                 b = (x - r - 4, y - r - 4, x + r + 12 + tw + sz * .3, y + r + 4)
@@ -449,7 +450,7 @@ class StreetMap:
                 d.ellipse([x - r, y - r, x + r, y + r], fill=col)
                 d.text((x, y + 1), ch, font=F(int(r * 1.15), 'Black'), fill=(255, 255, 255), anchor='mm')
                 d.text((x + r + 10, y), n, font=f, fill=C['lab'], anchor='lm', stroke_width=max(3, sz // 8), stroke_fill=C['halo'])
-                boxes.append(b); shown += 1
+                boxes.append(b); shown += 1; seen.add(n)
         return img
 
     def render(self, view_m):
