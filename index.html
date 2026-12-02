@@ -2638,6 +2638,8 @@ html{-webkit-tap-highlight-color:transparent}
 .near-tile .nt-ic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center}.near-tile .nt-ic .ico{width:20px;height:20px}
 .near-tile .nt-t{flex:1;min-width:0}.near-tile .nt-t b{display:block;font-size:15px;line-height:1.3}.near-tile .nt-t small{display:block;font-size:12.5px;color:var(--ink-2);margin-top:2px}
 .near-tile .btn{flex:none;white-space:nowrap}.near-tile .nt-x{flex:none;border:0;background:none;color:var(--ink-3);font-size:16px;padding:6px 2px;cursor:pointer}
+.login-pend{background:#FFF4E5;border-radius:14px;padding:10px 12px;font-size:15px;margin:6px 0 10px}
+.cjoin.cj-hl,.cj-hl .cjoin{outline:3px solid var(--red);outline-offset:3px}
 .cjoin{margin:14px 0 4px;padding:12px 14px 6px;border-radius:20px;background:var(--sheet);box-shadow:var(--lift)}.cj-t{margin:0 0 4px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px}.cj-t .ico{width:17px;height:17px;color:var(--brand)}
 .cj-row{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;color:var(--ink)!important;text-decoration:none!important;cursor:pointer}
 .cj-row span{flex:1;min-width:0}.cj-row b{display:block;font-size:15px}.cj-row small{display:block;font-size:12.5px;color:var(--ink-2)}.cj-row em{flex:none;font-style:normal;font-weight:800;font-size:13.5px;color:#fff;background:var(--brand);border-radius:999px;padding:7px 13px}.cj-row[data-on="1"] em{background:none;color:var(--ok,#1F9D6E);padding:7px 0}
@@ -6330,7 +6332,14 @@ async function renderCase(id){const _n=navId;
     location.hash=`#/manage/${id}`};
   if($('#btnFollow'))$('#btnFollow').onclick=()=>toggleFollow(id,$('#btnFollow'));
   if(active&&c.source!=='moa')chatCta('case',id,'傳訊息給'+(c.contact_name||'飼主'));
-  if(me())sb.from('follows').select('case_id').eq('case_id',id).maybeSingle().then(({data})=>{if(data&&$('#btnFollow')){$('#btnFollow').dataset.on='1';$('#btnFollow').innerHTML=ic('star')+' 追蹤中'}});
+  if(me())sb.from('follows').select('case_id').eq('case_id',id).maybeSingle().then(async({data})=>{
+    if(data&&$('#btnFollow')){$('#btnFollow').dataset.on='1';$('#btnFollow').innerHTML=ic('star')+' 追蹤中';return}
+    // 從貼文點「追蹤」進來（?follow=1）或登入前按過追蹤：直接幫他追蹤好，不用再按一次
+    let pend=null;try{pend=JSON.parse(localStorage.getItem('wm_pend_follow')||'null')}catch(_){}
+    const want=qs(location.hash).follow==='1'||(pend&&pend.id===id&&Date.now()-pend.t<3600e3);
+    try{localStorage.removeItem('wm_pend_follow')}catch(_){}
+    if(want&&active&&$('#btnFollow')){await toggleFollow(id,$('#btnFollow'));caseJoinBar(c,id,_n)}});
+  else if(qs(location.hash).follow==='1'&&active)setTimeout(()=>{const el=$('#caseJoin');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('cj-hl')}},900);
   $('#btnCopyText').onclick=()=>copy($('#shareText').value);
 
   // 地圖 + 時間軸
@@ -9176,7 +9185,7 @@ function renderLogin(){
     const soc=socialBtnsHTML(false).replace('<div class="sl-or"><span>或</span></div>','');
     app.innerHTML=`<div class="card login-card lg2">
     <img class="login-duo" src="duo.svg" alt="" width="130" height="88">
-    <h1>登入或註冊</h1>
+    <h1>登入或註冊</h1>${(()=>{try{const p=JSON.parse(localStorage.getItem('wm_pend_follow')||'null');if(p&&Date.now()-p.t<3600e3)return '<p class="login-pend">'+ic('star')+' 登入後會<b>自動幫你追蹤</b>這隻毛孩，有目擊、回家都會通知你。免費，按一下 LINE／Google／Apple 就完成。</p>'}catch(_){}return ''})()}
     <p class="lg2-sub">免費・一分鐘完成・不會寄廣告給你</p>
     ${soc?`<div class="lg2-soc">${soc}</div><div class="lg2-or"><span>或用 Email</span></div>`:''}
     <form id="ef" data-nodirty novalidate>
@@ -10253,7 +10262,8 @@ async function renderPet(id){const _n=navId;
     goReplace('#/health')};
 }
 async function toggleFollow(caseId,btn){
-  if(!requireLogin('追蹤案件需要登入（可以免費註冊）'))return;
+  if(!me()){try{localStorage.setItem('wm_pend_follow',JSON.stringify({id:caseId,t:Date.now()}))}catch(_){}
+    setReturn('#/case/'+caseId+'?follow=1');toast('一鍵登入，就幫你追蹤這隻毛孩（免費）');goReplace('#/login');return}
   if(btn.disabled)return;const on=btn.dataset.on==='1';btn.disabled=true;
   const {error}=on?await sb.from('follows').delete().eq('case_id',caseId).eq('user_id',me().id):await sb.from('follows').insert({user_id:me().id,case_id:caseId});
   btn.disabled=false;
