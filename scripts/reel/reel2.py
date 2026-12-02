@@ -127,17 +127,22 @@ def anim_text(img, x, y, t, f, fill, p, mode, shadow=True, anchor='la'):
         draw_text(img, (x, y + int(40 * (1 - ease(p)))), t, f, fill, ease(p), shadow, anchor); return
     draw_text(img, (x, y), t, f, fill, ease(p), shadow, anchor)
 
-def chip(img, x, y, big, small, L, p, maxw=900):
-    """特徵字卡：圓角白卡，彈出"""
+def chip(img, x, y, big, small, L, p, maxw=900, dark=False):
+    """特徵字卡：圓角白卡（或深色玻璃卡），彈出"""
     if p <= 0: return
     d0 = ImageDraw.Draw(img)
     fb = fit(d0, big, maxw - 80, 60, 34, 'Black'); fs = F(34, 'Medium')
     w = int(max(text_w(d0, big, fb), text_w(d0, small, fs) if small else 0) + 80); h = 120 + (52 if small else 0)
     card = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(card)
-    d.rounded_rectangle([0, 0, w - 1, h - 1], radius=28, fill=L['chip'] + (238,))
-    d.rounded_rectangle([0, 0, 14, h - 1], radius=7, fill=L['hi'] + (255,))
-    d.text((44, 26), big, font=fb, fill=L['chipink'])
-    if small: d.text((46, 26 + fb.size + 14), small, font=fs, fill=mix(L['chipink'], L['chip'], .45))
+    if dark:
+        d.rounded_rectangle([0, 0, w - 1, h - 1], radius=28, fill=(14, 16, 22, 205), outline=L['hi'] + (255,), width=3)
+        ink, sub = (255, 255, 255), (200, 206, 214)
+    else:
+        d.rounded_rectangle([0, 0, w - 1, h - 1], radius=28, fill=L['chip'] + (238,))
+        d.rounded_rectangle([0, 0, 14, h - 1], radius=7, fill=L['hi'] + (255,))
+        ink, sub = L['chipink'], mix(L['chipink'], L['chip'], .45)
+    d.text((44, 26), big, font=fb, fill=ink)
+    if small: d.text((46, 26 + fb.size + 14), small, font=fs, fill=sub)
     s = back(p); cw, ch = max(1, int(w * s)), max(1, int(h * s))
     card = card.resize((cw, ch), Image.BILINEAR)
     if p < .4: card.putalpha(card.getchannel('A').point(lambda a: int(a * p / .4)))
@@ -562,6 +567,11 @@ def days_lost(iso):
 
 def build(c, photos, out, look=None, seed=None):
     rnd = random.Random(seed if seed is not None else (c.get('id') or None))
+    rn_ = c.get('reel_n')   # 第幾支自動 Reel（由 run_auto_reel 傳進來）；有的話照輪替表選，保證跟上一支不同
+    V = dict(hook=rnd.randrange(2), chip=rnd.randrange(2), todo=rnd.randrange(2))
+    if isinstance(rn_, int):
+        V = dict(hook=rn_ % 2, chip=(rn_ // 2) % 2, todo=(rn_ + rn_ // 4) % 2)
+        if look is None: look = rn_ % 3
     L = LOOKS[look] if look is not None else rnd.choice(LOOKS)
     f = A.facts(c)
     rn = c.get('reel_notes')   # 人工指定的特徵卡 [[大字, 小字], ...]（注意：案件本身的 notes 是飼主寫的文字，不是這個）
@@ -588,7 +598,7 @@ def build(c, photos, out, look=None, seed=None):
 
     # 場景：(名稱, 秒數)；地圖可能在特徵前或後
     order = [('hook', 3.6), ('look', 5.5), ('map', 7.0 if st else 5.5), ('todo', 4.5), ('call', 6.0)]   # 痛點 → 認得嗎 → 在你附近 → 怎麼做 → 分享就是回家的路
-    trans = rnd.choice(['fade', 'slide', 'zoom'])
+    trans = ['fade', 'slide', 'zoom'][(rn_ * 2) % 3] if isinstance(rn_, int) else rnd.choice(['fade', 'slide', 'zoom'])
     TR = .6
     starts = []; t0 = 0
     for k, dur in order: starts.append(t0); t0 += dur
@@ -656,12 +666,16 @@ def build(c, photos, out, look=None, seed=None):
         p = t / dur
         if k == 'hook':   # 第一秒：臉＋名字＋痛點
             img = darken(grade(shots[0].at(clamp(t / (dur + 2))), 'cool'), .4, .95).convert('RGBA'); d = ImageDraw.Draw(img)
+            fn = fit(d, it, 960, 170, 80, 'Black'); big2 = f'已經 {dl} 天沒回家了' if dl >= 2 else f'{when}走失'; loc = f'{area} {place}'.strip()
+            if V['hook']:   # 置中版
+                tw_ = int(d.textlength('走失協尋', font=F(40, 'Black')) + 56); tag(img, W // 2 - tw_ // 2, 290, '走失協尋', L, (t + .3) / .5)
+                anim_text(img, W // 2, 800, it, fn, (255, 255, 255), (t - sg('hook', 0) + .25) / .45, 'up', anchor='ma')
+                anim_text(img, W // 2, 810 + fn.size + 30, big2, fit(d, big2, 960, 86, 44, 'Black'), (255, 214, 170), (t - sg('hook', 1) + .1) / .45, 'up', anchor='ma')
+                anim_text(img, W // 2, 1150, loc, fit(d, loc, 950, 40, 26, 'Bold'), (235, 235, 235), (t - sg('hook', 1) - .5) / .5, 'fade', anchor='ma')
+                return img
             tag(img, 60, 290, '走失協尋', L, (t + .3) / .5)
-            fn = fit(d, it, 960, 170, 80, 'Black')
             anim_text(img, 60, 820, it, fn, (255, 255, 255), (t - sg('hook', 0) + .25) / .45, 'up')
-            big2 = f'已經 {dl} 天沒回家了' if dl >= 2 else f'{when}走失'
             anim_text(img, 62, 830 + fn.size + 30, big2, fit(d, big2, 960, 86, 44, 'Black'), (255, 214, 170), (t - sg('hook', 1) + .1) / .45, 'up')
-            loc = f'{area} {place}'.strip()
             anim_text(img, 64, 1150, loc, fit(d, loc, 950, 40, 26, 'Bold'), (235, 235, 235), (t - sg('hook', 1) - .5) / .5, 'fade')
             return img
         if k == 'look':   # 「你認得嗎？」＋特徵
@@ -671,7 +685,7 @@ def build(c, photos, out, look=None, seed=None):
             anim_text(img, 62, 420, who, fit(d, who, 950, 44, 28, 'Bold'), (255, 226, 190), (t - sg('look', 0) - .3) / .5, 'fade')
             hs = [120 + (52 if s_ else 0) for _, s_ in look_notes]; y = SAFE_B - sum(hs) - 26 * (len(hs) - 1)
             for i, (big, small) in enumerate(look_notes):
-                chip(img, 60, y, big, small, L, (t - sg('look', i + 1) + .15) / .45); y += hs[i] + 26
+                chip(img, 60, y, big, small, L, (t - sg('look', i + 1) + .15) / .45, dark=bool(V['chip'])); y += hs[i] + 26
             return img
         if k == 'map':   # 地點：快速帶到街道，詳細地點是重點
             T1 = 1.4
@@ -714,6 +728,20 @@ def build(c, photos, out, look=None, seed=None):
             ink = L['ink'] if L['name'] != 'night' else (255, 255, 255)
             tl = f'如果你看到{it}'
             anim_text(img, 60, 300, tl, fit(ImageDraw.Draw(img), tl, 960, 90, 48, 'Black'), ink, (t - sg('todo', 0) + .25) / .45, 'up', shadow=False)
+            if V['todo']:   # 三欄版
+                subs = ['越追越遠', '記下地點', '或線上回報']
+                for i, (a, b) in enumerate(todo):
+                    q = (t - sg('todo', i + 1) + .15) / .45
+                    if q <= 0: continue
+                    cx_ = 180 + i * 360; lay = Image.new('RGBA', (W, 560), (0, 0, 0, 0)); dd = ImageDraw.Draw(lay)
+                    dd.rounded_rectangle([cx_ - 160, 0, cx_ + 160, 540], radius=36, fill=(255, 255, 255, 40) if L['name'] == 'night' else (255, 255, 255, 150))
+                    dd.ellipse([cx_ - 70, 50, cx_ + 70, 190], fill=L['hi'] + (255,))
+                    dd.text((cx_, 120), str(i + 1), font=NUM(84), fill=(255, 255, 255), anchor='mm')
+                    fa = fit(dd, a, 300, 72, 40, 'Black'); dd.text((cx_, 250), a, font=fa, fill=ink, anchor='ma')
+                    dd.text((cx_, 380), subs[i], font=F(34, 'Bold'), fill=L['mut'], anchor='ma')
+                    lay.putalpha(lay.getchannel('A').point(lambda v: int(v * ease(q))))
+                    img.alpha_composite(lay, (0, 560 + int(40 * (1 - ease(q)))))
+                return img
             for i, (a, b) in enumerate(todo):
                 q = (t - sg('todo', i + 1) + .15) / .45; y = 520 + i * 245
                 if q <= 0: continue
@@ -782,7 +810,7 @@ def build(c, photos, out, look=None, seed=None):
         brand(img, (255, 255, 255) if k not in ('map', 'todo') or L['name'] == 'night' else L['ink'])
         return img.convert('RGB')
 
-    return f, L, frame, total, dict(look=L['name'], order=[k for k, _ in order], trans=trans, text=tmode, voice=vtrack)
+    return f, L, frame, total, dict(look=L['name'], order=[k for k, _ in order], trans=trans, text=tmode, voice=vtrack, layout=V)
 
 def render(frame, total, out, music, voice=None):
     n = int(round(total * FPS)); tmp = f'{out}/v.tmp.mp4'
@@ -832,7 +860,8 @@ def main():
             if s < total: frame(s).save(f'{out}/still_{s:04.1f}.jpg', quality=88)
         print(json.dumps(meta, ensure_ascii=False)); return
     rnd = random.Random(seed if seed is not None else (c.get('id') or None))
-    mus = sorted(x for x in os.listdir(os.path.join(HERE, 'music')) if x.endswith('.m4a')); music = os.path.join(HERE, 'music', rnd.choice(mus))
+    mus = sorted(x for x in os.listdir(os.path.join(HERE, 'music')) if x.endswith('.m4a'))
+    music = os.path.join(HERE, 'music', mus[(c['reel_n'] * 3) % len(mus)] if isinstance(c.get('reel_n'), int) else rnd.choice(mus))   # 3 和 8 互質：連續 8 支音樂都不同
     P = rnd.choice(A.PALETTES); A.poster(c, photos, out, P, rnd.choice(['polaroid', 'rounded']), f)
     render(frame, total, out, music, meta.get('voice'))
     meta['music'] = os.path.basename(music); print(json.dumps(dict(ok=True, **meta), ensure_ascii=False))
