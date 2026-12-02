@@ -3317,7 +3317,8 @@ html.v9 .detail-head .card{border-radius:20px;border:0;box-shadow:var(--lift)}
 html.v9 .cact{display:grid!important;grid-template-columns:1fr auto;gap:10px}
 html.v9 .cact .cact-main{background:#E8692C!important;border-color:#E8692C!important;color:#fff!important;border-radius:999px!important;box-shadow:0 10px 20px -10px rgba(232,105,44,.8)!important}
 html.v9 .cact .call{background:#fff!important;color:#E8692C!important;border:2px solid #E8692C!important;border-radius:999px!important;box-shadow:none!important}
-html.v9 .cact .call .cact-num{display:none}
+html.v9 .cact .call .cact-num,html.v9 .v9x{display:none}
+html.v9 .cact .btn{white-space:nowrap;font-size:16px!important}
 html.v9 .sticky-cta .btn{background:#E8692C!important;border-color:#E8692C!important;border-radius:999px!important}
 /* 通報選項 */
 html.v9 .choose .bigbtn,html.v9 .bigbtn.b-white{background:#fff!important;color:var(--ink)!important;border:0!important;border-radius:20px!important;box-shadow:0 10px 24px -14px rgba(150,80,40,.4)!important}
@@ -6317,7 +6318,7 @@ async function renderCase(id){const _n=navId;
       </div>
       ${c.health_alert&&c.status==='searching'?`<div class="ha-box" role="note"><b>${ic('steth')} 健康提醒</b><span>${esc(c.health_alert)}</span><small>找到${esc(c.name||'毛孩')}的話，請盡快聯絡飼主；狀況不好就先送附近的動物醫院。</small></div>`:''}
       ${active?`<div class="cact">
-        ${c.source==='moa'?'':`<a class="btn big cact-main" href="#/report/${id}">${ic("eye")} 我看到${esc(c.name||"毛孩")}了，回報</a>`}
+        ${c.source==='moa'?'':`<a class="btn big cact-main" href="#/report/${id}">${ic("eye")} 我看到${esc(c.name||"毛孩")}了<span class="v9x">，回報</span></a>`}
         ${c.contact_phone?`<a class="btn big call" href="tel:${esc(telNum(c.contact_phone))}">${ic('phone')} 打給${esc(c.contact_name||'飼主')}<span class="cact-num">${esc(fmtPhone(c.contact_phone))}</span></a>`:''}
       </div>
       <div class="chat-ctaw" id="chatCta" hidden></div>
