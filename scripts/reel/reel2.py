@@ -394,7 +394,7 @@ class StreetMap:
         named = {}
         for tx, ty, ext, f in self.feats.get('transportation_name', []):
             p = f['properties']; n = name(p)
-            if not n or len(n) > 10: continue
+            if not n or len(n) > 10 or p.get('class') in ('path', 'track', 'service', 'cycleway', 'rail', 'transit') or '自行車' in n: continue
             for ln in geoms(f)[1]:
                 q = self.pts(tx, ty, ext, ln, ox, oy, k); i = 0
                 while i < len(q) - 1:
