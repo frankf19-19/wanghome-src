@@ -44,6 +44,6 @@ const disc=await p.evaluate(()=>{try{const c=WKL.cur||WKL.pts[WKL.pts.length-1];
 // 叫出小怪對戰
 const fought=await p.evaluate(()=>{try{if(!WKL.mon){const c=WKL.cur||WKL.pts[WKL.pts.length-1];WKL.mon={k:'frog',p:[c[0]+0.0001,c[1]],t:Date.now()}}WKL.fight=WKL.mon;WKL.onUi&&WKL.onUi();return 'ok'}catch(e){return e.message}});await p.waitForTimeout(3000);await S('07-fight');
 await p.goto('http://localhost:8765/?v9='+th+'#/pet/'+PID+'/walks');await p.waitForTimeout(4000);
-await p.evaluate(()=>{const x=document.querySelector('.wk-q,.wk-qs,[class*="quest"]');x&&x.scrollIntoView({block:'center'})});await S('08-quests');
+{const e=await p.$('.wkt [data-t="adv"]');if(e){await e.click();await p.waitForTimeout(1200)}}await p.evaluate(()=>{const x=document.querySelector('.wk-q');x&&x.scrollIntoView({block:'center'})});await S('08-quests');
 const rs=await p.evaluate(()=>{try{sessionStorage.clear();walkResult({name:'豆豆',kind:'dog'},{at:Date.now(),km:2.35,minutes:45,ss:{k:3,nc:42,st:2,pf:1,c:85},loot:{bone:1,ball:2,stick:1}});return 'ok'}catch(e){return e.message}});await p.waitForTimeout(2600);await S('09-result');
 console.log('result',rs);console.log('fight',fought);console.log('errs',errs.join('\n'));await b.close();srv.close();
