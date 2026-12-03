@@ -3719,6 +3719,22 @@ html.v9c .tabbar,html.v9.v9c .tabbar{background:rgba(30,38,48,.55)!important;bac
 html.v9c .tabbar a.on::before,html.v9.v9c .tabbar a.on::before{background:linear-gradient(145deg,rgba(255,160,90,.38),rgba(255,120,40,.12))!important;box-shadow:inset 0 1px 0 rgba(255,220,190,.45),0 0 18px -4px rgba(255,138,61,.7)!important;border:1px solid rgba(255,170,110,.55)}
 html.v9c .tabbar a.on svg{filter:drop-shadow(0 0 6px rgba(255,150,70,.7))}
 html.v9c .gallery.xhero .main{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 18px 36px -18px rgba(0,0,0,.8)!important}
+
+/* v9 上方導覽列：跟樣稿一樣只放圖示、標題置中 */
+html.v9 .mbar{background:transparent!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.v9 .mb-back{width:40px!important;height:40px!important;background:none!important;box-shadow:none!important;color:var(--ink)!important}
+html.v9 .mb-back span{display:none!important}
+html.v9 #mTitle{font-size:19px!important;font-weight:900!important;letter-spacing:.06em;color:var(--ink)!important}
+html.v9 .mb-act{display:flex!important;gap:2px}
+html.v9 .mb-act button{width:40px!important;height:40px!important;background:none!important;box-shadow:none!important;color:var(--ink)!important}
+html.v9 .mb-act button span{display:none}
+html.v9 .mb-act .ico{width:24px;height:24px}
+html.v9c .h9sec a{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important}
+html.v9c .h9pc{object-position:72% 30%!important;left:22%!important;width:78%!important}
+html.v9c .h9ht{top:100px}
+html.v9 .h9q a{font-size:12px!important}
+html.v9 .h9qi svg{width:32px!important;height:32px!important}
+html.v9 .tabbar a.on svg path,html.v9 .tabbar a.on svg circle,html.v9 .tabbar a.on svg ellipse{fill:currentColor}
 </style>
 </head>
 <body>
@@ -4811,7 +4827,7 @@ function wizard(form,checks={}){
 document.addEventListener('submit',e=>{if(__wiz&&e.target===__wiz.form)__wiz.onSubmit(e)},true);
 
 function renderSeen(){
-  setTitle('看到或撿到毛孩');
+  setTitle(document.documentElement.classList.contains('v9')?'通報':'看到或撿到毛孩');
   app.innerHTML=`<div class="v9rh" aria-hidden="true"><p>你遇到的是<br>哪一種？</p><img src="art/ui/hero-pets.webp" alt="" width="640" height="494"></div><p class="v9warn" aria-hidden="true"><span>!</span>先別追，拍照、記下時間地點就好</p><h1>你遇到的是哪一種？</h1><p class="tipbox ic-tip" style="margin:6px 0 12px"><span class="tb-ic">${ic('alert')}</span><span><b>先別追</b>，追趕只會讓毛孩跑更遠。拍照、記下時間地點就好。</p>
   <div class="choose">
     <a class="bigbtn b-red" href="#/injured"><span class="bb-ic bb-art">${artImg("scn1",60)}</span><span class="bb-t"><b>毛孩受傷了</b><small>一鍵通報位置、撥打 1959 救援</small></span><span class="bb-go" aria-hidden="true">›</span></a>
@@ -6867,7 +6883,8 @@ async function renderCase(id){const _n=navId;
   caseJoinBar(c,id,_n);
   if(c.status==='found')reunionBind(c,id,_n);
   {const bb=$('#btnBlock');if(bb)bb.onclick=()=>blockPoster(c.poster,()=>{location.hash='#/'})}
-  if(_n===navId)setNavAction(`<button type="button">${ic('share')}<span>分享</span></button>`,()=>{const b=$('#btnShare');if(b)b.click()});
+  if(_n===navId){if(document.documentElement.classList.contains('v9')){setTitle('協尋');const m=$('#mTitle');if(m)m.textContent='協尋';const s=$('#mAct');if(s){s.innerHTML=`<button type="button" aria-label="分享">${ic('share')}</button><button type="button" aria-label="追蹤" class="v9fav"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-8-4.9-9.9-9.6C.6 7.3 2.8 3.8 6.5 3.8c2.2 0 3.8 1.1 5.5 3.1 1.7-2 3.3-3.1 5.5-3.1 3.7 0 5.9 3.5 4.4 7.1C20 15.6 12 20.5 12 20.5z"/></svg></button>`;s.children[0].onclick=()=>{const b=$('#btnShare');if(b)b.click()};s.children[1].onclick=()=>{const b=$('#btnFollow');if(b)b.click()}}}
+    else setNavAction(`<button type="button">${ic('share')}<span>分享</span></button>`,()=>{const b=$('#btnShare');if(b)b.click()})}
   $('#btnManage').onclick=async()=>{
     let t=null;try{t=localStorage.getItem('wh_token_'+id)}catch(_){}
     if(t||me()){const {data}=await sb.rpc('can_manage_case',{p_id:id,p_token:t});if(data){location.hash=`#/manage/${id}`;return}}
