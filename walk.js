@@ -241,7 +241,7 @@ function walkDQAdd(id,k,n){try{const o=walkDQ(id),b=+o[k]||0;o[k]=b+(n||1);local
 function wkQChip(id){const e=document.getElementById('wgQ');if(!e||!WKL)return;const q=walkDQ(id),mins=WKL.t0?Math.max(0,Math.round((Date.now()-WKL.t0)/60000)):0;
   const rows=[['今天散步一次',1,1]].concat(walkQToday(id).map(x=>[x[0],Math.min(x[2],x[1]==='loot'?(+q.lt||0):x[1]==='min'?mins:(+q[x[1]]||0)),x[2]]));
   const done=rows.filter(r=>r[1]>=r[2]).length,nx=rows.find(r=>r[1]<r[2]);
-  const h=`${wa(done===3?'trophy':'todo')}<span class="wg-q-s"><b>今日任務 ${done}／3</b>${nx?`<small>${esc(nx[0])} ${nx[1]}／${nx[2]}</small>`:'<small>全部完成！</small>'}</span><ol class="wg-q-l">${rows.map(r=>`<li class="${r[1]>=r[2]?'ok':''}">${r[1]>=r[2]?wa('ok'):'<i></i>'}<span>${esc(r[0])}</span><em>${r[1]}／${r[2]}</em></li>`).join('')}</ol>`;
+  const h=`${wa(done===3?'trophy':'target')}<span class="wg-q-s"><b>今日任務 ${done}／3</b>${nx?`<small>${esc(nx[0])} ${nx[1]}／${nx[2]}</small>`:'<small>全部完成！</small>'}</span><ol class="wg-q-l">${rows.map(r=>`<li class="${r[1]>=r[2]?'ok':''}">${r[1]>=r[2]?wa('ok'):'<i></i>'}<span>${esc(r[0])}</span><em>${r[1]}／${r[2]}</em></li>`).join('')}</ol>`;
   if(e._h!==h){e._h=h;e.innerHTML=h}e.hidden=false;if(!e._b){e._b=1;e.onclick=()=>{const o=e.getAttribute('aria-expanded')!=='true';e.setAttribute('aria-expanded',o)}}
   if(e._first===undefined)e._first=done===3;if(done===3&&!WKL._q3){WKL._q3=1;if(!e._first){toast('今日任務全部完成！回到散步日記領 15 經驗值',4000);try{walkParty(e)}catch(_){}}}e._first=0}
 function walkQuests(day){return [['今天散步一次',day.n>=1,`${Math.min(1,day.n)}／1`],['今天合計走滿 20 分鐘',day.min>=20,`${Math.min(20,day.min)}／20`],['今天撿到 2 個寶物',day.loot>=2,`${Math.min(2,day.loot)}／2`]]}
