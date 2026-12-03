@@ -3939,7 +3939,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.13.8';
+const BUILD = 'v8.13.9';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -6876,6 +6876,9 @@ function reunionBind(c,id,_n){
 }
 // 管理員在案件頁直接處理：標記已回家／改回協尋、編輯、隱藏、刪除
 let __isAdm=null;
+// 毛孩資料四格：數字放不下時一格一格縮字，直到放得下
+function fitStats(){document.querySelectorAll('.detail-head .stats .stat b').forEach(b=>{if(b.classList.contains('st-t'))return;b.style.removeProperty('font-size');let f=parseFloat(getComputedStyle(b).fontSize)||24,i=0;while(b.scrollWidth>b.clientWidth+1&&f>11&&i++<20){f-=1;b.style.setProperty('font-size',f+'px','important')}})}
+window.addEventListener('resize',()=>{clearTimeout(fitStats._t);fitStats._t=setTimeout(fitStats,150)});
 let __isWalk=null;async function amWalk(){if(!me())return false;if(__isWalk!==null)return __isWalk;if(await amAdmin())return __isWalk=true;try{const {data}=await sb.rpc('walk_beta_me');__isWalk=!!data}catch(_){__isWalk=false}return __isWalk}
 async function amAdmin(){if(!me())return false;if(__isAdm!==null)return __isAdm;try{const {data}=await sb.rpc('is_admin');__isAdm=!!data}catch(_){__isAdm=false}return __isAdm}
 async function admCaseBar(c,id,_n){
@@ -11239,7 +11242,7 @@ async function renderPetView(id){const _n=navId;
       <div class="stats" style="margin-top:12px">
         <div class="stat"><b>${weights.length?weights[weights.length-1].w:'—'}</b><span>體重 kg</span></div>
         <div class="stat"><b class="st-t">${lastVac?agoText(lastVac.date):'—'}</b><span>上次疫苗</span></div>
-        <div class="stat"><b>${!costYear?'0':costYear>=10000?(Math.round(costYear/1000)/10)+'萬':costYear.toLocaleString()}</b><span>今年花費</span></div>
+        <div class="stat"><b>${!costYear?'0':costYear>=100000?Math.round(costYear/10000)+'萬':costYear>=10000?(Math.round(costYear/1000)/10)+'萬':costYear.toLocaleString()}</b><span>今年花費</span></div>
         <div class="stat"><b>${rs.length}</b><span>紀錄筆數</span></div>
       </div>
       ${TAG_ON?tagCtaHTML(p):''}
@@ -11290,6 +11293,7 @@ async function renderPetView(id){const _n=navId;
   document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{goReplace(`#/pet/${id}`+(b.dataset.k?`?k=${b.dataset.k}`:''))});
   {const ab=$('#pvAlbum');if(ab)albSection(ab,p)}
   if(!TAG_ON)amAdmin().then(ok=>{const t=$('#pvTag');if(ok&&t&&_n===navId)t.hidden=false});
+  fitStats();requestAnimationFrame(fitStats);setTimeout(fitStats,400);
   if(!WALK_ON&&!walkAppOnly())amWalk().then(ok=>{const t=$('#pvWalk');if(ok&&t&&_n===navId){t.hidden=false;(window.requestIdleCallback||(f=>setTimeout(f,2000)))(()=>{loadWalk().catch(()=>{})})}});
   if(askRec)docsAskBind(p.name,askRec);
   {const ds=$('#docsSec');if(ds)ds.addEventListener('toggle',async()=>{if(!ds.open||ds.dataset.ld)return;ds.dataset.ld=1;const b=$('#docsBody');b.innerHTML=await docsFolderHTML(rs)||'<p class="muted small">沒有附件</p>';b.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>x.dataset.u&&lightbox(x.dataset.u))})}
