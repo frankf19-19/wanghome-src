@@ -14,6 +14,13 @@ def api(m,p,ok404=False,**k):
         if ok404: return None
         r.raise_for_status()
     return r.json() if r.text else {}
+if BUILD=='status':   # 只查目前各版本狀態
+    vs=api('GET',f'/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=5&include=build')
+    print('versions',[(v['attributes']['versionString'],v['attributes']['appStoreState'],v['attributes'].get('createdDate')) for v in vs['data']])
+    print('builds',[(b['attributes'].get('version'),b['attributes'].get('uploadedDate')) for b in vs.get('included',[])])
+    subs=api('GET',f'/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&limit=5')['data']
+    print('subs',[(x['id'],x['attributes'].get('state'),x['attributes'].get('submittedDate')) for x in subs])
+    raise SystemExit(0)
 # 1. 等建置處理完
 for i in range(60):
     bs=api('GET',f'/builds?filter[app]={APP}&filter[version]={BUILD}&limit=5')['data']
