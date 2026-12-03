@@ -3509,6 +3509,26 @@ html.v9c .v9rh{background:radial-gradient(70% 90% at 95% 20%,rgba(255,138,61,.25
 html.v9c .v9warn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
 html.v9c body[data-route="seen"] .bigbtn{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:none!important}
 html.v9c .v9big{box-shadow:0 0 22px -4px rgba(255,138,61,.75)}
+/* v9 走失清單（照樣稿） */
+.v9lh{display:none}
+html.v9 #app.listonly .v9lh{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;height:48px;margin:0 0 6px}
+html.v9 .v9lh b{text-align:center;font-size:18px;font-weight:900;color:var(--ink)}
+html.v9 .v9lb{display:grid;place-items:center;width:40px;height:40px;color:var(--ink)!important}
+html.v9 #app.listonly .xbar,html.v9 #app.listonly .v9hero,html.v9 #app.listonly .xmode,html.v9 #app.listonly .v9sec,html.v9 #app.listonly .appbar{display:none!important}
+html.v9 #app.listonly .xt{font-size:14px!important;font-weight:600!important;color:var(--ink-2)!important;margin:4px 2px 8px!important}
+html.v9 #app.listonly .xsearch{border-radius:999px!important;height:46px;background:#FFFDFB!important}
+html.v9 .xchip{border-radius:999px!important;background:rgba(255,253,251,.9)!important;border:1px solid rgba(160,100,60,.14)!important;color:var(--ink)!important;font-weight:600}
+html.v9 .xchip.on{background:linear-gradient(180deg,#F58A4B,#EC6B2D)!important;color:#fff!important;border-color:transparent!important}
+html.v9 .xfeed[data-v="grid"] .ccard{background:rgba(255,250,246,.95)!important;border-radius:16px!important;border:1px solid rgba(160,100,60,.1)}
+html.v9 .xfeed[data-v="grid"] .ccard .ph{border-radius:16px 16px 0 0!important}
+html.v9 .xfeed[data-v="grid"] .ccard .band{font-size:12px!important;padding:3px 9px!important}
+html.v9c #app.listonly .xsearch{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.14)!important}
+html.v9c .xchip{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.14)!important;color:#E9ECF0!important}
+html.v9c .xfeed[data-v="grid"] .ccard{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.12)}
+html.v9c .xfeed[data-v="grid"] .ccard .t{color:#F2F4F7!important}
+html.v9c .v9name,html.v9c .v9loc{color:#F2F4F7!important}
+html.v9c .v9a2{background:#2A3340!important}
+
 
 
 
@@ -5869,7 +5889,7 @@ async function renderHome(){const _n=navId;
   return renderHomeMob();   // 手機、電腦都用同一套新版首頁
   if(me())inboxMaybe();dBellSet();
   document.title='汪喵回家｜走失狗、走失貓協尋平台・全台收容所每日比對（免費）';
-  const LO=isListOnly();app.classList.toggle('listonly',LO);if(LO)setTitle('正在協尋的毛孩');
+  const LO=isListOnly();app.classList.toggle('listonly',LO);if(LO)setTitle('正在協尋的毛孩');if(LO&&document.documentElement.classList.contains('v9')&&!app.querySelector('.v9lh'))app.insertAdjacentHTML('afterbegin','<div class="v9lh"><a href="#/" class="v9lb" aria-label="回首頁"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></a><b>全部走失的毛孩</b><span></span></div>');
   {const t=qs(location.hash).tab;homeState.tab=(t==='map'||t==='found')?t:'lost'}   // 分頁記在網址上，按「上一頁」會回到原本的分頁
   (_n===navId?app:_void).innerHTML=`
 <h1 class="sr-only">汪喵回家：全台走失狗貓協尋平台</h1>
