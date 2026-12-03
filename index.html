@@ -3281,6 +3281,7 @@ html[data-theme=dark] .ha-box{background:#3B1C17;color:#F8D9D3}html[data-theme=d
 .vd-sec{margin:8px 0}.vd-sec>b{display:block;font-size:14px;color:var(--ink-3)}.vd-sec p{margin:2px 0}.vd-sign{display:flex;align-items:flex-end;gap:8px;margin:28px 0 10px}.vd-line{flex:0 0 200px;border-bottom:1px solid var(--ink);height:28px}
 </style>
 <style id="v9css">
+html.v9 .btn.pal-like-big,html.v9 .btn.pal-like-big svg{color:#fff!important}html.v9 .btn.pal-like-big.on{background:#fff!important;color:#E0628F!important;box-shadow:inset 0 0 0 2px #F4B4C8!important;text-shadow:none!important}html.v9 .btn.pal-like-big.on svg{color:#E0628F!important}
 /* ===== v9 新介面（預覽中：html.v9 才生效） ===== */
 html.v9{--paper:#FFF8F3;--sheet:#FFFFFF;--ink:#2B2320;--ink-2:#5C504A;--ink-3:#7D6F67;--line:#F1E3D8;--red:#E8692C;--red-ink:#B4481A;--red-fill:#E8692C;--red-soft:#FDE9DD;--brand:#E8692C;--beige:#FBEFE6;--lift:0 1px 0 rgba(150,80,40,.04),0 10px 24px -14px rgba(150,80,40,.35);--r-card:20px}
 html.v9 body{background:#FFF8F3}
@@ -3918,7 +3919,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.12.4';
+const BUILD = 'v8.12.5';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
