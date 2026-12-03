@@ -6,7 +6,7 @@
 <meta name="apple-itunes-app" content="app-id=6827632980">
 <script>
 /* v9 新介面預覽：網址加 ?v9=1 開啟、?v9=0 關閉（記在這台裝置） */
-(function(){try{var u=new URLSearchParams(location.search).get('v9');if(u==='1'||u==='b'||u==='c')localStorage.setItem('wm_v9',u==='c'?'c':'1');if(u==='0')localStorage.removeItem('wm_v9');var v=localStorage.getItem('wm_v9');if(v){document.documentElement.classList.add('v9');if(v==='c'){document.documentElement.classList.add('v9c');document.documentElement.style.colorScheme='dark'}}}catch(_){}})();
+(function(){try{var u=new URLSearchParams(location.search).get('v9');if(u==='1'||u==='b'||u==='c')localStorage.setItem('wm_v9',u==='c'?'c':'1');if(u==='0')localStorage.removeItem('wm_v9');var v=localStorage.getItem('wm_v9');if(v){document.documentElement.classList.add('v9');if(v==='c'){document.documentElement.classList.add('v9c');window.__v9t='dark'}else window.__v9t='light'}}catch(_){}})();
 </script>
 <script>
 /* 使用者端錯誤紀錄（獨立一段：主程式有錯也會執行）：只送錯誤訊息、版本、頁面路徑（ID 和密碼換成 :x）、瀏覽器類型，不送個人資料。
@@ -3211,6 +3211,7 @@ body[data-route=chat] #app{padding-bottom:0!important}
 <script>
 /* 開啟時不閃：深色主題在第一個畫面前就套上；手機在第一頁畫好前先不顯示電腦版的頂欄和「載入中」 */
 (function(){var d=document.documentElement,t='auto';try{t=localStorage.getItem('wh_theme')||'auto'}catch(_){}
+if(window.__v9t)t=window.__v9t;
 if(t!=='auto')d.setAttribute('data-theme',t==='cocoa'?'dark':t);if(t==='cocoa')d.setAttribute('data-tone','cocoa');
 d.classList.add('booting');setTimeout(function(){d.classList.remove('booting')},4000)})();
 </script>
@@ -3444,9 +3445,53 @@ html.v9 .tabbar a.on::before{inset:5px 14%}
 html.v9c .h9hero{height:236px}
 html.v9c .h9ht{top:92px}
 html.v9c .h9r{padding-left:7px;height:96px}html.v9c .h9rp{height:80px;width:104px}
+/* v9 協尋頁（照樣稿） */
+html.v9 body[data-route="case"]{background:#FBF1E8!important}
+html.v9c body[data-route="case"]{background:#1C232D!important}
+html.v9 .v9info{display:block;background:none;box-shadow:none;border-radius:0;padding:0;margin:-14px 0 0;position:relative;z-index:2}
+html.v9 .poster-head,html.v9 .pad-bottom>h1,html.v9 .meta-line,html.v9 .xstats,html.v9 .detail-head .cact,html.v9 .sticky-cta,html.v9 .gallery .days{display:none!important}
+html.v9 .gallery.xhero{margin:6px 0 0!important;position:relative}
+html.v9 .gallery.xhero .main{border-radius:20px!important;height:250px!important;aspect-ratio:auto!important;background-size:cover;background-position:center}
+html.v9 .gallery.xhero .thumbs{position:absolute;left:0;right:0;bottom:22px;display:flex!important;justify-content:center;gap:7px;margin:0!important;padding:0;overflow:visible;z-index:2}
+html.v9 .gallery.xhero .thumbs div{width:8px!important;height:8px!important;min-width:0!important;border-radius:50%!important;background:rgba(255,255,255,.75)!important;border:0!important;overflow:hidden;padding:0!important;flex:none}
+html.v9 .gallery.xhero .thumbs div img{display:none}
+html.v9 .gallery.xhero .thumbs div.on{background:#EF7A35!important}
+html.v9 .v9pill{display:inline-block;background:linear-gradient(180deg,#F58A4B,#EC6B2D);color:#fff;font-weight:800;font-size:16px;padding:6px 16px;border-radius:999px;box-shadow:0 6px 14px -6px rgba(236,107,45,.8);letter-spacing:.03em}
+html.v9 .v9pill.found{background:#1F9D6E}html.v9 .v9pill.closed{background:#8A7E76}
+html.v9 .v9name{margin:8px 0 2px;font-size:30px;font-weight:900;line-height:1.2;letter-spacing:.04em;color:var(--ink)}
+html.v9 .v9sx{font-size:26px;font-weight:700}
+html.v9 .v9loc{margin:0;color:var(--ink);font-size:15px;display:flex;align-items:center;gap:6px}
+html.v9 .v9loc svg{color:#EF7A35;flex:none}
+html.v9 .v9stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 0;padding:10px 4px;border-radius:16px;background:rgba(253,226,205,.55)}
+html.v9 .v9stat>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;color:var(--ink)}
+html.v9 .v9stat>div+div{border-left:1px solid rgba(160,100,60,.15)}
+html.v9 .v9stat b{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700}
+html.v9 .v9stat svg{color:#EF7A35}
+html.v9 .v9h{display:flex;align-items:center;gap:7px;margin:14px 0 8px;font-size:17px;font-weight:900;color:var(--ink)}
+html.v9 .v9h svg{color:#EF7A35}
+html.v9 .v9chips{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+html.v9 .v9chips span{background:#FCE3D1;color:var(--ink);border-radius:999px;padding:5px 16px;font-size:14px}
+html.v9 .v9words{margin:0;padding:10px 14px;border-radius:14px;background:rgba(253,226,205,.55);font-size:14.5px;line-height:1.65;color:var(--ink)}
+html.v9 .v9act{position:fixed;z-index:59;left:12px;right:12px;bottom:calc(var(--tabbar-h,64px) + env(safe-area-inset-bottom) + 8px);display:flex;gap:10px}
+html.v9 .v9act a{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:999px;font-size:17px;font-weight:800;text-decoration:none!important}
+html.v9 .v9a1{flex:1.35;background:linear-gradient(180deg,#F58A4B,#EC6B2D);color:#fff!important;box-shadow:0 10px 20px -10px rgba(236,107,45,.9)}
+html.v9 .v9a2{flex:1;background:#FFFAF6;color:#EC6B2D!important;border:2px solid #F0A06F}
+html.v9 body[data-route="case"] .pad-bottom{padding-bottom:84px}
+/* C 深色 */
+html.v9c .v9pill{box-shadow:0 0 18px -2px rgba(255,138,61,.7)}
+html.v9c .v9stat,html.v9c .v9words{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+html.v9c .v9stat>div+div{border-left-color:rgba(255,255,255,.12)}
+html.v9c .v9chips span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12)}
+html.v9c .v9a1{box-shadow:0 0 22px -4px rgba(255,138,61,.75)}
+html.v9c .v9a2{background:rgba(255,255,255,.06);color:#FF9A4D!important;border-color:rgba(255,154,77,.7)}
+html.v9c .gallery.xhero .main{box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+/* 全站色票 */
+html.v9{--paper:#FBF1E8;--sheet:#FFFFFF;--red:#EF7A35;--red-fill:#EC6B2D;--red-ink:#B8501C;--red-soft:#FDE3D1;--brand:#EF7A35}
+html.v9.v9c{--paper:#1C232D;--sheet:#262F3B;--ink:#F2F4F7;--ink-2:#C9D0D9;--ink-3:#9AA4B1;--line:rgba(255,255,255,.1);--red:#FF9A4D;--red-fill:#EC6B2D;--red-ink:#FFB27A;--red-soft:rgba(255,138,61,.16);--beige:rgba(255,255,255,.06);--lift:0 0 0 1px rgba(255,255,255,.08)}
+html.v9.v9c body{background:#1C232D}
 
 
-html.v9 .v9info{display:block;background:#fff;border-radius:24px;padding:18px 18px 16px;margin:14px 0 0;box-shadow:0 10px 24px -16px rgba(150,80,40,.4)}
+
 html.v9 .poster-head,html.v9 .pad-bottom>h1,html.v9 .meta-line{display:none!important}
 html.v9 .v9pill{display:inline-block;background:#E8692C;color:#fff;font-weight:800;font-size:14px;padding:5px 14px;border-radius:999px}
 html.v9 .v9pill.found{background:#1F9D6E}html.v9 .v9pill.closed{background:#8A7E76}
@@ -4084,8 +4129,8 @@ function openThemePick(){let cur='auto';try{cur=localStorage.getItem('wh_theme')
   openOverlay(el);requestAnimationFrame(()=>el.classList.add('show'))}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-theme-pick]')){e.preventDefault();openThemePick()}});
 function cycleTheme(){let cur='auto';try{cur=localStorage.getItem('wh_theme')||'auto'}catch(_){}const nx=THEMES[(THEMES.findIndex(x=>x[0]===cur)+1)%THEMES.length][0];try{localStorage.setItem('wh_theme',nx)}catch(_){}applyTheme(nx)}
-function applyTheme(t){setTimeout(()=>{try{window.__sbUpd&&window.__sbUpd()}catch(_){}},0);if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t==='cocoa'?'dark':t);if(t==='cocoa')document.documentElement.setAttribute('data-tone','cocoa');else document.documentElement.removeAttribute('data-tone');document.querySelectorAll('.themeLbl').forEach(x=>x.textContent=(THEMES.find(y=>y[0]===t)||THEMES[0])[1]);const b=$('#themeBtn');if(b)b.textContent='🌓 外觀：'+(THEMES.find(x=>x[0]===t)||THEMES[0])[1]}
-(function(){let t='auto';try{t=localStorage.getItem('wh_theme')||'auto'}catch(_){}if(t!=='auto')document.documentElement.setAttribute('data-theme',t==='cocoa'?'dark':t);if(t==='cocoa')document.documentElement.setAttribute('data-tone','cocoa')})();
+function applyTheme(t){if(window.__v9t)t=window.__v9t;setTimeout(()=>{try{window.__sbUpd&&window.__sbUpd()}catch(_){}},0);if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t==='cocoa'?'dark':t);if(t==='cocoa')document.documentElement.setAttribute('data-tone','cocoa');else document.documentElement.removeAttribute('data-tone');document.querySelectorAll('.themeLbl').forEach(x=>x.textContent=(THEMES.find(y=>y[0]===t)||THEMES[0])[1]);const b=$('#themeBtn');if(b)b.textContent='🌓 外觀：'+(THEMES.find(x=>x[0]===t)||THEMES[0])[1]}
+(function(){let t='auto';try{t=localStorage.getItem('wh_theme')||'auto'}catch(_){}if(window.__v9t)t=window.__v9t;if(t!=='auto')document.documentElement.setAttribute('data-theme',t==='cocoa'?'dark':t);if(t==='cocoa')document.documentElement.setAttribute('data-tone','cocoa')})();
 async function init(){
   if(liveApplyPending())return;   // App：已下載好的新畫面，切過去（會重新載入）
   if(IS_APP)try{kbInit()}catch(_){}   // App：整個 App 的鍵盤處理（不是只有聊天室）
@@ -6255,15 +6300,28 @@ async function loadMapAll(el){const my=listSeq;
 function v9CaseInfo(c){
   const sx=c.sex==='male'?'<span class="v9sx m" aria-label="男生">♂</span>':c.sex==='female'?'<span class="v9sx f" aria-label="女生">♀</span>':'';
   const pill=c.status==='searching'?`協尋中・第 ${daysSince(c.lost_at)} 天`:c.status==='found'?'已平安回家':'協尋已結束';
-  const base=[c.colour&&c.breed?c.colour+c.breed:(c.breed||c.colour),SIZE[c.size]&&SIZE[c.size]+sp(c.species).unit,c.age_text].filter(Boolean);
-  const feat=String(c.features||'').split(/[、，,；;。\n]/).map(x=>x.trim()).filter(x=>x&&x.length<=10).slice(0,5);
-  const chips=[...base,...feat,c.has_chip?'有晶片':''].filter(Boolean);
-  return `<section class="v9info" aria-hidden="true">
+  const d=new Date(c.lost_at),hh=d.getHours(),when=isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()}${c.source==='moa'?'':' '+(hh<12?'上午':hh<18?'下午':'晚上')}`;
+  const base=[c.colour&&c.breed?c.colour+c.breed:(c.breed||c.colour)].filter(Boolean);
+  const feat=String(c.features||'').split(/[、，,；;。\n]/).map(x=>x.trim()).filter(x=>x&&x.length<=8).slice(0,6);
+  const chips=[...base,...feat].filter(Boolean);
+  const words=String(c.notes||c.temperament||'').trim();
+  const SV=(p)=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const CAL=SV('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>');
+  const BINO=SV('<circle cx="6.5" cy="15.5" r="3.5"/><circle cx="17.5" cy="15.5" r="3.5"/><path d="M10 15.5h4M4 12l2-6h3l1 5M20 12l-2-6h-3l-1 5"/>');
+  const WIFI=SV('<path d="M4 9.5a12 12 0 0 1 16 0M7 13a7.5 7.5 0 0 1 10 0M10 16.4a3 3 0 0 1 4 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/>');
+  const PAW='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><ellipse cx="5.2" cy="10.2" rx="2.2" ry="2.7"/><ellipse cx="9.3" cy="5.8" rx="2.3" ry="2.9"/><ellipse cx="14.7" cy="5.8" rx="2.3" ry="2.9"/><ellipse cx="18.8" cy="10.2" rx="2.2" ry="2.7"/><path d="M12 11.2c-3.4 0-6.6 4.2-6.6 6.9 0 1.8 1.4 2.9 3.1 2.9 1.4 0 2.3-.8 3.5-.8s2.1.8 3.5.8c1.7 0 3.1-1.1 3.1-2.9 0-2.7-3.2-6.9-6.6-6.9z"/></svg>';
+  const MSG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.8 2 11.4c0 2.5 1.3 4.7 3.4 6.2L4.6 21l4-2c1.1.3 2.2.5 3.4.5 5.5 0 10-3.8 10-8.6S17.5 3 12 3z"/><g fill="#fff"><circle cx="8" cy="11.4" r="1.2"/><circle cx="12" cy="11.4" r="1.2"/><circle cx="16" cy="11.4" r="1.2"/></g></svg>';
+  const PIN='<svg viewBox="0 0 24 30" width="14" height="18" aria-hidden="true"><path fill="currentColor" d="M12 0C5.4 0 0 5.4 0 12c0 8.4 12 18 12 18s12-9.6 12-18C24 5.4 18.6 0 12 0zm0 16.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>';
+  const PHONE=SV('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>');
+  const act=c.status==='searching';
+  return `<section class="v9info">
     <span class="v9pill ${c.status}">${esc(pill)}</span>
     <p class="v9name">${esc(c.name||'')} ${sx}</p>
-    <p class="v9loc">${ic('pin')} ${esc(locFull(c))}</p>
-    ${chips.length?`<div class="v9blk"><b>${ic('star')} 毛孩特徵</b><div class="v9chips">${chips.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
-    <div class="v9blk v9row"><span class="v9ri">${ic('calendar')}</span><span><b>走失時間</b><small>${esc(fmtDate(c.lost_at))}${c.source==='moa'?'':' '+esc(fmtDT(c.lost_at).split(' ')[1]||'')}（約 ${daysSince(c.lost_at)} 天前）</small></span></div>
+    <p class="v9loc">${PIN}${esc(locFull(c))}</p>
+    <div class="v9stat"><div><b>${CAL}走失時間</b><span>${esc(when)}</span></div><div><b>${BINO}目擊回報</b><span>${c.sighting_count||0} 次</span></div><div><b>${WIFI}晶片</b><span>${c.has_chip?'有':'不確定'}</span></div></div>
+    ${chips.length?`<p class="v9h">${PAW}怎麼認出${esc(c.name||'牠')}</p><div class="v9chips">${chips.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+    ${words?`<p class="v9h">${MSG}飼主的話</p><p class="v9words">${esc(words)}</p>`:''}
+    ${act?`<div class="v9act">${c.source==='moa'?'':`<a class="v9a1" href="#/report/${c.id}">${BINO}我看到${esc(c.name||'毛孩')}了</a>`}${c.contact_phone?`<a class="v9a2" href="tel:${esc(telNum(c.contact_phone))}">${PHONE}打給${esc(c.contact_name&&c.contact_name.length<=4?c.contact_name:'飼主')}</a>`:''}</div>`:''}
   </section>`}
 function cardHTML(c){
   if(userHidden(c))return '';   // 使用者自己檢舉／封鎖過的不顯示
