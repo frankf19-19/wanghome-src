@@ -953,7 +953,7 @@ function wkDisc(p,id){if(!WKL)return;const t=Date.now();if(WKL._discT&&t-WKL._di
   for(const st of sts){if(!st.n||!/^(park|dog_park|playground)$/.test(st.k)||pl.has(st.id))continue;if(walkDist(c,st.p)>70)continue;
     walkPlaceAdd(id,st);pl.add(st.id);let gift=false;if(walkLootCount(WKL.loot)<WALK_BAG){WKL.loot.star=(+WKL.loot.star||0)+1;gift=true}try{wkSaveLive()}catch(_){}
     const el=document.createElement('div');el.className='wdisc';el.setAttribute('role','status');el.innerHTML=`<div class="wdisc-c"><span class="wdisc-t">${st.k==='dog_park'?'發現狗狗公園！':st.k==='playground'?'發現新遊樂場！':'發現新公園！'}</span>${wa(WALK_ST[st.k][0],'wdisc-a')}<b>${esc(st.n)}</b><small>收進「探索紀錄」了・共 ${pl.size} 個地點</small>${gift?`<em>${wa('star')} 獎勵：金色星星</em>`:''}</div>`;
-    document.body.appendChild(el);try{walkSnd('win');walkHap()}catch(_){}try{wkSpeak&&wkSpeak(`發現${st.n}`)}catch(_){}setTimeout(()=>el.classList.add('out'),4200);setTimeout(()=>el.remove(),4800);el.onclick=()=>el.remove();break}
+    document.body.appendChild(el);try{walkSnd('win');walkHap()}catch(_){}try{wkSpeak&&wkSpeak(`發現${st.n}`)}catch(_){}setTimeout(()=>el.classList.add('out'),4200);setTimeout(()=>el.remove(),4800);el.onclick=()=>el.remove();return}
   // 探索進度：以現在位置為中心 400 公尺內的格子，走過幾 %
   const cells=WKL.cells;if(!cells)return;const R=400,dl=.0005,ci=Math.round(c[0]/dl),cj=Math.round(c[1]/dl),ri=Math.ceil(R/55),rj=Math.ceil(R/50);let tot=0,got=0;
   for(let i=-ri;i<=ri;i++)for(let j=-rj;j<=rj;j++){const la=(ci+i)*dl,ln=(cj+j)*dl;if(walkDist(c,[la,ln])>R)continue;tot++;if(cells.has((ci+i)+'_'+(cj+j)))got++}
@@ -970,7 +970,7 @@ function walkFog(map,petId){if(typeof L==='undefined')return null;let last=0,raf
     _d(){const m=this._m,c=this._c;if(!m||!c)return;const sz=m.getSize(),dpr=Math.min(2,window.devicePixelRatio||1);L.DomUtil.setPosition(c,m.containerPointToLayerPoint([0,0]));
       if(c.width!==Math.round(sz.x*dpr)||c.height!==Math.round(sz.y*dpr)){c.width=Math.round(sz.x*dpr);c.height=Math.round(sz.y*dpr);c.style.width=sz.x+'px';c.style.height=sz.y+'px'}
       const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,sz.x,sz.y);
-      g.fillStyle=night?'rgba(18,24,42,.42)':'rgba(255,255,255,.38)';g.fillRect(0,0,sz.x,sz.y);
+      g.fillStyle=night?'rgba(18,24,42,.48)':'rgba(255,255,255,.46)';g.fillRect(0,0,sz.x,sz.y);
       const b=m.getBounds().pad(.2),ctr=m.getCenter(),mpp=40075016*Math.cos(ctr.lat*Math.PI/180)/Math.pow(2,m.getZoom()+8),r=Math.max(10,48/mpp);
       g.globalCompositeOperation='destination-out';const pts=[];
       for(const k of cells()){const i=k.indexOf('_');const la=+k.slice(0,i)*.0005,ln=+k.slice(i+1)*.0005;if(la<b.getSouth()||la>b.getNorth()||ln<b.getWest()||ln>b.getEast())continue;pts.push(m.latLngToContainerPoint([la,ln]))}
