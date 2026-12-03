@@ -10,7 +10,6 @@ values ('81ec346f-74bd-4779-a56b-a073663bce75','searching','旺來','dog','貴�
  array['https://nopyhfpaykkiieudvoko.supabase.co/storage/v1/object/public/photos/cases/1796300000000-wanglai-1.jpg',
        'https://nopyhfpaykkiieudvoko.supabase.co/storage/v1/object/public/photos/cases/1796300000000-wanglai-4.jpg',
        'https://nopyhfpaykkiieudvoko.supabase.co/storage/v1/object/public/photos/cases/1796300000000-wanglai-5.jpg',
-       'https://nopyhfpaykkiieudvoko.supabase.co/storage/v1/object/public/photos/cases/1796300000000-wanglai-2.jpg',
        'https://nopyhfpaykkiieudvoko.supabase.co/storage/v1/object/public/photos/cases/1796300000000-wanglai-3.jpg'],
  '旺來的姐姐','0977394001',true,
  '旺來有心臟病，需要三餐吃藥。只有走失當天的監視器有拍到，之後就沒有其他消息。嘉義地區的朋友看到請聯絡姐姐。',
