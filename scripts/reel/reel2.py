@@ -277,6 +277,30 @@ POI_ICON = {'school': ('校', (52, 110, 190)), 'college': ('校', (52, 110, 190)
             'post': ('郵', (40, 120, 70)), 'stadium': ('場', (70, 140, 80)), 'grocery': ('商', (230, 130, 40)), 'shop': ('商', (230, 130, 40))}
 SHOP_OK = {'convenience', 'supermarket'}
 
+# 地標圖片：用彩色圖示（便利商店、廟、學校…），在地圖上和下方「附近」都看得到
+POI_EMOJI = {'school': '🏫', 'college': '🏫', 'university': '🏫', 'kindergarten': '🏫', 'place_of_worship': '🛕', 'hospital': '🏥', 'clinic': '🏥', 'doctors': '🏥',
+             'pharmacy': '💊', 'police': '👮', 'fire_station': '🚒', 'town_hall': '🏛', 'library': '📚', 'park': '🌳', 'railway': '🚉', 'fuel': '⛽',
+             'post': '📮', 'stadium': '🏟', 'grocery': '🏪', 'shop': '🏪'}
+_EMO = {}
+def emoji_img(ch, size):
+    """彩色 emoji 圖（Noto Color Emoji 只有 109 的點陣，畫好再縮）；沒有字型時回傳 None"""
+    k = (ch, size)
+    if k in _EMO: return _EMO[k]
+    im = None
+    for fp in ('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf', '/usr/share/fonts/noto/NotoColorEmoji.ttf'):
+        try:
+            f = ImageFont.truetype(fp, 109); t = Image.new('RGBA', (160, 160), (0, 0, 0, 0))
+            ImageDraw.Draw(t).text((80, 80), ch, font=f, embedded_color=True, anchor='mm')
+            bb = t.getbbox()
+            if bb: im = t.crop(bb).resize((size, size), Image.LANCZOS)
+            break
+        except Exception: continue
+    _EMO[k] = im; return im
+def poi_emoji(c, n):
+    if c == 'place_of_worship' and any(w in n for w in ('教會', '教堂', '基督', '天主', '聚會')): return '⛪'
+    if c in ('grocery', 'shop') and any(w in n for w in ('全聯', '家樂福', '超市', '超級市場')): return '🛒'
+    return POI_EMOJI.get(c)
+
 class StreetMap:
     """以走失點為中心，先畫三張不同比例的大圖（遠、中、近），每格只做裁切縮小，所以又快又清楚"""
     def __init__(self, lng, lat, L, start_m=7000):
@@ -385,6 +409,7 @@ class StreetMap:
             x, y = self.pts(tx, ty, ext, gs[0], ox, oy, k)[0]; pois.append((near(x, y), n, c, x, y))
         pois.sort()
         self.nearby = list(dict.fromkeys(n for dd, n, c, x, y in pois if dd < 900))[:12]
+        self.nearby_c = {n: c for dd, n, c, x, y in pois}
         shown, seen = 0, set()
         for dd, n, c, x, y in pois:
             if shown >= 4: break
@@ -392,9 +417,16 @@ class StreetMap:
             ch = POI_ICON[c][0]; r = sz * .66; f = F(sz, 'Bold'); tw = d.textlength(n, font=f)
             b = (x - r - 6, y - r - 6, x + r + 14 + tw + 8, y + r + 6)
             if not free(b): continue
-            d.ellipse([x - r - 4, y - r - 4, x + r + 4, y + r + 4], fill=C['halo'])
-            d.ellipse([x - r, y - r, x + r, y + r], fill=C['poi'])
-            d.text((x, y + 1), ch, font=F(int(r * 1.15), 'Black'), fill=(255, 255, 255), anchor='mm')
+            em = emoji_img(poi_emoji(c, n) or '', int(r * 1.5)) if poi_emoji(c, n) else None
+            if em is not None:
+                r = r * 1.18; b = (x - r - 6, y - r - 6, x + r + 14 + tw + 8, y + r + 6)
+                d.ellipse([x - r - 5, y - r - 5, x + r + 5, y + r + 5], fill=C['poi'])
+                d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255))
+                img.paste(em, (int(x - em.width / 2), int(y - em.height / 2)), em)
+            else:
+                d.ellipse([x - r - 4, y - r - 4, x + r + 4, y + r + 4], fill=C['halo'])
+                d.ellipse([x - r, y - r, x + r, y + r], fill=C['poi'])
+                d.text((x, y + 1), ch, font=F(int(r * 1.15), 'Black'), fill=(255, 255, 255), anchor='mm')
             d.text((x + r + 14, y), n, font=f, fill=C['lab'], anchor='lm', stroke_width=stroke, stroke_fill=C['halo'])
             boxes.append(b); shown += 1; seen.add(n)
         # 路名：沿著路的方向，離走失點近的優先
@@ -719,8 +751,23 @@ def build(c, photos, out, look=None, seed=None):
                     img.alpha_composite(pl, (int(W / 2 - pl.width / 2), 1040 + int(20 * (1 - q))))
             near = [x for x in (st.nearby if st else []) if x not in place][:3]
             if near:
-                lab3 = '附近：' + '、'.join(near)
-                draw_text(img, (W // 2, 1160), lab3, fit(d, lab3, 980, 38, 26, 'Bold'), L['hi'], ease((t - sg('map', 1) - .9) / .6), False, 'ma')
+                q3 = ease((t - sg('map', 1) - .9) / .6)
+                if q3 > 0:   # 附近地標：一個一個小卡片，前面有圖
+                    nc = getattr(st, 'nearby_c', {}); fz = 34; f3 = F(fz, 'Bold'); chips = []
+                    for n in near:
+                        em = emoji_img(poi_emoji(nc.get(n, ''), n) or '', 46) if poi_emoji(nc.get(n, ''), n) else None
+                        cw = int(d.textlength(n, font=f3)) + (46 + 12 if em is not None else 0) + 44
+                        chips.append((n, em, cw))
+                    while chips and sum(c[2] for c in chips) + 16 * (len(chips) - 1) > 1000: chips.pop()
+                    tot = sum(c[2] for c in chips) + 16 * (len(chips) - 1); x = int(W / 2 - tot / 2); y0 = 1150 + int(16 * (1 - q3))
+                    lay = Image.new('RGBA', (W, 90), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+                    for n, em, cw in chips:
+                        ld.rounded_rectangle([x, 0, x + cw, 76], radius=38, fill=MAPC[L['name']]['halo'] + (238,), outline=MAPC[L['name']]['poi'] + (255,), width=3)
+                        tx_ = x + 22
+                        if em is not None: lay.alpha_composite(em, (tx_, 15)); tx_ += 46 + 12
+                        ld.text((tx_, 38), n, font=f3, fill=MAPC[L['name']]['lab'] + (255,), anchor='lm'); x += cw + 16
+                    lay.putalpha(lay.getchannel('A').point(lambda v: int(v * q3)))
+                    img.alpha_composite(lay, (0, y0))
             return img
         if k == 'todo':   # 看到怎麼做：三個大字
             img = shots[2].at(p).filter(ImageFilter.GaussianBlur(26))
