@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-itunes-app" content="app-id=6827632980">
 <script>
-/* v9 新介面預覽：網址加 ?v9=1 開啟、?v9=0 關閉（記在這台裝置） */
-(function(){try{var u=new URLSearchParams(location.search).get('v9');if(u==='1'||u==='b'||u==='c')localStorage.setItem('wm_v9',u==='c'?'c':'1');if(u==='0')localStorage.removeItem('wm_v9');var v=localStorage.getItem('wm_v9');if(v){document.documentElement.classList.add('v9');if(v==='c'){document.documentElement.classList.add('v9c');window.__v9t='dark'}else window.__v9t='light'}}catch(_){}})();
+/* v9 新介面（2026-12 上線，預設淺色 B；右上角可切深色 C）。網址 ?v9=0 可暫時回舊版、?v9=b／c 指定主題 */
+(function(){try{var u=new URLSearchParams(location.search).get('v9');if(u==='1'||u==='b'||u==='c')localStorage.setItem('wm_v9',u==='c'?'c':'1');if(u==='0')localStorage.setItem('wm_v9','0');var v=null;try{v=localStorage.getItem('wm_v9')}catch(_){}if(v===null){var wt=null;try{wt=localStorage.getItem('wh_theme')}catch(_){}v=(wt==='dark'||wt==='cocoa')?'c':'1'}if(v!=='0'){document.documentElement.classList.add('v9');if(v==='c'){document.documentElement.classList.add('v9c');window.__v9t='dark'}else window.__v9t='light'}}catch(_){}})();
 </script>
 <script>
 /* 使用者端錯誤紀錄（獨立一段：主程式有錯也會執行）：只送錯誤訊息、版本、頁面路徑（ID 和密碼換成 :x）、瀏覽器類型，不送個人資料。
@@ -3584,7 +3584,7 @@ html.v9c .mgroup{background:rgba(255,255,255,.07)!important;border-color:rgba(25
 html.v9c .mrow+.mrow{border-top-color:rgba(255,255,255,.1)!important}
 html.v9c .mrow{color:#EEF1F5!important}
 /* v9 共用：按鈕、卡片、輸入框 */
-html.v9 .btn:not(.ghost):not(.line):not(.green):not(.sm.ghost){background:linear-gradient(180deg,#F58A4B,#EC6B2D);border-color:transparent;color:#fff;border-radius:999px}
+html.v9 .btn:not(.ghost):not(.line):not(.green):not(.sm.ghost):not(.sl){background:linear-gradient(180deg,#F58A4B,#EC6B2D);border-color:transparent;color:#fff;border-radius:999px}
 html.v9 .btn.ghost{border-radius:999px}
 html.v9 .card,html.v9 .empty-card{border-radius:20px}
 html.v9 input[type=text],html.v9 input[type=search],html.v9 input[type=tel],html.v9 input[type=email],html.v9 textarea,html.v9 select{border-radius:14px}
@@ -3622,7 +3622,7 @@ html.v9 .seg{background:rgba(255,250,246,.9)!important;border-radius:999px!impor
 html.v9 .seg label,html.v9 .seg button{border-radius:999px!important}
 html.v9 .seg input:checked+span,html.v9 .seg .on,html.v9 .seg [aria-pressed="true"]{background:#FCE3D1!important;color:#EC6B2D!important;box-shadow:inset 0 0 0 1.5px #F2A070!important}
 html.v9 .card.steps{border-radius:20px;background:rgba(255,250,246,.92)}
-html.v9 .submitbar .btn,html.v9 .btn.lg.block{border-radius:999px!important;background:linear-gradient(180deg,#F58A4B,#EC6B2D)!important;border:0!important;color:#fff!important;box-shadow:0 10px 20px -10px rgba(236,107,45,.9)}
+html.v9 .submitbar .btn,html.v9 .btn.lg.block:not(.sl){border-radius:999px!important;background:linear-gradient(180deg,#F58A4B,#EC6B2D)!important;border:0!important;color:#fff!important;box-shadow:0 10px 20px -10px rgba(236,107,45,.9)}
 html.v9c .uploadbtn{background:rgba(255,255,255,.05)!important;border-color:rgba(255,154,77,.5)!important}
 html.v9c .f input,html.v9c .f select,html.v9c .f textarea{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.14)!important;color:#EEF1F5!important}
 html.v9c .seg{background:rgba(255,255,255,.07)!important}
@@ -3633,7 +3633,7 @@ html.v9c .pd-btn{background:rgba(255,255,255,.08)!important;border-color:rgba(25
 html.v9c .pd-btn.like{box-shadow:0 0 20px -2px rgba(255,138,61,.7)!important;border-color:rgba(255,154,77,.7)!important}
 /* v9 領養（照樣稿） */
 html.v9 body[data-route="adopt"]{background:#FBF1E8!important}html.v9c body[data-route="adopt"]{background:#1C232D!important}
-html.v9 body[data-route="adopt"] .xmode,html.v9 body[data-route="adopt"] .appbar{display:none!important}
+html.v9 body[data-route="adopt"] .xmode,html.v9 body[data-route="adopt"] .appbar,html.v9 body[data-route="rehome"] .xmode,html.v9 body[data-route="rehome"] .appbar{display:none!important}
 html.v9 body[data-route="adopt"] .xt{display:block!important;text-align:center;font-size:14px!important;font-weight:600!important;color:var(--ink-2)!important;margin:6px 0 12px!important}
 html.v9 body[data-route="adopt"] .xt::before{content:"領養毛孩";display:block;font-size:25px;font-weight:900;color:var(--ink);letter-spacing:.06em;margin-bottom:2px}
 html.v9 body[data-route="adopt"] .xt .xwhere{font-size:14px!important}
@@ -3674,6 +3674,7 @@ html.v9 .tabbar .tb-add svg,html.v9 .tabbar .tb-add .ico{background:#E8692C!impo
 
 }
 
+@media (max-width:760px){
 /* ===== v9 玻璃透明・立體感（B 柔和立體、C 霧面玻璃） ===== */
 /* 背景氛圍：玻璃後面要有顏色才看得出透明 */
 html.v9 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -3692,7 +3693,7 @@ html.v9 .h9rp{box-shadow:0 6px 14px -6px rgba(120,60,20,.5)}
 html.v9 .h9search,html.v9 #app.listonly .xsearch{background:rgba(255,255,255,.72)!important;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.9)!important;box-shadow:inset 0 1px 0 #fff,0 10px 24px -14px rgba(160,90,40,.55)!important}
 html.v9 .h9rn em,html.v9 .h9ph em,html.v9 .v9pill,html.v9 .xfeed .ccard .band{background:linear-gradient(180deg,#FFAA74 0%,#F07A3A 55%,#E2621F 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(150,50,10,.3),0 4px 10px -4px rgba(220,90,30,.7)!important;text-shadow:0 1px 1px rgba(150,50,10,.35)}
 html.v9 .h9sec a{background:linear-gradient(180deg,#fff,rgba(255,240,230,.9))!important;box-shadow:inset 0 1px 0 #fff,0 4px 10px -6px rgba(170,90,40,.5)}
-html.v9 .v9a1,html.v9 .v9big,html.v9 .h9more,html.v9 .submitbar .btn,html.v9 .btn:not(.ghost):not(.line):not(.green):not(.sm.ghost),html.v9 .xchip.on{background:linear-gradient(180deg,#FFA36A 0%,#F27C3C 50%,#E2601E 100%)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(150,50,10,.25),0 10px 20px -10px rgba(220,90,30,.85)!important;text-shadow:0 1px 1px rgba(150,50,10,.3)}
+html.v9 .v9a1,html.v9 .v9big,html.v9 .h9more,html.v9 .submitbar .btn,html.v9 .btn:not(.ghost):not(.line):not(.green):not(.sm.ghost):not(.sl),html.v9 .xchip.on{background:linear-gradient(180deg,#FFA36A 0%,#F27C3C 50%,#E2601E 100%)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(150,50,10,.25),0 10px 20px -10px rgba(220,90,30,.85)!important;text-shadow:0 1px 1px rgba(150,50,10,.3)}
 html.v9 .v9a2{background:linear-gradient(180deg,#fff,#FFF2EA)!important;box-shadow:inset 0 1px 0 #fff,0 8px 18px -10px rgba(200,100,40,.55)!important}
 /* 卡片類：半透明白＋模糊＋高光 */
 html.v9 .v9stat,html.v9 .v9words,html.v9 .v9hp,html.v9 .v9due,html.v9 .v9none,html.v9 .mgroup,html.v9 .profile,html.v9 body[data-route="seen"] .bigbtn,html.v9 .v9warn,html.v9 .pals-tabs,html.v9 .xfeed .ccard,html.v9 body[data-route="adopt"] .ccard,html.v9 .card,html.v9 .empty-card,html.v9 .v9lost{background-color:rgba(255,255,255,.58)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.15))!important;-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 0 #fff,0 12px 28px -16px rgba(160,90,40,.5)!important}
@@ -3714,7 +3715,7 @@ html.v9c .h9q .q1,html.v9c .v9lost{background-color:rgba(255,138,61,.12)!importa
 html.v9c .h9qi svg,html.v9c .v9ht a span svg{filter:drop-shadow(0 0 6px rgba(255,150,70,.55))}
 html.v9c .h9rn em,html.v9c .v9chips span.on{background:linear-gradient(180deg,rgba(255,150,80,.38),rgba(255,120,40,.18))!important;border:1px solid rgba(255,170,110,.7)!important;color:#FFD2B0!important;box-shadow:inset 0 1px 0 rgba(255,220,190,.4),0 0 12px -2px rgba(255,138,61,.6)!important;text-shadow:none}
 html.v9c .v9pill,html.v9c .h9ph em,html.v9c .xfeed .ccard .band{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 18px -2px rgba(255,138,61,.8)!important}
-html.v9c .v9a1,html.v9c .v9big,html.v9c .h9more,html.v9c .xchip.on,html.v9c .btn:not(.ghost):not(.line):not(.green):not(.sm.ghost){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(120,40,0,.3),0 0 26px -4px rgba(255,138,61,.8)!important}
+html.v9c .v9a1,html.v9c .v9big,html.v9c .h9more,html.v9c .xchip.on,html.v9c .btn:not(.ghost):not(.line):not(.green):not(.sm.ghost):not(.sl){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(120,40,0,.3),0 0 26px -4px rgba(255,138,61,.8)!important}
 html.v9c .v9a2{color:#FFB27A!important;border-color:rgba(255,170,110,.75)!important}
 html.v9c .tabbar,html.v9.v9c .tabbar{background:rgba(30,38,48,.55)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02))!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;backdrop-filter:blur(26px) saturate(180%)!important;border-top:1px solid rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 -12px 30px -14px rgba(0,0,0,.7)!important}
 html.v9c .tabbar a.on::before,html.v9.v9c .tabbar a.on::before{background:linear-gradient(145deg,rgba(255,160,90,.38),rgba(255,120,40,.12))!important;box-shadow:inset 0 1px 0 rgba(255,220,190,.45),0 0 18px -4px rgba(255,138,61,.7)!important;border:1px solid rgba(255,170,110,.55)}
@@ -3841,6 +3842,8 @@ html.v9 .v9tb svg{color:#EF7A35}
 html.v9c .v9tb{background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border-color:rgba(255,255,255,.2);color:#F2F4F7;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 16px -4px rgba(255,180,90,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 html.v9c .v9tb svg{color:#FFC36B}
 html.v9c .h9tr .xbell svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+
+}
 </style>
 </head>
 <body>
@@ -3915,7 +3918,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.11.2';
+const BUILD = 'v8.12.0';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -6157,7 +6160,7 @@ async function renderHomeV9(){const _n=navId;
       <svg class="h9heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-8.8-8.6C1.8 8.2 3.8 5 7 5c2 0 3.4 1 5 2.8C13.6 6 15 5 17 5c3.2 0 5.2 3.2 3.8 6.4C19 15.6 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
       <svg class="h9spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16 2 18M11 11 9 6M17 9l4-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
     </section>
-    <form class="h9search" id="h9f" role="search"><span class="h9si">${ic('search')}</span><input type="search" id="h9q" enterkeyhint="search" placeholder="搜尋走失的毛孩（名稱、品種、地區...）" aria-label="搜尋走失的毛孩"><a href="#/photo" class="h9cam" aria-label="用照片找毛孩">${ic('camera')}</a></form>
+    <form class="h9search" id="h9f" role="search" data-nodirty><span class="h9si">${ic('search')}</span><input type="search" id="h9q" enterkeyhint="search" placeholder="搜尋走失的毛孩（名稱、品種、地區...）" aria-label="搜尋走失的毛孩"><a href="#/photo" class="h9cam" aria-label="用照片找毛孩">${ic('camera')}</a></form>
     <nav class="h9q" aria-label="快速功能">
       ${Q('#/new','q1','<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="5.2" cy="10.2" rx="2.2" ry="2.7"/><ellipse cx="9.3" cy="5.8" rx="2.3" ry="2.9"/><ellipse cx="14.7" cy="5.8" rx="2.3" ry="2.9"/><ellipse cx="18.8" cy="10.2" rx="2.2" ry="2.7"/><path d="M12 11.2c-3.4 0-6.6 4.2-6.6 6.9 0 1.8 1.4 2.9 3.1 2.9 1.4 0 2.3-.8 3.5-.8s2.1.8 3.5.8c1.7 0 3.1-1.1 3.1-2.9 0-2.7-3.2-6.9-6.6-6.9z"/></svg>','我的毛孩<br>走失了')}${Q('#/seen','q2','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 12S5.6 5 12 5s10.2 7 10.2 7-3.8 7-10.2 7S1.8 12 1.8 12z"/><circle cx="12" cy="12" r="3.2"/></svg>','我看到<br>毛孩')}${Q('#/lost?near=1','q3','<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.5 15 12 22 12 22s7.5-7 7.5-12.5A7.5 7.5 0 0 0 12 2z"/><circle cx="12" cy="9.5" r="2.8" fill="#fff"/></svg>','我家<br>附近')}${Q('#/adopt','q4','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20.5s-8-4.9-9.9-9.6C.6 7.3 2.8 3.8 6.5 3.8c2.2 0 3.8 1.1 5.5 3.1 1.7-2 3.3-3.1 5.5-3.1 3.7 0 5.9 3.5 4.4 7.1C20 15.6 12 20.5 12 20.5z"/></svg>','領養')}
     </nav>
@@ -6166,7 +6169,7 @@ async function renderHomeV9(){const _n=navId;
     <div class="h9list" id="h9row">${sk(4)}</div>
     <a class="h9more" href="#/lost" id="h9more">看全部走失的毛孩</a>
   </div>`;
-  $('#h9f').onsubmit=e=>{e.preventDefault();const v=$('#h9q').value.trim();homeState.chip='';homeState.q=v;location.hash='#/lost'};
+  $('#h9f').onsubmit=e=>{e.preventDefault();e.stopPropagation();const q=$('#h9q');const v=q.value.trim();q.blur();homeState.chip='';homeState.q=v;setTimeout(()=>{location.hash='#/lost'},60);return false};
   const [{data,error},{count}]=await Promise.all([sb.from('cases_public').select('id,name,species,sex,photos,lost_city,lost_district,lost_at,status').eq('status','searching').not('photos','eq','{}').order('lost_at',{ascending:false}).limit(14),
     sb.from('cases_public').select('id',{count:'exact',head:true}).eq('status','searching')]);
   if(_n!==navId)return;
