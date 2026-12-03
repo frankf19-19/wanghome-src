@@ -3453,6 +3453,15 @@ html.v9c .h9ib,html.v9c .h9tr .xbell{color:#F2F4F7!important}
 .h9rb small{font-size:13.5px}
 .h9rb small .h9pin{width:13px;height:17px;flex:none;color:var(--acc)}
 html.v9 .tabbar a{font-size:11.5px!important}
+/* 底部選單：亮框包住整個圖示＋文字 */
+html.v9 .tabbar{align-items:center!important}
+html.v9 .tabbar a{padding:6px 0 7px!important;align-self:center}
+html.v9 .tabbar a.on::before{inset:0 5%!important;border-radius:16px!important}
+/* 毛孩資料四格：數字太長時自動縮小，不超出格子 */
+.detail-head .stats .stat{min-width:0;padding:10px 4px!important;overflow:hidden}
+.detail-head .stats .stat b{font-size:clamp(15px,5.2vw,24px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.detail-head .stats .stat b.st-t{font-size:clamp(13px,4vw,18px)!important;white-space:normal;line-height:1.25;padding:.15em 0}
+.detail-head .stats .stat span{white-space:nowrap;font-size:clamp(11.5px,3.4vw,14px)}
 html.v9 .tabbar a.on::before{inset:5px 14%}
 html.v9c .h9hero{height:236px}
 html.v9c .h9ht{top:92px}
@@ -3930,7 +3939,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.13.6';
+const BUILD = 'v8.13.7';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -11228,8 +11237,8 @@ async function renderPetView(id){const _n=navId;
       <p class="muted">${esc([p.breed,SEX[p.sex],SIZE[p.size]&&SIZE[p.size]+sp(p.species).unit,p.colour,petAge(p.birthday)].filter(Boolean).join('、'))}</p>${p.birthday?`<p style="margin:4px 0 0">${bdayChip(p.birthday)}</p>`:''}
       <div class="stats" style="margin-top:12px">
         <div class="stat"><b>${weights.length?weights[weights.length-1].w:'—'}</b><span>體重 kg</span></div>
-        <div class="stat"><b>${lastVac?agoText(lastVac.date):'—'}</b><span>上次疫苗</span></div>
-        <div class="stat"><b>${costYear?costYear.toLocaleString():'0'}</b><span>今年花費</span></div>
+        <div class="stat"><b class="st-t">${lastVac?agoText(lastVac.date):'—'}</b><span>上次疫苗</span></div>
+        <div class="stat"><b>${!costYear?'0':costYear>=10000?(Math.round(costYear/1000)/10)+'萬':costYear.toLocaleString()}</b><span>今年花費</span></div>
         <div class="stat"><b>${rs.length}</b><span>紀錄筆數</span></div>
       </div>
       ${TAG_ON?tagCtaHTML(p):''}
