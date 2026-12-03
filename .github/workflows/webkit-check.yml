@@ -3,11 +3,11 @@ name: webkit-check
 on: { workflow_dispatch: {} }
 jobs:
   run:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     timeout-minutes: 15
     steps:
       - run: |
-          npm i playwright@1.49.1 && npx playwright install --with-deps webkit | tail -3
+          npm i playwright@1.49.1 && npx playwright install webkit | tail -3
           cat > t.mjs <<'JS'
           import { webkit, devices } from 'playwright';
           const b = await webkit.launch(); const c = await b.newContext({ ...devices['iPhone 13'] });
