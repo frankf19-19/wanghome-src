@@ -358,3 +358,11 @@ button.wg-goal:focus-visible{outline:3px solid #E8B23A;outline-offset:2px}
 .wres-pb{margin:4px 0 0;display:flex;align-items:center;gap:4px;font-weight:900;color:#B9650F}.wres-pb .wa{width:26px;height:26px}
 .wres-ok{margin-top:8px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px}.wres-ok .wa{width:24px;height:24px}
 @media (prefers-reduced-motion:reduce){.wres,.wres-c,.wres-st i.on,.wres-l span{animation:none;opacity:1;filter:none;transform:none}}
+
+/* 地圖上的今日任務小卡 */
+.wg-q{position:absolute;right:8px;top:64px;z-index:500;max-width:min(230px,58%);display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 10px 4px 4px;border-radius:16px;background:rgba(255,251,234,.95);border:1.5px solid #141E22;box-shadow:0 2px 6px rgba(0,0,0,.18);color:#141E22;font:inherit;text-align:left;cursor:pointer}
+.wg-q[hidden]{display:none}.wg-q>.wa{width:28px;height:28px;flex:none}
+.wg-q-s{display:flex;flex-direction:column;min-width:0;flex:1}.wg-q-s b{font-size:12.5px;font-weight:900}.wg-q-s small{font-size:11.5px;font-weight:700;color:#5B4A36;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-q-l{display:none;list-style:none;margin:4px 0 2px;padding:6px 0 0;border-top:1.5px dashed #C9B48F;width:100%}.wg-q[aria-expanded="true"] .wg-q-l{display:block}.wg-q[aria-expanded="true"] .wg-q-s small{display:none}
+.wg-q-l li{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;padding:2px 0}.wg-q-l li span{flex:1;line-height:1.3}.wg-q-l li em{font-style:normal;font-variant-numeric:tabular-nums;color:#5B4A36}.wg-q-l .wa{width:18px;height:18px;flex:none}.wg-q-l i{width:14px;height:14px;margin:0 2px;border-radius:50%;border:2px solid #9A8A72;flex:none}.wg-q-l li.ok span{text-decoration:line-through;opacity:.6}
+.wres-q{list-style:none;margin:0;padding:0;width:100%;text-align:left}.wres-q li{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#141E22;padding:3px 6px}.wres-q .wa{width:20px;height:20px}.wres-q i{width:16px;height:16px;margin:0 2px;border-radius:50%;border:2px solid #9A8A72}.wres-q li.ok{color:#2F7A3B}

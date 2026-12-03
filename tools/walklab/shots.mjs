@@ -36,7 +36,7 @@ await p.goto('http://localhost:8765/?v9='+th+'#/pet/'+PID+'/walks/shop');await p
 await p.goto('http://localhost:8765/?v9='+th+'#/pet/'+PID+'/walks/go');await p.waitForTimeout(9000);await S('04-go-start');
 // 模擬往東北走 600 公尺
 for(let i=1;i<=40;i++){await c.setGeolocation({latitude:LAT+i*0.00012,longitude:LNG+i*0.00008,accuracy:8});await p.evaluate(()=>{try{navigator.geolocation.getCurrentPosition(()=>{})}catch(_){}});await p.waitForTimeout(600)}
-await p.waitForTimeout(4000);await S('05-go-walked');
+await p.waitForTimeout(4000);await S('05-go-walked');{const q=await p.$('#wgQ');if(q&&await q.isVisible()){await q.click();await S('05b-quest-open');await q.click()}}
 await p.evaluate(()=>window.scrollTo(0,700));await S('06-go-scrolled');await p.evaluate(()=>window.scrollTo(0,0));
 const st=await p.evaluate(()=>{try{return JSON.stringify({m:Math.round(WKL.m),items:(WKL.items||[]).length,mon:!!WKL.mon,pts:WKL.pts.length})}catch(e){return e.message}});console.log('state',st);
 // 發現新公園卡片
@@ -45,5 +45,5 @@ const disc=await p.evaluate(()=>{try{const c=WKL.cur||WKL.pts[WKL.pts.length-1];
 const fought=await p.evaluate(()=>{try{if(!WKL.mon){const c=WKL.cur||WKL.pts[WKL.pts.length-1];WKL.mon={k:'frog',p:[c[0]+0.0001,c[1]],t:Date.now()}}WKL.fight=WKL.mon;WKL.onUi&&WKL.onUi();return 'ok'}catch(e){return e.message}});await p.waitForTimeout(3000);await S('07-fight');
 await p.goto('http://localhost:8765/?v9='+th+'#/pet/'+PID+'/walks');await p.waitForTimeout(4000);
 {const e=await p.$('.wkt [data-t="adv"]');if(e){await e.click();await p.waitForTimeout(1200)}}await p.evaluate(()=>{const x=document.querySelector('.wk-q');x&&x.scrollIntoView({block:'center'})});await S('08-quests');
-const rs=await p.evaluate(()=>{try{sessionStorage.clear();walkResult({name:'豆豆',kind:'dog'},{at:Date.now(),km:2.35,minutes:45,ss:{k:3,nc:42,st:2,pf:1,c:85},loot:{bone:1,ball:2,stick:1}});return 'ok'}catch(e){return e.message}});await p.waitForTimeout(2600);await S('09-result');
+const rs=await p.evaluate(()=>{try{sessionStorage.clear();walkResult({name:'豆豆',kind:'dog'},{at:Date.now(),km:2.35,minutes:45,ss:{k:3,nc:42,st:2,pf:1,c:85},loot:{bone:1,ball:2,stick:1}},location.hash.split('/')[2]);return 'ok'}catch(e){return e.message}});await p.waitForTimeout(2600);await S('09-result');
 console.log('result',rs);console.log('fight',fought);console.log('errs',errs.join('\n'));await b.close();srv.close();
