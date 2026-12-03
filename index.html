@@ -3918,7 +3918,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.12.3';
+const BUILD = 'v8.12.4';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -4916,7 +4916,7 @@ function wizard(form,checks={}){
   steps.forEach(st=>{const ins=[...st.querySelectorAll('input:not([type=checkbox]):not([type=file]):not([type=date]):not([type=datetime-local]):not([type=hidden]),textarea')];
     ins.forEach((x,j)=>{if(!x.enterKeyHint)x.enterKeyHint=j<ins.length-1?'next':'done';if(x.tagName!=='TEXTAREA')x.addEventListener('keydown',e=>{if(e.key==='Enter'&&j<ins.length-1){e.preventDefault();try{ins[j+1].focus()}catch(_){}}})})});
   const show=(k,scroll=true)=>{i=Math.max(0,Math.min(N-1,k));steps.forEach((st,j)=>st.hidden=j!==i);
-    prog.innerHTML=document.documentElement.classList.contains('v9')?`<ol class="v9step">${titles.map((t,j)=>`<li class="${j<i?'done':j===i?'on':''}"><b>${j<i?'✓':j+1}</b><span>${/名字|樣子/.test(t)?'毛孩資料':/照片/.test(t)?'上傳照片':/哪裡|走失/.test(t)?'走失地點':/聯絡/.test(t)?'聯絡方式':esc(t.slice(0,4))}</span></li>`).join('')}</ol>`:`<div class="wdots">${steps.map((_,j)=>`<i class="${j<i?'done':j===i?'on':''}"></i>`).join('')}</div><span>第 ${i+1} 步，共 ${N} 步</span>`;
+    prog.innerHTML=document.documentElement.classList.contains('v9')?`<ol class="v9step">${titles.map((t,j)=>`<li class="${j<i?'done':j===i?'on':''}"><b>${j<i?'✓':j+1}</b><span>${/名字|樣子/.test(t)?'毛孩資料':/照片/.test(t)?'上傳照片':/走失/.test(t)?'走失地點':/哪裡|地點/.test(t)?(/遇到/.test(t)?'遇到地點':'看到地點'):/聯絡/.test(t)?'聯絡方式':esc(t.slice(0,4))}</span></li>`).join('')}</ol>`:`<div class="wdots">${steps.map((_,j)=>`<i class="${j<i?'done':j===i?'on':''}"></i>`).join('')}</div><span>第 ${i+1} 步，共 ${N} 步</span>`;
     bBack.hidden=i===0;bNext.hidden=i===N-1;submit.hidden=i!==N-1;
     {const pv=steps[i].querySelector('.photos-preview');const upd=()=>{if(!pv||!pv.isConnected)return;const none=!pv.children.length;bNext.textContent=none?'先跳過，之後再補照片':'下一步';bNext.classList.toggle('ghost',none)};
       if(pv){upd();if(!pv._mo){pv._mo=new MutationObserver(upd);pv._mo.observe(pv,{childList:true})}}else{bNext.textContent='下一步';bNext.classList.remove('ghost')}}
