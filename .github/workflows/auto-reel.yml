@@ -5,6 +5,8 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+    inputs:
+      case_id: { description: "只做這一件（站長代發，先給站長看，案件可隱藏）", required: false, default: "" }
 
 permissions:
   contents: read
@@ -28,7 +30,7 @@ jobs:
         id: chk
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python3 scripts/reel/run_auto_reel.py --check
+        run: python3 scripts/reel/run_auto_reel.py --check --case "${{ inputs.case_id }}"
       - name: Install
         if: steps.chk.outputs.n != '0'
         run: |
@@ -39,4 +41,4 @@ jobs:
         if: steps.chk.outputs.n != '0'
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python3 scripts/reel/run_auto_reel.py
+        run: python3 scripts/reel/run_auto_reel.py --case "${{ inputs.case_id }}"

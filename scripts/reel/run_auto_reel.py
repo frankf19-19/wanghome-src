@@ -1,7 +1,7 @@
 # 汪喵回家 — 找出要自動發文、還沒有 Reel 的網友協尋案件，做 Reel＋海報，上傳到 Supabase Storage
 # 由 .github/workflows/auto-reel.yml 執行。之後 Edge Function social-post 會拿這兩個檔案發 FB／IG／Threads。
 # 篩選條件和 social-post 一樣：協尋中、飼主同意分享、還沒發、沒隱藏、網站登記、72 小時內、不是站長自己登記（站長代發且寫好文案 social_caption 的例外）、有照片
-import json, os, subprocess, sys, tempfile, urllib.error, urllib.request, urllib.parse
+import json, os, re, subprocess, sys, tempfile, urllib.error, urllib.request, urllib.parse
 from datetime import datetime, timedelta, timezone
 
 SB = "https://nopyhfpaykkiieudvoko.supabase.co"
@@ -23,6 +23,19 @@ def req(method, path, body=None, ctype="application/json", extra=None):
             return json.loads(t) if t and resp.headers.get("content-type", "").startswith("application/json") else None
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"{method} {path.split('?')[0]} HTTP {e.code} {e.read()[:200].decode('utf-8', 'replace')}")
+
+def one_case():
+    """--case <id>：只做指定的這一件（不管建立時間、隱藏與否；已有 Reel 也重做）"""
+    i = sys.argv.index("--case") if "--case" in sys.argv else -1
+    cid = sys.argv[i + 1].strip() if 0 <= i < len(sys.argv) - 1 else ""
+    if not re.fullmatch(r"[0-9a-f-]{36}", cid): return None
+    q = urllib.parse.urlencode([("select", "id,name,species,sex,age_text,breed,colour,features,collar_desc,has_chip,lost_at,lost_city,lost_district,lost_place,lost_lat,lost_lng,photos,owner_id,contact_name,contact_phone,phone_public,created_at,social_caption"), ("id", "eq." + cid)])
+    rows = req("GET", "/rest/v1/cases?" + q) or []
+    out = []
+    for c in rows:
+        ph = [p for p in (c.get("photos") or []) if isinstance(p, str) and p.startswith(PHOTO_RE) and p.lower().split("?")[0].endswith((".jpg", ".jpeg"))]
+        if ph: c["_photos"] = ph[:3]; out.append(c)
+    return out
 
 def todo():
     now = datetime.now(timezone.utc)
@@ -51,10 +64,13 @@ def reel_count():
 
 def main():
     if not KEY: print("沒有 SUPABASE_SERVICE_KEY"); return
-    try: cs = todo()
-    except Exception as e:
-        # 資料庫還沒加欄位、金鑰失效…：記下來，不讓排程一直失敗寄信
-        print("查詢失敗", str(e)[:300]); cs = []
+    try: cs = one_case()
+    except Exception as e: print('查詢失敗', str(e)[:300]); cs = []
+    if cs is None:
+        try: cs = todo()
+        except Exception as e:
+            # 資料庫還沒加欄位、金鑰失效…：記下來，不讓排程一直失敗寄信
+            print("查詢失敗", str(e)[:300]); cs = []
     print("要做 Reel 的案件", len(cs))
     if "--check" in sys.argv:
         with open(os.environ.get("GITHUB_OUTPUT", "/dev/null"), "a") as f: f.write(f"n={len(cs)}\n")
