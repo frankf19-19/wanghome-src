@@ -3940,7 +3940,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.14.0';
+const BUILD = 'v8.14.1';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -4021,7 +4021,7 @@ async function liveCheck(force){if(!IS_APP||LIVE.busy)return LIVE.busy?'busy':''
   LIVE.busy=true;LIVE.res='';
   try{
     const base=CONFIG.SITE_URL+'app-live/';
-    const m=await fetch(base+'manifest.json?u='+now,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+    const m=await fetch(base+'manifest.json?u='+now,{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(20e3):undefined}).then(r=>r.ok?r.json():null).catch(()=>null);
     if(!m||!/^v[\d.]+$/.test(m.build||'')||!Array.isArray(m.files)||!m.files.some(f=>f.p==='index.html'))return 'net';
     if(!liveNewer(m.build,BUILD))return 'latest';if(m.build===L.getItem('wh_live_ready'))return 'ready';if(m.build===L.getItem('wh_live_bad'))return 'bad';
     if(m.minNative){const info=await capPlugin('App').getInfo().catch(()=>null);if(!info||(+info.build||0)<m.minNative)return 'native'}
@@ -4040,7 +4040,8 @@ async function liveCheck(force){if(!IS_APP||LIVE.busy)return LIVE.busy?'busy':''
     let done=0;const total=m.files.length;LIVE.prog=0;
     const one=async f=>{if(!/^[\w./-]+$/.test(f.p)||f.p.includes('..'))throw new Error('bad path');
       if(haveName&&f.h&&have[f.p]===f.h&&f.p!=='index.html'){try{await FS.copy({from:LIVE.dir+'/'+haveName+'/'+f.p,to:LIVE.dir+'/'+name+'/'+f.p,directory:liveFsDir(),toDirectory:liveFsDir()});done++;LIVE.prog=done/total;return}catch(_){}}
-      const b=await fetch(base+f.u+'?v='+encodeURIComponent(m.build),{cache:'no-store'}).then(r=>r.ok?r.blob():null);
+      const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45e3);   // 卡住的下載（App 被切到背景）45 秒放棄，不會一直卡著
+      const b=await fetch(base+f.u+'?v='+encodeURIComponent(m.build),{cache:'no-store',signal:ac.signal}).then(r=>r.ok?r.blob():null).finally(()=>clearTimeout(to));
       if(!b||(f.s&&b.size!==f.s))throw new Error('download '+f.p);
       if(f.p==='index.html'){const t=await b.text();if(!new RegExp('\\bBUILD\\s*=\\s*["\']'+m.build.replace(/\./g,'\\.')+'["\']').test(t)||t.indexOf('</html>')<0)throw new Error('index check')}
       await liveWrite(name,f.p,b);done++;LIVE.prog=done/total};
