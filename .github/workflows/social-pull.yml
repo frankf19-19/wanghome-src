@@ -1,0 +1,23 @@
+name: social-pull
+# 把某個協尋案件做好的 Reel 和海報抓進 social-raw 分支（站長手動發文用）
+on:
+  workflow_dispatch:
+    inputs:
+      case_id: { description: 案件 id, required: true }
+permissions:
+  contents: write
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          CID: ${{ inputs.case_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          [[ "$CID" =~ ^[0-9a-f-]{36}$ ]] || exit 1
+          mkdir w && cd w && git init -q -b social-raw
+          curl -fsS -o reel.mp4 "https://nopyhfpaykkiieudvoko.supabase.co/storage/v1/object/public/social/reel/$CID.mp4"
+          curl -fsS -o poster.jpg "https://nopyhfpaykkiieudvoko.supabase.co/storage/v1/object/public/photos/social/${CID}_poster.jpg" || true
+          git add -A && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "social $CID"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" social-raw
