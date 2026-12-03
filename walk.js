@@ -638,7 +638,7 @@ function walkFight(p,done){document.querySelectorAll('.wf-tut').forEach(t=>t._cl
   if(!AR&&(()=>{try{return localStorage.getItem('wm_wk_auto')==='1'}catch(_){return false}})())setTimeout(()=>{if(!over&&el.isConnected&&!el._auto&&!AR){el._autoMsg='上次用自動打，這次也幫你自動打；想自己打就按「停止自動打」。';const b=q('#wfAuto');if(b)b.click()}},1500)}
 // 裝備和商店
 async function _renderWalkShop(id){const _n=navId;if(!requireLogin())return;if(!window.__quiet)app.innerHTML=pageSkel('pet');
-  if(!WALK_ON&&!(await amAdmin())){if(_n===navId)goReplace('#/pet/'+id);return}
+  if(!WALK_ON&&!(await amWalk())){if(_n===navId)goReplace('#/pet/'+id);return}
   let p,rows,g;try{const r=await Promise.all([sb.from('pets').select('id,name,species,photos,art,breed,colour,features').eq('id',id).maybeSingle(),sb.from('pet_walks').select('walked_on,minutes,moods,km,loot').eq('pet_id',id).limit(1000),walkGLoad(id)]);if(r[0].error||r[1].error)throw 0;p=r[0].data;rows=r[1].data||[];g=r[2]}catch(_){if(_n===navId)app.innerHTML=netErrHTML();return}
   if(_n!==navId)return;if(!p){app.innerHTML='<div class="empty">找不到這筆寵物檔案<br><a href="#/health">回健康手冊</a></div>';return}
   setTitle(p.name+'的裝備和商店');const N=esc(p.name),st=walkStats(rows,rows.length,todayStr()),lv=walkLevel(st.xp+g.bxp).lv;
@@ -682,7 +682,7 @@ function walkTutorial(force){let seen=false;try{seen=localStorage.getItem('wm_wa
   el.classList.add('wf-tut');const onK=e=>{if(e.key==='Escape')done()};const done=()=>{try{localStorage.setItem('wm_walk_tut','2')}catch(_){}removeEventListener('keydown',onK);el.remove()};el._close=done;addEventListener('keydown',onK);el.addEventListener('click',e=>{if(e.target===el)done()});addEventListener('hashchange',()=>el.remove(),{once:true});draw();document.body.appendChild(el)}
 async function _renderWalkGo(id){const _n=navId;if(!requireLogin())return;
   app.innerHTML=pageSkel('pet');
-  if(!WALK_ON&&!(await amAdmin())){if(_n===navId)goReplace('#/pet/'+id);return}
+  if(!WALK_ON&&!(await amWalk())){if(_n===navId)goReplace('#/pet/'+id);return}
   const [{data:p,error}]=await Promise.all([sb.from('pets').select('id,name,species,photos,art,breed,colour,features').eq('id',id).maybeSingle(),waitLeaflet(),walkExtLoad(id)]);
   if(_n!==navId)return;if(error){app.innerHTML=netErrHTML();return}
   if(!p){app.innerHTML='<div class="empty">找不到這筆寵物檔案<br><a href="#/health">回健康手冊</a></div>';return}
@@ -812,7 +812,7 @@ $('#wgRun').onclick=()=>{if(!WKL)return;if(WKL.run&&!WKL.run.done){toast('跑起
 let __wkSeq=0;
 async function _renderPetWalks(id,ym,justDs,newBadges){const _n=navId,seq=++__wkSeq;if(!requireLogin())return;walkQFlush();const extP=walkExtLoad(id);
   if(!window.__quiet)app.innerHTML=pageSkel('pet');
-  if(!WALK_ON&&!(await amAdmin())){if(_n===navId)goReplace('#/pet/'+id);return}
+  if(!WALK_ON&&!(await amWalk())){if(_n===navId)goReplace('#/pet/'+id);return}
   const today=todayStr();ym=/^\d{4}-\d{2}$/.test(ym||'')?ym:today.slice(0,7);
   const [Y,M]=ym.split('-').map(Number),first=ym+'-01',dim=new Date(Date.UTC(Y,M,0)).getUTCDate(),last=ym+'-'+String(dim).padStart(2,'0');
   const [{data:p,error:pe},{data:rows,error:we},{data:allRows},{count:total},{data:gRow}]=await Promise.all([

@@ -3939,7 +3939,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.13.7';
+const BUILD = 'v8.13.8';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -6876,6 +6876,7 @@ function reunionBind(c,id,_n){
 }
 // 管理員在案件頁直接處理：標記已回家／改回協尋、編輯、隱藏、刪除
 let __isAdm=null;
+let __isWalk=null;async function amWalk(){if(!me())return false;if(__isWalk!==null)return __isWalk;if(await amAdmin())return __isWalk=true;try{const {data}=await sb.rpc('walk_beta_me');__isWalk=!!data}catch(_){__isWalk=false}return __isWalk}
 async function amAdmin(){if(!me())return false;if(__isAdm!==null)return __isAdm;try{const {data}=await sb.rpc('is_admin');__isAdm=!!data}catch(_){__isAdm=false}return __isAdm}
 async function admCaseBar(c,id,_n){
   if(!(await amAdmin())||_n!==navId)return;
@@ -10547,7 +10548,7 @@ function palMeetsMap(box,rows){box.innerHTML=`<div class="map pm-map" id="pmMap"
 
 // 名片上的散步冒險角色（等級、本週公里）；散步冒險還沒開放時只有管理員看得到
 const __palGame=new Map();
-async function palGameLoad(rows){try{if(!rows||!rows.length)return false;if(!WALK_ON&&!(await amAdmin()))return false;await loadWalk();
+async function palGameLoad(rows){try{if(!rows||!rows.length)return false;if(!WALK_ON&&!(await amWalk()))return false;await loadWalk();
   const ids=[...new Set(rows.map(r=>r.pet_id))].filter(id=>!__palGame.has(id)).slice(0,60);
   if(ids.length){const {data,error}=await sb.rpc('walk_card_game',{p_ids:ids});if(error)return false;(data||[]).forEach(g=>__palGame.set(g.pet_id,g));ids.forEach(id=>{if(!__palGame.has(id))__palGame.set(id,null)})}
   return true}catch(_){return false}}
@@ -11289,7 +11290,7 @@ async function renderPetView(id){const _n=navId;
   document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{goReplace(`#/pet/${id}`+(b.dataset.k?`?k=${b.dataset.k}`:''))});
   {const ab=$('#pvAlbum');if(ab)albSection(ab,p)}
   if(!TAG_ON)amAdmin().then(ok=>{const t=$('#pvTag');if(ok&&t&&_n===navId)t.hidden=false});
-  if(!WALK_ON&&!walkAppOnly())amAdmin().then(ok=>{const t=$('#pvWalk');if(ok&&t&&_n===navId){t.hidden=false;(window.requestIdleCallback||(f=>setTimeout(f,2000)))(()=>{loadWalk().catch(()=>{})})}});
+  if(!WALK_ON&&!walkAppOnly())amWalk().then(ok=>{const t=$('#pvWalk');if(ok&&t&&_n===navId){t.hidden=false;(window.requestIdleCallback||(f=>setTimeout(f,2000)))(()=>{loadWalk().catch(()=>{})})}});
   if(askRec)docsAskBind(p.name,askRec);
   {const ds=$('#docsSec');if(ds)ds.addEventListener('toggle',async()=>{if(!ds.open||ds.dataset.ld)return;ds.dataset.ld=1;const b=$('#docsBody');b.innerHTML=await docsFolderHTML(rs)||'<p class="muted small">沒有附件</p>';b.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>x.dataset.u&&lightbox(x.dataset.u))})}
   // 垃圾桶：直接刪除用藥／健康紀錄（照片一起刪）
