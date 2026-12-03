@@ -26,8 +26,8 @@ await c.route(/supabase\.co/,async x=>{const rq=x.request(),u=rq.url(),a=rq.head
  return J(a.includes('object')?null:[])});
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message.slice(0,200)));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load|net::ERR|404/.test(m.text()))errs.push('CON '+m.text().slice(0,160))});
 const S=async n=>{await p.waitForTimeout(700);await p.screenshot({path:O+th+'-'+n+'.jpg',type:'jpeg',quality:70})};
-await p.goto('http://localhost:8765/?v9='+th+'#/me');await p.waitForTimeout(1500);
-await p.evaluate(async s=>{try{await sb.auth.setSession({access_token:s.access_token,refresh_token:'r'})}catch(_){}},sess);await p.waitForTimeout(1500);
+await p.goto('http://localhost:8765/?v9='+th+'#/login?mode=login');await p.waitForTimeout(2000);
+{const mb=await p.$('#btnMode');if(mb&&/密碼/.test(await mb.textContent()))await mb.click();await p.fill('#em','t@wm.test').catch(()=>{});await p.fill('#pw','x').catch(()=>{});await p.click('#btnGo').catch(()=>{});await p.waitForTimeout(2500)}
 await p.goto('http://localhost:8765/?v9='+th+'#/pet/'+PID+'/walks');await p.waitForTimeout(5000);await S('01-home');
 for(const t of ['diary','col','rank']){const e=await p.$(`.wkt [data-t="${t}"]`);if(e){await e.click();await p.waitForTimeout(1500);await S('02-tab-'+t)}}
 await p.goto('http://localhost:8765/?v9='+th+'#/pet/'+PID+'/walks/shop');await p.waitForTimeout(4000);await S('03-shop');
