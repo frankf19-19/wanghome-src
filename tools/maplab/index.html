@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/vendor/leaflet-1.9.4.css"><link rel="stylesheet" href="/vendor/maplibre-gl-4.7.1.css">
+<style>html,body{margin:0;height:100%}#m{position:absolute;inset:0}</style></head><body><div id="m"></div>
+<script src="/vendor/leaflet-1.9.4.js"></script><script src="/vendor/maplibre-gl-csp-4.7.1.js"></script><script src="/vendor/leaflet-maplibre-gl-0.0.22.js"></script>
+<script>
+maplibregl.setWorkerUrl&&maplibregl.setWorkerUrl('/vendor/maplibre-gl-csp-worker-4.7.1.js');
+const q=new URLSearchParams(location.search),lat=+q.get('lat')||25.0298,lng=+q.get('lng')||121.5355,z=+q.get('z')||17;
+window.__vecSt=null;
+(async()=>{const src=await fetch('/walk.js').then(r=>r.text());
+  const grab=name=>{const i=src.indexOf('function '+name+'(');let j=src.indexOf('\nfunction ',i+10),k=src.indexOf('\nasync function ',i+10);if(k>0&&k<j)j=k;let s=src.slice(i,j);if(src.slice(i-6,i)==='async ')s='async '+s;return s};
+  eval(grab('walkVecStyle').replace(/^async function walkVecStyle/,'window.walkVecStyle=async function'));
+  for(const extra of (q.get('extra')||'').split(',').filter(Boolean))eval(grab(extra).replace(new RegExp('^(async )?function '+extra),'window.'+extra+'=$1function'));
+  const m=L.map('m',{zoomControl:false,attributionControl:false}).setView([lat,lng],z);
+  const st=await walkVecStyle();const gl=L.maplibreGL({style:st,interactive:false}).addTo(m);const mm=gl.getMaplibreMap();
+  if(window.walkVecDecor)walkVecDecor(mm);
+  mm.once('idle',()=>{setTimeout(()=>{document.title='ready'},1500)});
+})().catch(e=>{document.title='err '+e.message});
+</script></body></html>
