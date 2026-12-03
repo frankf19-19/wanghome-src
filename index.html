@@ -3280,6 +3280,7 @@ html[data-theme=dark] .ha-box{background:#3B1C17;color:#F8D9D3}html[data-theme=d
 @media(max-width:520px){.vd-kv tr{display:grid;grid-template-columns:auto 1fr}.vd-kv th,.vd-kv td{width:auto}}
 .vd-sec{margin:8px 0}.vd-sec>b{display:block;font-size:14px;color:var(--ink-3)}.vd-sec p{margin:2px 0}.vd-sign{display:flex;align-items:flex-end;gap:8px;margin:28px 0 10px}.vd-line{flex:0 0 200px;border-bottom:1px solid var(--ink);height:28px}
 </style>
+.cstk svg.stk-g .sk-img{transform-box:fill-box;transform-origin:50% 100%;animation:stkG .9s ease-in-out 3}@keyframes stkG{0%,100%{transform:none}30%{transform:translateY(-4px) scale(1.04,.97)}60%{transform:translateY(0) scale(.98,1.02)}}@media (prefers-reduced-motion:reduce){.cstk svg.stk-g .sk-img{animation:none}}
 <style id="v9css">
 html.v9 .btn.pal-like-big,html.v9 .btn.pal-like-big svg{color:#fff!important}html.v9 .btn.pal-like-big.on{background:#fff!important;color:#E0628F!important;box-shadow:inset 0 0 0 2px #F4B4C8!important;text-shadow:none!important}html.v9 .btn.pal-like-big.on svg{color:#E0628F!important}
 html.v9 .pd-info .pg-row b,.pd-info .pg-row b{font-size:14px!important;line-height:1.3;text-shadow:none}html.v9 .pd-info .pg-row small,.pd-info .pg-row small{font-size:12px!important}
@@ -3930,7 +3931,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.12.7';
+const BUILD = 'v8.13.0';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -5568,7 +5569,9 @@ const STK=[['thanks','謝謝','dog','happy','blush'],['ok','好的','cat','happy
   ['home','回家了','dog','star','house'],['miss','想你','cat2','love','hearts'],['bye','掰掰','dog2','wink','paw'],['yay','太好了','cat2','happy','spark'],
   ['search','找找看','dog','open','mag'],['wait','等我','cat','open','clock'],['no','不要','dog2','angry','x'],['sleepy','想睡','cat2','sleep','zzz']];
 let __stkN=0;
-function stkSVG(id){const s=STK.find(x=>x[0]===id);if(!s)return '';const [,label,an,ex,fx]=s;const dog=an.startsWith('dog');const u='s'+(++__stkN);
+function stkSVG(id){const s=STK.find(x=>x[0]===id);if(!s)return '';const label=s[1];   // GPT 畫的貼圖（art/stk/）＋下方字
+  return `<svg class="stk-a stk-g s-${id}" viewBox="0 6 120 118" role="img" aria-label="${esc(label)}"><image class="sk-img" href="art/stk/${id}.webp" x="7" y="3" width="106" height="106"/><text x="60" y="117.5" text-anchor="middle" font-size="18" font-weight="900" letter-spacing="1" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif" fill="#4A3226" stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${esc(label)}</text></svg>`}
+function stkSVGOld(id){const s=STK.find(x=>x[0]===id);if(!s)return '';const [,label,an,ex,fx]=s;const dog=an.startsWith('dog');const u='s'+(++__stkN);
   const PAL={dog:['#F2B36B','#C97A3C','#FFF4E6','#E89A52'],dog2:['#FFFFFF','#E9D8C6','#FFFFFF','#F3E6D8'],cat:['#D3D9E1','#9AA3B0','#FAFBFC','#B7C0CB'],cat2:['#F7B866','#DD8A33','#FFF4E4','#EBA049']}[an];
   const [face,dark,light,mid]=PAL,ink='#4A3226',line='#5A3B2A',blush='#FF8F9E';
   let g=`<g class="sk-b"><g class="sk-head">`;

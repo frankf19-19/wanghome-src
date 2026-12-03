@@ -28,6 +28,7 @@ mkdir -p dist/art && cp art/*.webp dist/art/
 mkdir -p dist/art/pet && cp art/pet/*.webp dist/art/pet/
 mkdir -p dist/art/ui && cp art/ui/*.webp art/ui/*.jpg dist/art/ui/
 mkdir -p dist/art/k && cp art/k/*.webp dist/art/k/
+mkdir -p dist/art/stk && cp art/stk/*.webp dist/art/stk/
 # 散步冒險的補給站（全台灣 OSM，每月更新）
 [ -d osm/st ] && mkdir -p dist/osm/st && cp osm/st/*.json dist/osm/st/ || true
 # 照片找毛孩：AI 模型（DINOv2-small 量化版）和執行環境（onnxruntime-web），使用者第一次用到才下載
