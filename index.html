@@ -3610,7 +3610,7 @@ html.v9c .swc{border-color:rgba(255,154,77,.5);box-shadow:0 0 26px -8px rgba(255
 html.v9c .pd-info{background:rgba(40,48,58,.78)!important;border:1px solid rgba(255,255,255,.12)}
 html.v9c .pd-info b,html.v9c .pd-info small{color:#F2F4F7!important}
 html.v9c .pd-tags i,html.v9c .pd-tags i:nth-child(n){background:rgba(255,138,61,.14)!important;color:#FFC8A0!important;border:1px solid rgba(255,154,77,.4)!important}
-html.v9 #app.listonly .xcam{display:none!important}
+html.v9 .xcam{background:linear-gradient(180deg,#FFA36A 0%,#F27C3C 50%,#E2601E 100%)!important;border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(150,50,10,.25),0 12px 24px -10px rgba(220,90,30,.85)!important;text-shadow:0 1px 1px rgba(150,50,10,.3)}html.v9c .xcam{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 0 26px -4px rgba(255,138,61,.8)!important}html.v9 .xcam .ico{filter:drop-shadow(0 1px 1px rgba(150,50,10,.35))}
 /* v9 表單（照樣稿） */
 html.v9 body.formpage{background:#FBF1E8!important}html.v9c body.formpage{background:#1C232D!important}
 html.v9 .uploadbtn{border:2px dashed #F2B08A!important;border-radius:20px!important;background:rgba(255,236,224,.6)!important;color:var(--ink)!important;min-height:120px}
@@ -3918,7 +3918,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.12.2';
+const BUILD = 'v8.12.3';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -6168,7 +6168,10 @@ async function renderHomeV9(){const _n=navId;
     <div class="h9sec"><h2>最新走失<svg class="h9tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 2 6M9 6V2M14 9l3-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></h2><a href="#/lost">查看更多 ›</a></div>
     <div class="h9list" id="h9row">${sk(4)}</div>
     <a class="h9more" href="#/lost" id="h9more">看全部走失的毛孩</a>
-  </div>`;
+  </div>
+  <label class="xcam" id="xCam"><input type="file" id="xCamIn" accept="image/*" capture="environment" class="sr-only" aria-label="一鍵拍照：直接打開相機拍毛孩，看有沒有人在找毛孩">${ic('camera')}<span>一鍵拍照</span></label>`;
+  {const ci=$('#xCamIn');if(ci)ci.onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;window.__photoStart=f;location.hash='#/photo'}}
+  {const xc=$('#xCam');if(xc){const f=()=>{if(!xc.isConnected){removeEventListener('scroll',f);return}xc.classList.toggle('mini',scrollY>160)};addEventListener('scroll',f,{passive:true})}}
   $('#h9f').onsubmit=e=>{e.preventDefault();e.stopPropagation();const q=$('#h9q');const v=q.value.trim();q.blur();homeState.chip='';homeState.q=v;setTimeout(()=>{location.hash='#/lost'},60);return false};
   const [{data,error},{count}]=await Promise.all([sb.from('cases_public').select('id,name,species,sex,photos,lost_city,lost_district,lost_at,status').eq('status','searching').not('photos','eq','{}').order('lost_at',{ascending:false}).limit(14),
     sb.from('cases_public').select('id',{count:'exact',head:true}).eq('status','searching')]);
