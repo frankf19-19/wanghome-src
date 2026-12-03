@@ -3481,7 +3481,7 @@ html.v9 body[data-route="case"] .pad-bottom{padding-bottom:84px}
 html.v9c .v9pill{box-shadow:0 0 18px -2px rgba(255,138,61,.7)}
 html.v9c .v9stat,html.v9c .v9words{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
 html.v9c .v9stat>div+div{border-left-color:rgba(255,255,255,.12)}
-html.v9c .v9chips span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12)}
+html.v9c .v9chips span{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.12);color:#EEF1F5!important}
 html.v9c .v9a1{box-shadow:0 0 22px -4px rgba(255,138,61,.75)}
 html.v9c .v9a2{background:rgba(255,255,255,.06);color:#FF9A4D!important;border-color:rgba(255,154,77,.7)}
 html.v9c .gallery.xhero .main{box-shadow:0 0 0 1px rgba(255,255,255,.1)}
@@ -5805,6 +5805,7 @@ async function renderHomeMob(){const _n=navId;
   ${mineMiniHTML()}<div class="v9sec" aria-hidden="true"><b>${ic('pin')} 最新走失的毛孩</b><span>點照片看詳細</span></div><div class="xfeed" id="xFeed" data-v="${V}"><div id="list" class="grid">${skel(4)}</div></div>
   <div class="stats hidden" id="stats"></div><a class="hidden" id="heroPoster"></a>
   <label class="xcam" id="xCam"><input type="file" id="xCamIn" accept="image/*" capture="environment" class="sr-only" aria-label="一鍵拍照：直接打開相機拍毛孩，看有沒有人在找毛孩">${ic('camera')}<span>一鍵拍照</span></label>`;
+  {const v9l=document.documentElement.classList.contains('v9')&&isListOnly();app.classList.toggle('listonly',v9l);if(v9l&&_n===navId&&!app.querySelector('.v9lh'))app.insertAdjacentHTML('afterbegin','<div class="v9lh"><a href="#/" class="v9lb" aria-label="回首頁"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></a><b>全部走失的毛孩</b><span></span></div>')}
   {const xc=$('#xCam');if(xc){const f=()=>{if(!xc.isConnected){removeEventListener('scroll',f);return}xc.classList.toggle('mini',scrollY>160)};addEventListener('scroll',f,{passive:true})}}
   {const ci=$('#xCamIn');if(ci)ci.onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;window.__photoStart=f;location.hash='#/photo'}}
   const showF=()=>{const h=homeState,srt=!h.near&&h.sort!=='act'&&!(h.tab==='found');const n=fCount()+(h.fnd?1:0)+(srt?1:0);const c=$('#fCnt');if(c){c.textContent=n||'';c.classList.toggle('on',!!n)}
