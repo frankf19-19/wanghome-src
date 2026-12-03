@@ -354,7 +354,7 @@ function wkOnPos(p,err){if(!WKL)return;const ui=()=>{try{WKL&&WKL.onUi&&WKL.onUi
 function wkExplore(pt){try{const K='wm_wk_cells_'+WKL.petId,key=Math.round(pt[0]/.0005)+'_'+Math.round(pt[1]/.0005);if(!WKL.cells){let a=[];try{a=JSON.parse(localStorage.getItem(K)||'[]')}catch(_){}WKL.cells=new Set(Array.isArray(a)?a:[])}
   if(WKL.cells.has(key))return;WKL.cells.add(key);wkSS('nc');const o=WKL.ss;if(o.nc%15===0&&walkLootCount(WKL.loot)<WALK_BAG){const k=Math.random()<.35?'star':Math.random()<.5?'stick':'toy';WKL.loot[k]=(+WKL.loot[k]||0)+1;WKL.expGot=k}
   const arr=[...WKL.cells];localStorage.setItem(K,JSON.stringify(arr.slice(-6000)));walkExtDirty(WKL.petId)}catch(_){}}
-function wkStop(){if(!WKL)return;try{const K=IS_APP&&capPlugin('KeepAwake');if(K&&K.allowSleep)K.allowSleep().catch(()=>{})}catch(_){}try{WKL.stop&&WKL.stop()}catch(_){}try{WKL.wl&&WKL.wl.release&&WKL.wl.release().catch(()=>{})}catch(_){}WKL=null}
+function wkStop(){if(!WKL)return;try{if(wsShareOn())sb.rpc('walk_gone').then(()=>{},()=>{})}catch(_){}try{const K=IS_APP&&capPlugin('KeepAwake');if(K&&K.allowSleep)K.allowSleep().catch(()=>{})}catch(_){}try{WKL.stop&&WKL.stop()}catch(_){}try{WKL.wl&&WKL.wl.release&&WKL.wl.release().catch(()=>{})}catch(_){}WKL=null}
 function wkStart(petId,resume){if(WKL&&WKL.petId===petId)return;if(WKL)wkStop();
   WKL=resume?{petId,t0:resume.t0,pts:resume.pts||[],m:resume.m||0,spots:resume.spots||[],wx:resume.wx||null,loot:resume.loot||{},items:Array.isArray(resume.items)?resume.items:[],mon:resume.mon||null,monM:+resume.monM||0,ss:resume.ss&&typeof resume.ss==='object'?resume.ss:null}:{petId,t0:Date.now(),pts:[],m:0,spots:[],wx:null,loot:{},items:[]};if(!WKL.ss)WKL.ss={k:0,c:0,pf:0,sh:0,st:0};if(resume&&resume.ex&&typeof resume.ex==='object'){const e=resume.ex;for(const k of ['moods','acts','mkSeen','tgt'])if(e[k]&&typeof e[k]==='object')WKL[k]=e[k];for(const k of ['stk','phGot','snT','waterSaid','nightSaid','heatT','tbDone','pz','pzMs','kmN','homeSaid','turnSaid','wxTipSaid'])if(+e[k])WKL[k]=+e[k]}
   WKL.stop=geoWatch(wkOnPos,{maximumAge:1000});wkWake();wkSaveLive(1)}
@@ -644,6 +644,7 @@ async function _renderWalkGo(id){const _n=navId;if(!requireLogin())return;
     <div class="wg-btns"><button type="button" class="btn ghost wg-pzb" id="wgPz" aria-label="暫停散步"><svg viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true" fill="currentColor"><rect class="pz1" x="6" y="5" width="4" height="14" rx="1.2"/><rect class="pz1" x="14" y="5" width="4" height="14" rx="1.2"/><path class="pz2" d="M8 5l11 7-11 7z"/></svg></button><label class="btn ghost" for="wgPh">${ic('camera')} <span id="wgPhT">拍照</span></label><input id="wgPh" type="file" accept="image/*" capture="environment" hidden><button type="button" class="btn" id="wgEnd">${ic('check')} 結束散步</button></div>
     <div class="wg-acts" role="group" aria-label="散步中的事"><button type="button" class="wg-act" id="wgPoop">${wa('poop')}撿便便</button><button type="button" class="wg-act" id="wgFr">${wa('friend')}${cat?'遇到朋友':'遇到狗朋友'}</button><button type="button" class="wg-act" id="wgRest">${wa('bowl')}<b id="wgRestT">喝水休息</b></button><button type="button" class="wg-act" id="wgMark">${wa('flag')}占地盤</button><button type="button" class="wg-act" id="wgRun">${wa('run')}<b id="wgRunT">一起跑</b></button><button type="button" class="wg-act" id="wgWait">${wa('tlight')}<b id="wgWaitT">路口乖乖等</b></button><button type="button" class="wg-act" id="wgHeel">${wa('leash')}<b id="wgHeelT">慢慢走一分鐘</b></button></div>
     <div class="wg-say">${waPet(p)}<p id="wgSay">出發！今天想聞什麼味道？</p></div>
+    <div id="wgSoc" class="wgs"></div>
     <p class="wg-tip" id="wgTip" hidden></p>
     <div id="wgSpots" class="wg-spots"></div>
     <p class="muted small" style="margin-top:14px">記錄的時候請讓這個畫面開著、螢幕不要關。螢幕關掉的那一段記不到，回來後會用直線接起來。路線只有你自己看得到。天氣資料來自 Open-Meteo。</p>
@@ -651,6 +652,7 @@ async function _renderWalkGo(id){const _n=navId;if(!requireLogin())return;
     <p class="small" style="text-align:center;margin-top:6px"><button type="button" class="wk-link" id="wgQuit">不記了，放棄這一次</button></p>
   </div>`;
   const map=typeof L!=='undefined'?walkMap('wgMap',WKL.cur||WKL.pts[WKL.pts.length-1]||[23.7,121],WKL.pts.length?17:7,1):null;if(!map)$('#wgMap').innerHTML='<div class="nomap-msg">地圖沒有載入，但公里數和時間照常記錄。</div>';
+  try{wkSocStart(p,map,_n)}catch(_){}
   const itemMk={},stMk={};let tgtMk=null,monMk=null,monK='',fighting=false,line=null,meMk=null,follow=true,first=true,pawN=0,lastHalf=Math.floor((WKL.m/1000)/0.5);const spotMk=[];
   const ui=()=>{if(_n!==navId||!$('#wgKm')||!WKL)return;
     if(WKL.fight&&!fighting&&WKL.g){fighting=true;walkFight(p,()=>{fighting=false;if(!WKL)return;WKL.fight=null;WKL.fightSt=null;WKL.mon=null;WKL.monM=WKL.m;WKL.monT=Date.now()+20000;wkSaveLive();ui()})}
@@ -781,7 +783,7 @@ async function _renderPetWalks(id,ym,justDs,newBadges){const _n=navId,seq=++__wk
       <div class="wkh-card"><div class="wkh-lv"><span class="wkh-badge">Lv.${lv.lv}</span><b>${lv.name}</b><span class="wkh-st">${wa('atk')}${pw.atk}　${wa('hp')}${pw.hp}</span></div><div class="wkh-xp" role="img" aria-label="經驗值 ${st.xp}"><i style="width:${Math.max(4,lv.pct)}%"></i></div><small>${lv.next?`${st.xp} 經驗值・再 ${lv.need} 升級成「${lv.next}」`:`${st.xp} 經驗值・已經是最高等級`}</small>${(()=>{const b=walkBond(st.minAll);return `<div class="wkh-bond" role="img" aria-label="親密度 ${b.lv}／5"><span class="wkh-hearts">${[1,2,3,4,5].map(i=>`<i class="${i<=b.lv?'on':''}">${wa('friend')}</i>`).join('')}</span><b>${b.name}</b><small>${b.next?`再一起走 ${b.need} 分鐘變成「${b.next}」`:'已經是最親密的家人'}</small></div>${walkPerkHTML(b.lv)}`})()}
       ${isCur?`<a class="wkh-go" href="#/pet/${id}/walks/go">${wa('radar')}<span><b>${live?'回到地圖，繼續冒險':'出發冒險'}</b><small>${live?'剛剛的路線還在':'打怪、撿寶物、領補給'}</small></span></a><button type="button" class="wkh-gm" id="wkGm" aria-label="每天的散步目標，點一下可以換時間">每天目標 <b>${walkGM(id)}</b> 分鐘・點一下換</button>`:''}</div>
     </div>`})()}
-    <nav class="wkt" role="tablist" aria-label="散步冒險">${[['adv','冒險','radar'],['diary','日記','cal'],['col','收藏','chestopen'],['rank','排行','trophy']].map(t=>`<button type="button" role="tab" data-t="${t[0]}" aria-selected="false">${wa(t[2])}<span>${t[1]}</span></button>`).join('')}</nav>
+    <nav class="wkt" role="tablist" aria-label="散步冒險">${[['adv','冒險','radar'],['diary','日記','cal'],['col','收藏','chestopen'],['rank','朋友','friend']].map(t=>`<button type="button" role="tab" data-t="${t[0]}" aria-selected="false">${wa(t[2])}<span>${t[1]}</span></button>`).join('')}</nav>
     <section class="wkp" data-p="adv" role="tabpanel">
     ${isCur?walkEvHTML():''}
     ${isCur?(()=>{const qs=walkQuests(st.day),done=qs.filter(q=>q[1]).length;return `<div class="wk-q"><div class="wk-q-h"><b>今日任務</b><span>${done===3?'全部完成，多拿 15 經驗值！':`完成 ${done}／3・全破多 15 經驗值`}</span></div>${done===3?(G.meta.qd===walkSD()?'<p class="wk-q-r muted small">今天的任務獎勵領過了，明天再來。</p>':`<button type="button" class="btn wk-q-b" id="wkQR">${wa('coin')} 領任務獎勵 30 金幣</button>`):''}${qs.map(q=>`<div class="wk-q-i${q[1]?' ok':''}">${wa(q[1]?'ok':'todo')}<span>${q[0]}</span><em>${q[2]}</em></div>`).join('')}</div>`})():''}
@@ -836,12 +838,13 @@ async function _renderPetWalks(id,ym,justDs,newBadges){const _n=navId,seq=++__wk
     <div class="wk-badges">${badges.map((b,bi)=>`<div class="wk-badge${b[3]?' on':''}${(newBadges||[]).includes(b[1])?' new':''}">${wa(b[3]?['paw','fire','star','crown','cal','target','umbrella','night','friend','boot','map','medal','trophy','chestopen','m_mower','tw_hualien','tw_taipei','m_cold','m_tofu','tlight','leash'][bi]:'mystery')}<b>${b[1]}</b><small>${b[2]}</small>${!b[3]&&b[4]?`<i class="wk-bp" role="img" aria-label="進度 ${Math.floor(+b[4][0]||0)}／${b[4][1]}"><u style="width:${Math.min(100,Math.round((+b[4][0]||0)/b[4][1]*100))}%"></u></i><em class="wk-bpn">${Math.floor(+b[4][0]||0)}／${b[4][1]}</em>`:''}</div>`).join('')}</div>
     </section>
     <section class="wkp" data-p="rank" role="tabpanel">
+    <div id="wkSoc2" class="ws-tab"></div>
     <div class="wk-bd" id="wkBoard"><div class="wk-bd-h"><b>好友本週排行</b><span>每週一重新開始</span></div><p class="muted small">讀取中…</p></div>
     </section>
   </div>`;
   if(justDs){const cell=app.querySelector('.wk-d.pop');if(cell){cell.scrollIntoView({block:'center'});walkParty(cell)}const msgs=(__wkFlash||[]).concat((newBadges||[]).length?['拿到新徽章：'+newBadges.join('、')+' 🎉']:[]);__wkFlash=null;msgs.forEach((m,i)=>setTimeout(()=>{if(_n===navId)toast(m,3200)},500+i*3300))}
   const go=async(m,ds,nb)=>{window.__quiet=1;try{await _renderPetWalks(id,m,ds,nb)}finally{window.__quiet=0}};
-  {let t='adv';try{t=sessionStorage.getItem('wm_wk_tab')||'adv'}catch(_){}if(justDs||!isCur||pend)t='diary';const tabs=app.querySelectorAll('.wkt [data-t]'),show=k=>{tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k));app.querySelectorAll('.wkp').forEach(p=>p.hidden=p.dataset.p!==k);if(k==='rank')loadBoard();const pn=app.querySelector(`.wkp[data-p="${k}"]`);if(pn){pn.classList.remove('wkp-in');void pn.offsetWidth;pn.classList.add('wkp-in')}try{sessionStorage.setItem('wm_wk_tab',k)}catch(_){}};if(pend)setTimeout(()=>{const f=$('#wkF');if(f&&_n===navId)f.scrollIntoView({block:'start'})},300);tabs.forEach(b=>b.onclick=()=>{show(b.dataset.t);const nv=app.querySelector('.wkt');if(nv&&nv.getBoundingClientRect().top<0)nv.scrollIntoView({block:'start'})});show(t)}
+  {let t='adv';try{t=sessionStorage.getItem('wm_wk_tab')||'adv'}catch(_){}if(justDs||!isCur||pend)t='diary';const tabs=app.querySelectorAll('.wkt [data-t]'),show=k=>{tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k));app.querySelectorAll('.wkp').forEach(p=>p.hidden=p.dataset.p!==k);if(k==='rank'){loadBoard();wsFriendsTab(p,G,st,()=>go(ym))}const pn=app.querySelector(`.wkp[data-p="${k}"]`);if(pn){pn.classList.remove('wkp-in');void pn.offsetWidth;pn.classList.add('wkp-in')}try{sessionStorage.setItem('wm_wk_tab',k)}catch(_){}};if(pend)setTimeout(()=>{const f=$('#wkF');if(f&&_n===navId)f.scrollIntoView({block:'start'})},300);tabs.forEach(b=>b.onclick=()=>{show(b.dataset.t);const nv=app.querySelector('.wkt');if(nv&&nv.getBoundingClientRect().top<0)nv.scrollIntoView({block:'start'})});show(t)}
   if(isCur)(window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:4000}):f=>setTimeout(f,2500))(()=>{if(_n!==navId)return;const cn=navigator.connection;if(cn&&(cn.saveData||/2g|3g/.test(cn.effectiveType||'')))return;const lvP=walkLevel(st.xp).lv,hh=new Date().getHours();['radar','bag','st_park','st_play','st_water','st_used','fx_pow','chest'].concat(WALK_MON.filter(x=>x[6]<=lvP&&(x[0]!=='owl'||hh>=18||hh<5)&&(x[0]!=='garbage'||(hh>=17&&hh<21))&&x[0]!=='typhoon').map(x=>'m_'+x[0])).forEach(k=>{if(WA_IMG.has(k))new Image().src=`/art/${k}.webp?${WA_V}`})});
   function loadBoard(){if(loadBoard.done||!$('#wkBoard'))return;loadBoard.done=1;sb.rpc('walk_board').then(({data,error})=>{const el=$('#wkBoard');if(!el||_n!==navId)return;const rows=error?null:(data||[]),body=el.querySelector('p');
     if(!rows){body.textContent='排行榜暫時讀不到，等一下再看。';return}
@@ -893,3 +896,94 @@ async function _renderPetWalks(id,ym,justDs,newBadges){const _n=navId,seq=++__wk
   {const ab=app.querySelector('#wkAlbum');if(ab)ab.onclick=async()=>{if(ab.disabled)return;ab.disabled=true;try{const c=await walkAlbumImage(p,ym,ws);await walkPngSave(c,`${p.name}-${M}月散步寫真.png`,`${p.name}的 ${M} 月散步寫真`)}catch(_){toast('圖片沒有做好，再試一次',3000)}finally{ab.disabled=false}}}
   app.querySelectorAll('.wk-tws').forEach(b=>b.onclick=()=>walkTwShow(p,+b.dataset.i,st.kmAll,TWD.when));
   app.querySelectorAll('.wk-del').forEach(b=>b.onclick=async()=>{if(!(await askSheet({title:'刪除這筆散步紀錄？',body:'刪掉後那天的印章也會不見（如果那天只有這一筆）。',ok:'刪除',danger:true})))return;b.disabled=true;const {error}=await sb.from('pet_walks').delete().eq('id',b.dataset.id);if(_n!==navId)return;if(error){b.disabled=false;return toast('沒有刪掉：'+friendlyErr(error.message||error),4000)}toast('已刪除');go(ym)})}
+
+// ===== 散步 × 交朋友（v1.135）：附近散步的毛孩、打招呼、腳印信、揪團團隊任務、送禮 =====
+const WS_SHARE_K='wm_wk_share',WS_EMO={wave:'👋',heart:'💗',paw:'🐾'};
+function wsShareOn(){try{return localStorage.getItem(WS_SHARE_K)==='1'}catch(_){return false}}
+function wsShareSet(v){try{localStorage.setItem(WS_SHARE_K,v?'1':'0')}catch(_){}}
+function wsAv(x,cls){return `<img class="${cls||'ws-av'}" src="${esc(walkPetURL(x,''))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/art/${x.species==='cat'?'cat':'dog'}.webp?${WA_V}'">`}
+function wsAgo(t){const m=Math.max(0,Math.round((Date.now()-new Date(t).getTime())/60000));return m<1?'剛剛':m<60?m+' 分鐘前':m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 天前'}
+function wsSheet(html,bind){const el=document.createElement('div');el.className='lightbox sheet-bg';el.innerHTML=`<div class="sheet ws-sheet" role="dialog"><div class="grab" aria-hidden="true"></div>${html}</div>`;
+  el.onclick=e=>{if(e.target===el||e.target.closest('[data-x]'))closeOverlay(el)};openOverlay(el);requestAnimationFrame(()=>el.classList.add('show'));if(bind)bind(el);return el}
+function wsBar(v,max,cls){const p=max>0?Math.max(0,Math.min(100,Math.round(v/max*100))):0;return `<i class="ws-bar ${cls||''}"><i style="width:${p}%"></i></i>`}
+function wsMeetHTML(m,p){const goal=+m.goal_km||2,km=+m.team_km||0,hp=+m.boss_hp||0,mx=+m.boss_max||1,st=new Date(m.starts_at),hh=String(st.getHours()).padStart(2,'0')+':'+String(st.getMinutes()).padStart(2,'0');
+  const canHit=(+m.my_km||0)>=0.1&&hp>0&&!m.done,canClaim=m.done&&!m.claimed&&(+m.my_km||0)>=0.3;
+  return `<div class="ws-meet" data-m="${esc(m.meet_id)}"><div class="ws-mh">${wa('friend')}<div><b>${esc(m.title)}</b><small>揪團散步任務・${hh} ${esc(m.place)}・${m.members} 人報名、${m.walkers} 人在走</small></div></div>
+    <div class="ws-mr"><span>合計公里</span><b>${km.toFixed(2)}／${goal} 公里</b></div>${wsBar(km,goal)}
+    <div class="ws-mr"><span>${wa('dogking')}公園頭目</span><b>${hp>0?`血量 ${hp}／${mx}`:'打倒了！'}</b></div>${wsBar(hp,mx,'hp')}
+    ${m.together>0?`<p class="ws-tg">${wa('star')} 有 ${m.together} 位團員真的碰面一起走${m.my_together?'（包括你！攻擊加倍、獎勵加倍）':''}</p>`:`<p class="ws-mt">真的跟團員碰面一起走（都打開「讓附近的人看到我」），攻擊和獎勵都加倍</p>`}
+    <div class="ws-ma">${m.claimed?`<span class="ws-done">${wa('ok')} 已經領過獎勵了</span>`:canClaim?`<button type="button" class="btn ws-claim">${wa('chestopen')} 任務完成！領團隊寶箱</button>`:`<button type="button" class="btn ws-hit" ${canHit?'':'disabled'}>${wa('atk')} 合力攻擊頭目</button>`}</div>
+    ${!canHit&&!m.claimed&&!canClaim&&(+m.my_km||0)<0.1?`<p class="ws-mt">先走 100 公尺以上就能一起打頭目。合計公里達標或打倒頭目，至少 2 人走 0.3 公里以上，大家都能領寶箱。</p>`:''}</div>`}
+function wsBindMeet(root,p,refresh){root.querySelectorAll('.ws-hit').forEach(b=>b.onclick=async()=>{const id=b.closest('[data-m]').dataset.m;b.disabled=true;
+    const d=8+Math.floor(Math.random()*11);const {data:r}=await Promise.resolve(sb.rpc('walk_meet_hit',{p_meet:id,p_dmg:d})).catch(()=>({data:null}));
+    if(r&&r.ok){try{walkSnd('hit');walkHap('light')}catch(_){}toast(`${p.name}出擊！造成 ${r.dmg} 點傷害${r.dmg>d?'（一起走加倍）':''}`,2200)}else toast(r&&r.why==='cd'?'喘口氣，4 秒後再攻擊':r&&r.why==='walk'?'先走 100 公尺以上才能攻擊':'現在打不到，等一下再試',2500);
+    setTimeout(()=>{b.disabled=false;refresh&&refresh()},4200)});
+  root.querySelectorAll('.ws-claim').forEach(b=>b.onclick=async()=>{const id=b.closest('[data-m]').dataset.m;b.disabled=true;const {data:r}=await Promise.resolve(sb.rpc('walk_meet_claim',{p_meet:id,p_pet:p.id})).catch(()=>({data:null}));
+    if(r&&r.ok){try{walkSnd('chest');walkHap();walkParty(b)}catch(_){}if(WKL&&WKL.g&&r.game)try{WKL.g=walkG(r.game)}catch(_){}toast(`團隊寶箱：${r.coins} 金幣＋玩偶${r.together?'＋金色星星（一起走加倍）':''}！`,4000)}else{b.disabled=false;toast(r&&r.why==='walk'?'你要走 0.3 公里以上才能領':'任務還沒完成',2500)}
+    refresh&&refresh()})}
+function wsNoteDrop(p){if(!WKL){toast('出發散步後才能留腳印信',2500);return}const c=WKL.cur||WKL.pts[WKL.pts.length-1];if(!c){toast('還沒抓到位置，等一下再試',2500);return}
+  wsSheet(`<h2 class="ws-sh">${wa('paw')} 在這裡留腳印信</h2><p class="ws-sp">好友走到這裡附近（70 公尺內）才打得開，第一個打開的好友會撿到一根骨頭。7 天後消失，一天最多留 5 封。</p>
+    <textarea id="wsNt" maxlength="80" rows="3" placeholder="例如：${esc(p.name)}最愛這棵樹下的草，你家毛孩也聞聞看！"></textarea><p class="ws-cnt"><span id="wsNc">0</span>／80</p>
+    <div class="ws-sb"><button type="button" class="btn ghost" data-x>取消</button><button type="button" class="btn" id="wsNs">${wa('paw')} 留在這裡</button></div>`,el=>{const t=el.querySelector('#wsNt');t.oninput=()=>el.querySelector('#wsNc').textContent=t.value.length;setTimeout(()=>t.focus(),200);
+    el.querySelector('#wsNs').onclick=async e=>{const v=t.value.trim();if(!v){t.focus();return}e.currentTarget.disabled=true;const {data:r}=await Promise.resolve(sb.rpc('walk_note_drop',{p_pet:p.id,p_lat:c[0],p_lng:c[1],p_msg:v})).catch(()=>({data:null}));
+      if(r&&r.ok){closeOverlay(el);try{walkSnd('pick')}catch(_){}toast('腳印信留好了！好友走到這裡就會看到',3000)}else{e.currentTarget.disabled=false;toast(r&&r.why==='limit'?'今天已經留了 5 封，明天再留':r&&r.why==='text'?'交朋友區不能寫買賣、配種相關的內容':'沒有留成功，等一下再試',3000)}}})}
+function wsNoteShow(n,first){wsSheet(`<div class="ws-letter">${wsAv(n,'ws-lav')}<p class="ws-lfrom">${esc(n.pet_name||'好友')}（${esc(n.owner_name||'好友')}）留給你的腳印信</p><p class="ws-lmsg">${esc(n.msg||'')}</p>${first?`<p class="ws-lgift">${wa('bone')} 撿到一根骨頭，放進背包了！</p>`:''}<small>${wsAgo(n.created_at)}留在這裡</small></div><div class="ws-sb"><button type="button" class="btn" data-x>收下</button></div>`);try{walkSnd('chest');walkHap()}catch(_){}}
+function wkSocStart(p,map,_n){const box=$('#wgSoc');if(!box||box._on)return;box._on=1;const S={notes:[],mk:{},near:[],meets:[],gifts:[],lastN:0,opened:new Set(),seenW:new Set()};
+  const marks=()=>{if(!map||typeof L==='undefined')return;for(const n of S.notes){const k=n.id+(n.opened?'o':'');if(S.mk[n.id]&&S.mk[n.id]._k===k)continue;if(S.mk[n.id])try{map.removeLayer(S.mk[n.id])}catch(_){}
+      const m=L.marker([+n.lat,+n.lng],{icon:L.divIcon({className:'',html:`<div class="ws-nmk${n.opened?' op':''}">${wa(n.opened?'ok':'paw')}</div>`,iconSize:[38,38],iconAnchor:[19,34]}),zIndexOffset:650}).addTo(map);m._k=k;
+      m.on('click',()=>{if(n.opened){wsNoteShow(n,false);return}const c=WKL&&(WKL.cur||WKL.pts[WKL.pts.length-1]);const d=c?Math.round(walkDist(c,[+n.lat,+n.lng])):null;toast(`${n.pet_name||'好友'}的腳印信${d!=null?`，再走近 ${Math.max(0,d-70)} 公尺就能打開`:''}`,3000)});S.mk[n.id]=m}};
+  const draw=()=>{if(_n!==navId||!box.isConnected)return;const on=wsShareOn(),N=esc(p.name);
+    box.innerHTML=`${S.meets.map(m=>wsMeetHTML(m,p)).join('')}<div class="ws-card"><div class="ws-h"><b>${wa('friend')} 附近也在散步</b><label class="ws-sw"><input type="checkbox" id="wsShare" ${on?'checked':''}><i aria-hidden="true"></i><span>讓附近的人看到我</span></label></div>
+      ${!on?`<p class="ws-tip">打開後，附近 3 公里內也在散步、也有打開的會員，會看到「${N}」大約在多遠（只顯示距離，不顯示你的位置），可以互相打招呼、加好友。結束散步就會消失。</p>`
+      :S.near.length?`<ul class="ws-list">${S.near.map((x,i)=>{const L2=walkLevel(x.xp||0);return `<li>${wsAv(x)}<div class="ws-who"><b>${esc(x.name)} <em class="ws-lv">Lv.${L2.lv}</em></b><small>${esc(x.owner_name)}・約 ${x.dist>=1000?(x.dist/1000).toFixed(1)+' 公里':x.dist+' 公尺'}</small></div><div class="ws-acts">
+          <button type="button" class="ws-ib" data-w="${i}" ${x.waved?'disabled':''} aria-label="跟${esc(x.name)}打招呼">${x.waved?'✓':'👋'}</button>${x.has_card?`<button type="button" class="ws-ib${x.liked?' on':''}" data-l="${i}" ${x.liked?'disabled':''} aria-label="喜歡${esc(x.name)}">${x.liked?'💗':'🤍'}</button>`:''}${x.friend==='accepted'?'<span class="ws-fr">好友</span>':x.friend==='pending'?'<span class="ws-fr">邀請中</span>':`<button type="button" class="ws-ib add" data-f="${i}" aria-label="加${esc(x.owner_name)}為好友">${ic('userPlus')}</button>`}</div></li>`}).join('')}</ul>`
+      :`<p class="ws-tip">附近 3 公里內現在沒有其他人在散步，走著走著說不定就遇到了 🐾</p>`}
+      <button type="button" class="ws-note" id="wsNote">${wa('paw')}<span>在這裡留一封腳印信給好友</span></button>${S.notes.some(n=>!n.opened)?`<p class="ws-nt">${wa('map')} 附近有 ${S.notes.filter(n=>!n.opened).length} 封好友的腳印信，看地圖上的腳印，走近就會打開</p>`:''}</div>`;
+    const sw=$('#wsShare');if(sw)sw.onchange=async()=>{wsShareSet(sw.checked);if(!sw.checked){try{await sb.rpc('walk_gone')}catch(_){}S.near=[];draw()}else{draw();tick()}};
+    $('#wsNote').onclick=()=>wsNoteDrop(p);
+    box.querySelectorAll('[data-w]').forEach(b=>b.onclick=async()=>{const x=S.near[+b.dataset.w];b.disabled=true;const {data:r}=await Promise.resolve(sb.rpc('walk_wave',{p_to:x.user_id,p_pet:p.id,p_emo:'wave'})).catch(()=>({data:null}));
+      if(r&&r.ok){x.waved=true;b.textContent='✓';try{walkSnd('pick');walkParty(b)}catch(_){}toast(`👋 ${p.name}跟${x.name}打招呼了！`,2500)}else{b.disabled=false;toast(r&&r.why==='again'?'剛剛打過招呼了，等一下再打':r&&r.why==='limit'?'今天打招呼的次數用完了':'對方已經走遠了',2500)}});
+    box.querySelectorAll('[data-l]').forEach(b=>b.onclick=async()=>{const x=S.near[+b.dataset.l];b.disabled=true;const {error}=await sb.from('pet_card_likes').insert({pet_id:x.pet_id});if(!error||/duplicate/i.test(error.message||'')){x.liked=true;b.textContent='💗';b.classList.add('on');try{walkParty(b)}catch(_){}}else{b.disabled=false;toast('沒有按成功，等一下再試',2500)}});
+    box.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{const x=S.near[+b.dataset.f];b.disabled=true;try{await friendAdd(x.user_id,x.owner_name);x.friend='pending';draw()}catch(_){b.disabled=false}});
+    wsBindMeet(box,p,()=>tick(1));marks()};
+  let busy=false;
+  const tick=async quick=>{if(_n!==navId||!box.isConnected||!WKL){clearInterval(S.iv);return}if(busy)return;busy=true;
+    try{const c=WKL.cur||WKL.pts[WKL.pts.length-1],on=wsShareOn();
+      if(!quick){if(c&&on){await sb.rpc('walk_here',{p_pet:p.id,p_lat:c[0],p_lng:c[1]});const {data}=await sb.rpc('walk_nearby');S.near=data||[]}else S.near=[];
+        const {data:ib}=await sb.rpc('walk_inbox',{p_mark:true});const nw=((ib&&ib.waves)||[]).filter(w=>!w.seen&&!S.seenW.has(w.id));nw.forEach(w=>S.seenW.add(w.id));
+        nw.slice(0,2).forEach((w,i)=>setTimeout(()=>{toast(`${WS_EMO[w.emo]||'👋'} ${w.pet_name||w.owner_name}向${p.name}打招呼！`,3500);try{walkSnd('pick')}catch(_){}},i*3800));
+        const ng=((ib&&ib.gifts)||[]).filter(g=>!S.gifts.some(o=>o.id===g.id));if(S.lastN&&ng.length)toast(`🎁 ${ng[0].pet_name||ng[0].owner_name}送你禮物！散步結束後到「朋友」分頁收下`,4000);S.gifts=(ib&&ib.gifts)||[]}
+      let {data:ms}=await sb.rpc('walk_meet_active');ms=ms||[];
+      if(ms.length&&WKL.m>50&&!quick){for(const m of ms)await sb.rpc('walk_meet_progress',{p_meet:m.meet_id,p_pet:p.id,p_km:Math.round(WKL.m/10)/100});({data:ms}=await sb.rpc('walk_meet_active'));ms=ms||[]}
+      S.meets=ms;
+      if(c&&!quick&&Date.now()-S.lastN>180000){S.lastN=Date.now();const {data:ns}=await sb.rpc('walk_notes_near',{p_lat:c[0],p_lng:c[1]});S.notes=ns||[]}
+      if(c)for(const n of S.notes){if(n.opened||S.opened.has(n.id))continue;if(walkDist(c,[+n.lat,+n.lng])<=70){S.opened.add(n.id);const {data:r}=await sb.rpc('walk_note_open',{p_id:n.id,p_pet:p.id,p_lat:c[0],p_lng:c[1]});if(r&&r.ok){n.opened=true;n.msg=r.msg;wsNoteShow(n,r.first);if(r.first&&WKL&&WKL.g){try{WKL.g.sold.bone=(+WKL.g.sold.bone||0)-1}catch(_){}}}}}
+    }catch(_){}finally{busy=false}draw()};
+  draw();setTimeout(()=>tick(),2500);S.iv=setInterval(()=>tick(),45000)}
+// 「朋友」分頁：收件匣、揪團任務、送禮、我的腳印信
+async function wsFriendsTab(p,G,st,rerender){const el=$('#wkSoc2');if(!el||el._on)return;el._on=1;el.innerHTML='<p class="muted small">讀取中…</p>';
+  const [ib,ms,fp,mn]=await Promise.all([sb.rpc('walk_inbox',{p_mark:true}),sb.rpc('walk_meet_active'),sb.rpc('walk_friend_pets'),sb.rpc('walk_my_notes')].map(q=>q.then(r=>r.data).catch(()=>null)));if(!el.isConnected)return;
+  const I=ib||{},W=I.waves||[],GF=I.gifts||[],left=I.gifts_left==null?3:I.gifts_left,FP=fp||[],MN=mn||[],M=ms||[],bag=walkBag(st.lootAll,G);
+  const lootName=k=>(WALK_LOOT.find(x=>x[0]===k)||[k,'',k])[2];
+  el.innerHTML=`${GF.length||W.length?`<div class="card ws-box"><h3>${wa('chestopen')} 收件匣</h3>
+      ${GF.map(g=>`<div class="ws-row">${wsAv(g)}<div class="ws-who"><b>${esc(g.pet_name||g.owner_name)}送你 ${esc(lootName(g.item))} ×${g.n}</b><small>${g.msg?'「'+esc(g.msg)+'」・':''}${wsAgo(g.created_at)}</small></div><button type="button" class="btn sm" data-g="${g.id}">${wa(g.item)} 收下</button></div>`).join('')}
+      ${W.slice(0,8).map(w=>`<div class="ws-row">${wsAv(w)}<div class="ws-who"><b>${WS_EMO[w.emo]||'👋'} ${esc(w.pet_name||w.owner_name)}向${esc(p.name)}打招呼</b><small>${esc(w.owner_name)}・${wsAgo(w.created_at)}</small></div>${w.friend==='accepted'?'<span class="ws-fr">好友</span>':w.friend==='pending'?'<span class="ws-fr">邀請中</span>':`<button type="button" class="btn sm ghost" data-af="${esc(w.from_user)}" data-an="${esc(w.owner_name)}">${ic('userPlus')} 加好友</button>`}</div>`).join('')}</div>`:''}
+    <div class="card ws-box"><h3>${wa('friend')} 揪團散步任務</h3>${M.length?M.map(m=>wsMeetHTML(m,p)).join(''):`<p class="ws-sp">在「交朋友 → 揪團約玩」報名或發起散步揪團，揪團時間前後打開散步冒險，就會變成團隊任務：大家的公里數加在一起、合力打公園頭目，完成後每個人都能開團隊寶箱；真的碰面一起走，獎勵加倍。</p><a class="btn ghost block" href="#/pals?tab=meets">${wa('friend')} 去看揪團約玩</a>`}</div>
+    <div class="card ws-box"><h3>${wa('gift')} 送禮物給好友 <span class="muted small">今天還能送 ${left} 次</span></h3>${FP.length?`<div class="ws-fl">${FP.map((f,i)=>`<div class="ws-row">${wsAv(f)}<div class="ws-who"><b>${esc(f.name)}</b><small>${esc(f.owner_name)}</small></div><button type="button" class="btn sm" data-sg="${i}" ${left>0?'':'disabled'}>${wa('gift')} 送禮</button></div>`).join('')}</div>`:`<p class="ws-sp">還沒有好友。加好友後，可以把背包裡的寶物送給好友的毛孩，也能在散步路上留腳印信給對方。</p><button type="button" class="btn ghost block" id="wsAddF">${ic('userPlus')} 加好友</button>`}</div>
+    ${MN.length?`<div class="card ws-box"><h3>${wa('paw')} 我留的腳印信</h3>${MN.map(n=>`<div class="ws-row"><div class="ws-who"><b>「${esc(n.msg)}」</b><small>${wsAgo(n.created_at)}留的・${n.opens?`${n.opens} 位好友打開了`:'還沒有好友打開'}</small></div></div>`).join('')}</div>`:''}`;
+  el.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{b.disabled=true;const {data:r}=await Promise.resolve(sb.rpc('walk_gift_claim',{p_id:+b.dataset.g,p_pet:p.id})).catch(()=>({data:null}));if(r&&r.ok){try{walkSnd('chest');walkParty(b)}catch(_){}toast(`收下了：${lootName(r.item)} ×${r.n}，放進${p.name}的背包`,3000);setTimeout(()=>rerender&&rerender(),900)}else{toast('這份禮物已經收過了',2500)}});
+  el.querySelectorAll('[data-af]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await friendAdd(b.dataset.af,b.dataset.an);b.outerHTML='<span class="ws-fr">邀請中</span>'}catch(_){b.disabled=false}});
+  {const a=el.querySelector('#wsAddF');if(a)a.onclick=()=>friendAddSheet()}
+  wsBindMeet(el,p,()=>{el._on=0;wsFriendsTab(p,G,st,rerender)});
+  el.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{const f=FP[+b.dataset.sg],ks=WALK_LOOT.filter(x=>(+bag[x[0]]||0)>0);
+    if(!ks.length){toast('背包是空的，先去散步撿寶物吧',2500);return}let pick=ks[0][0],n=1;
+    wsSheet(`<h2 class="ws-sh">${wa('gift')} 送禮物給 ${esc(f.name)}</h2><p class="ws-sp">從${esc(p.name)}的背包挑一樣寶物送給好友（${esc(f.owner_name)}）。送出去就會從背包拿掉。</p>
+      <div class="ws-gi">${ks.map(x=>`<button type="button" class="ws-gb${x[0]===pick?' on':''}" data-k="${x[0]}">${wa(x[0])}<b>${x[2]}</b><small>有 ${bag[x[0]]} 個</small></button>`).join('')}</div>
+      <div class="ws-gn"><span>數量</span>${[1,2,3].map(k=>`<button type="button" class="ws-nb${k===1?' on':''}" data-n="${k}">${k}</button>`).join('')}</div>
+      <input id="wsGm" maxlength="60" placeholder="寫一句話（可以不寫）">
+      <div class="ws-sb"><button type="button" class="btn ghost" data-x>取消</button><button type="button" class="btn" id="wsGs">${wa('gift')} 送出</button></div>`,sh=>{
+      const upd=()=>{sh.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x.dataset.k===pick));sh.querySelectorAll('[data-n]').forEach(x=>{const k=+x.dataset.n;x.classList.toggle('on',k===n);x.disabled=k>(+bag[pick]||0)})};
+      sh.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{pick=x.dataset.k;n=Math.min(n,+bag[pick]||1);upd()});sh.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{n=+x.dataset.n;upd()});upd();
+      sh.querySelector('#wsGs').onclick=async e=>{e.currentTarget.disabled=true;const {data:r}=await Promise.resolve(sb.rpc('walk_gift',{p_pet:p.id,p_to:f.user_id,p_item:pick,p_n:n,p_msg:sh.querySelector('#wsGm').value.trim()||null})).catch(()=>({data:null}));
+        if(r&&r.ok){closeOverlay(sh);try{walkSnd('chest')}catch(_){}toast(`送出了！${f.name}會在「朋友」分頁收到 ${lootName(pick)} ×${n}`,3500);setTimeout(()=>rerender&&rerender(),900)}
+        else{e.currentTarget.disabled=false;toast(r&&r.why==='limit'?'今天已經送 3 次了，明天再送':r&&r.why==='bag'?'背包裡的數量不夠':r&&r.why==='friend'?'要先互相加好友才能送':r&&r.why==='text'?'交朋友區不能寫買賣、配種相關的內容':'沒有送成功，等一下再試',3000)}}})})}
