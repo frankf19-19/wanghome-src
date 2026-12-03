@@ -699,6 +699,7 @@ async function _renderWalkGo(id){const _n=navId;if(!requireLogin())return;
     <p class="small" style="text-align:center;margin-top:6px"><button type="button" class="wk-link" id="wgQuit">不記了，放棄這一次</button></p>
   </div>`;
   const map=typeof L!=='undefined'?walkMap('wgMap',WKL.cur||WKL.pts[WKL.pts.length-1]||[23.7,121],WKL.pts.length?17:7,1):null;if(!map)$('#wgMap').innerHTML='<div class="nomap-msg">地圖沒有載入，但公里數和時間照常記錄。</div>';
+  const mist=map?walkFog(map,id):null;
   try{wkSocStart(p,map,_n)}catch(_){}
   const itemMk={},stMk={};let tgtMk=null,monMk=null,monK='',fighting=false,line=null,meMk=null,follow=true,first=true,pawN=0,lastHalf=Math.floor((WKL.m/1000)/0.5);const spotMk=[];
   const ui=()=>{if(_n!==navId||!$('#wgKm')||!WKL)return;
@@ -729,7 +730,7 @@ async function _renderWalkGo(id){const _n=navId;if(!requireLogin())return;
     $('#wgMsg').textContent=WKL.err===1?'沒有定位權限。請到手機設定允許汪喵回家使用位置，再回來這一頁。':WKL.err?'暫時抓不到位置，走到比較空曠的地方再試試。':!WKL.pts.length?(WKL.acc?'訊號還不夠準，再等一下…':'正在找你的位置…'):(WKL.acc>40?'訊號有點弱，這一段先不記。':'記錄中，慢慢走。');
     $('#wgSpots').innerHTML=WKL.spots.map(s=>`<img src="${esc(thumbUrl(safeU(s.photo)))}" alt="風景照" onerror="this.onerror=null;this.src='${esc(safeU(s.photo))}'">`).join('');
     if(!map)return;const rk=WKL.pts.length+'|'+(WKL.cur&&WKL.acc<=40?WKL.cur[0]+','+WKL.cur[1]:'');const same=rk===map._rk;map._rk=rk;const ll=same?null:WKL.pts.map(x=>[x[0],x[1]]);if(ll&&ll.length&&WKL.cur&&WKL.acc<=40)ll.push([WKL.cur[0],WKL.cur[1]]);if(ll&&WKL.pts.length&&!map._st){map._st=L.marker([WKL.pts[0][0],WKL.pts[0][1]],{icon:L.divIcon({className:'',html:'<div class="wg-start">起點</div>',iconSize:[44,24],iconAnchor:[22,12]}),interactive:false,keyboard:false,zIndexOffset:-100}).addTo(map)}if(!ll){}else if(!line){L.polyline(ll,{color:'#fff',weight:11,opacity:.9,lineJoin:'round',lineCap:'round',interactive:false}).addTo(map)._bg=1;line=L.polyline(ll,{color:'#D42A1E',weight:6,opacity:.95,lineJoin:'round',lineCap:'round',interactive:false}).addTo(map);line._bgL=null;map.eachLayer(x=>{if(x._bg)line._bgL=x})}else{line.setLatLngs(ll);if(line._bgL)line._bgL.setLatLngs(ll)}
-    const c=WKL.cur||WKL.pts[WKL.pts.length-1];if(c){if(!meMk)meMk=L.marker([c[0],c[1]],{icon:L.divIcon({className:'',html:`<div class="wg-me">${waPet(p)}</div>`,iconSize:[44,44],iconAnchor:[22,22]}),interactive:false,zIndexOffset:1000}).addTo(map);else meMk.setLatLng([c[0],c[1]]);
+    const c=WKL.cur||WKL.pts[WKL.pts.length-1];if(c){if(!meMk)meMk=L.marker([c[0],c[1]],{icon:L.divIcon({className:'',html:`<div class="wg-me2"><i class="wg-aura"></i><i class="wg-dir"></i><div class="wg-me">${waPet(p)}</div></div>`,iconSize:[44,44],iconAnchor:[22,22]}),interactive:false,zIndexOffset:1000}).addTo(map);else meMk.setLatLng([c[0],c[1]]);try{const P=WKL.pts,n=P.length;if(n>=2){let j=n-2;while(j>0&&walkDist(P[j],P[n-1])<8)j--;if(walkDist(P[j],P[n-1])>=6){const y=P[n-1][0]-P[j][0],x=(P[n-1][1]-P[j][1])*Math.cos(P[n-1][0]*Math.PI/180),deg=Math.atan2(x,y)*180/Math.PI;const d=meMk.getElement()&&meMk.getElement().querySelector('.wg-dir');if(d){d.style.transform=`rotate(${deg}deg)`;d.style.opacity=1}}}}catch(_){}try{mist&&mist.tick()}catch(_){}
       if(follow){map.setView([c[0],c[1]],first?17:map.getZoom(),{animate:!first});first=false}}
     const its=WKL.items||[];for(const k in itemMk)if(!its.some(x=>String(x.id)===k)){try{map.removeLayer(itemMk[k])}catch(_){}delete itemMk[k]}
     for(const it of its)if(!itemMk[it.id]){const x=WALK_LOOT.find(a=>a[0]===it.k)||WALK_LOOT[0];itemMk[it.id]=L.marker(it.p,{icon:L.divIcon({className:'',html:`<div class="wg-item">${wa(x[0])}</div>`,iconSize:[40,40],iconAnchor:[20,20]}),interactive:true,keyboard:false,zIndexOffset:500}).addTo(map);itemMk[it.id].on('click',()=>{const c=WKL&&(WKL.cur||WKL.pts[WKL.pts.length-1]),d=c?Math.round(walkDist(c,it.p)):null;toast(`${x[2]}${d!=null?`，大約 ${d} 公尺`:''}・靠近就會自動撿起來`,2500)})}
@@ -766,7 +767,7 @@ $('#wgRun').onclick=()=>{if(!WKL)return;if(WKL.run&&!WKL.run.done){toast('跑起
   {const g=walkGift(id);if(g&&WKL){const ks=[];for(const k in g)for(let i=0;i<(+g[k]||0)&&i<5;i++)ks.push(k);const got=wkGive(ks.filter(k=>WALK_LOOT.some(x=>x[0]===k)));try{const left={};const g2=[...got];for(const k of ks){const i=g2.indexOf(k);if(i>=0)g2.splice(i,1);else left[k]=(+left[k]||0)+1}Object.keys(left).length?localStorage.setItem('wm_wk_gift_'+id,JSON.stringify(left)):localStorage.removeItem('wm_wk_gift_'+id);walkGiftT(id);walkExtDirty(id,1)}catch(_){}if(got.length)setTimeout(()=>walkChest('本週挑戰寶箱',0,got),1200)}}
   {const h=new Date().getHours()+new Date().getMinutes()/60,K='wm_wk_tb_'+id,td=todayStr();let done='';try{done=localStorage.getItem(K)||''}catch(_){}const kind=h>=5&&h<9?'m':h>=16.5&&h<18.5?'e':'';if(kind&&done!==td+kind&&WKL&&!WKL.tbDone){WKL.tbDone=1;try{localStorage.setItem(K,td+kind)}catch(_){}const got=wkGive(kind==='m'?['bone','ball']:[Math.random()<.4?'star':'frisbee']);if(got.length)setTimeout(()=>{toast(kind==='m'?'☀️ 早安散步獎勵！早上的空氣最好聞':'🌇 夕陽散步獎勵！傍晚不那麼熱，最適合帶毛孩出門',3500);wkSay(kind==='m'?'早安！今天第一個聞到的味道是你的。':'夕陽好漂亮，我們慢慢走。')},2500)}}
   // 迷霧地圖：走過的路段會變亮
-  let fogL=null,fogN=-1;const fogR=map&&L.canvas?L.canvas({padding:.3}):undefined;const fog=()=>{if(!map||!WKL)return;if(!WKL.cells){let a=[];try{a=JSON.parse(localStorage.getItem('wm_wk_cells_'+id)||'[]')}catch(_){}WKL.cells=new Set(Array.isArray(a)?a:[])}const b=map.getBounds();if(!fogL)fogL=L.layerGroup().addTo(map);fogL.clearLayers();let n=0;for(const k of WKL.cells){const [i,j]=k.split('_').map(Number),la=i*.0005,ln=j*.0005;if(la<b.getSouth()-.001||la>b.getNorth()+.001||ln<b.getWest()-.001||ln>b.getEast()+.001)continue;L.rectangle([[la-.00025,ln-.00025],[la+.00025,ln+.00025]],{stroke:false,fillColor:'#3DBE6B',fillOpacity:.16,interactive:false,renderer:fogR}).addTo(fogL);if(++n>900)break}fogN=WKL.cells.size};
+  let fogL=null,fogN=-1;const fogR=map&&L.canvas?L.canvas({padding:.3}):undefined;const fog=()=>{if(!map||!WKL||mist)return;if(!WKL.cells){let a=[];try{a=JSON.parse(localStorage.getItem('wm_wk_cells_'+id)||'[]')}catch(_){}WKL.cells=new Set(Array.isArray(a)?a:[])}const b=map.getBounds();if(!fogL)fogL=L.layerGroup().addTo(map);fogL.clearLayers();let n=0;for(const k of WKL.cells){const [i,j]=k.split('_').map(Number),la=i*.0005,ln=j*.0005;if(la<b.getSouth()-.001||la>b.getNorth()+.001||ln<b.getWest()-.001||ln>b.getEast()+.001)continue;L.rectangle([[la-.00025,ln-.00025],[la+.00025,ln+.00025]],{stroke:false,fillColor:'#3DBE6B',fillOpacity:.16,interactive:false,renderer:fogR}).addTo(fogL);if(++n>900)break}fogN=WKL.cells.size};
   if(map){map.on('moveend',fog);setTimeout(fog,800)}
   WKL.onUi=ui;ui();rb();runB();
   const tick2=setInterval(()=>{if(_n!==navId||!WKL||!$('#wgKm')){clearInterval(tick2);return}const now=Date.now();
@@ -944,6 +945,24 @@ async function _renderPetWalks(id,ym,justDs,newBadges){const _n=navId,seq=++__wk
   app.querySelectorAll('.wk-tws').forEach(b=>b.onclick=()=>walkTwShow(p,+b.dataset.i,st.kmAll,TWD.when));
   app.querySelectorAll('.wk-del').forEach(b=>b.onclick=async()=>{if(!(await askSheet({title:'刪除這筆散步紀錄？',body:'刪掉後那天的印章也會不見（如果那天只有這一筆）。',ok:'刪除',danger:true})))return;b.disabled=true;const {error}=await sb.from('pet_walks').delete().eq('id',b.dataset.id);if(_n!==navId)return;if(error){b.disabled=false;return toast('沒有刪掉：'+friendlyErr(error.message||error),4000)}toast('已刪除');go(ym)})}
 
+
+// 探索地圖：還沒走過的地方蒙一層薄霧，走過的地方（這隻毛孩所有散步的探索格）變清楚
+function walkFog(map,petId){if(typeof L==='undefined')return null;let last=0,raf=0;const night=typeof walkNight==='function'&&walkNight();
+  const cells=()=>{if(WKL&&WKL.cells&&WKL.petId===petId)return WKL.cells;try{return new Set(JSON.parse(localStorage.getItem('wm_wk_cells_'+petId)||'[]'))}catch(_){return new Set()}};
+  const Fog=L.Layer.extend({onAdd(m){this._m=m;const c=this._c=L.DomUtil.create('canvas','wg-fog');c.style.pointerEvents='none';m.getPanes().overlayPane.appendChild(c);m.on('move zoom moveend zoomend resize viewreset',this._q,this);this._d()},
+    onRemove(m){m.off('move zoom moveend zoomend resize viewreset',this._q,this);this._c.remove()},
+    _q(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;this._d()})},
+    _d(){const m=this._m,c=this._c;if(!m||!c)return;const sz=m.getSize(),dpr=Math.min(2,window.devicePixelRatio||1);L.DomUtil.setPosition(c,m.containerPointToLayerPoint([0,0]));
+      if(c.width!==Math.round(sz.x*dpr)||c.height!==Math.round(sz.y*dpr)){c.width=Math.round(sz.x*dpr);c.height=Math.round(sz.y*dpr);c.style.width=sz.x+'px';c.style.height=sz.y+'px'}
+      const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,sz.x,sz.y);
+      g.fillStyle=night?'rgba(18,24,42,.42)':'rgba(255,255,255,.38)';g.fillRect(0,0,sz.x,sz.y);
+      const b=m.getBounds().pad(.2),ctr=m.getCenter(),mpp=40075016*Math.cos(ctr.lat*Math.PI/180)/Math.pow(2,m.getZoom()+8),r=Math.max(10,48/mpp);
+      g.globalCompositeOperation='destination-out';const pts=[];
+      for(const k of cells()){const i=k.indexOf('_');const la=+k.slice(0,i)*.0005,ln=+k.slice(i+1)*.0005;if(la<b.getSouth()||la>b.getNorth()||ln<b.getWest()||ln>b.getEast())continue;pts.push(m.latLngToContainerPoint([la,ln]))}
+      if(WKL&&WKL.petId===petId)for(const q of WKL.pts.slice(-400))if(b.contains([q[0],q[1]]))pts.push(m.latLngToContainerPoint([q[0],q[1]]));
+      for(const pt of pts){const gr=g.createRadialGradient(pt.x,pt.y,r*.35,pt.x,pt.y,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(pt.x,pt.y,r,0,7);g.fill()}
+      g.globalCompositeOperation='source-over'}});
+  const f=new Fog().addTo(map);return {tick(){const t=Date.now();if(t-last<2500)return;last=t;f._q()},layer:f}}
 // ===== 散步 × 交朋友（v1.135）：附近散步的毛孩、打招呼、腳印信、揪團團隊任務、送禮 =====
 const WS_SHARE_K='wm_wk_share',WS_EMO={wave:'👋',heart:'💗',paw:'🐾'};
 function wsShareOn(){try{return localStorage.getItem(WS_SHARE_K)==='1'}catch(_){return false}}
