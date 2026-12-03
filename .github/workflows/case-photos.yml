@@ -1,0 +1,28 @@
+name: 上傳協尋照片
+# 手動執行：把指定分支上的 jpg 上傳到 Supabase Storage photos/cases/（站長幫別人發協尋時用），檔名前面加時間避免重複
+on:
+  workflow_dispatch:
+    inputs:
+      branch: { description: "放照片的分支", required: true }
+      tag: { description: "檔名前綴（英數）", required: true }
+permissions:
+  contents: read
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.branch }}" }
+      - env:
+          KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^[a-z0-9-]+$ ]] || exit 1
+          for f in *.jpg; do
+            p="cases/${TAG}-${f}"
+            H=(-H "apikey: $KEY" -H "Content-Type: image/jpeg" -H "x-upsert: true")
+            [[ "$KEY" == eyJ* ]] && H+=(-H "Authorization: Bearer $KEY")
+            c=$(curl -sS -o /tmp/o -w '%{http_code}' -X POST "https://nopyhfpaykkiieudvoko.supabase.co/storage/v1/object/photos/$p" "${H[@]}" --data-binary @"$f")
+            echo "::notice::$p $c $(head -c 200 /tmp/o)"
+          done
