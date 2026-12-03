@@ -307,3 +307,23 @@ button.wg-goal:focus-visible{outline:3px solid #E8B23A;outline-offset:2px}
 .wg .wg-rad{font-size:12.5px;padding:5px 9px;border-width:1.5px;border-radius:999px}.wg .wg-rad .wa{width:22px;height:22px}
 .wg .wg-hud{gap:5px;left:6px;right:6px;top:6px}.wg .wg-hud>div{padding:3px 4px 4px;border-radius:12px;border-width:1.5px;background:rgba(255,248,214,.9);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .wg .wg-hud b{font-size:clamp(16px,5vw,21px)}.wg .wg-hud span{font-size:11px}
+
+/* 小怪、寶物、補給站：出場彈出＋腳下影子 */
+.wg-item,.wg-mon{filter:drop-shadow(0 7px 4px rgba(40,25,10,.28))}
+.wg-item{animation:wgPop .5s cubic-bezier(.2,1.6,.4,1) both,wgBob 1.1s .5s ease-in-out infinite alternate}
+.wg-mon{animation:wgPop .55s cubic-bezier(.2,1.6,.4,1) both,wgBob .7s .55s ease-in-out infinite alternate}
+@keyframes wgPop{0%{transform:scale(.2) translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.wg-item,.wg-mon{animation:none}}
+/* 探索進度 */
+.wg-exp{position:absolute;left:8px;top:64px;z-index:500;margin:0;display:flex;align-items:center;gap:4px;padding:3px 10px 3px 4px;border-radius:999px;background:rgba(255,255,255,.92);border:1.5px solid #141E22;font-size:12.5px;font-weight:800;color:#141E22;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.wg-exp .wa{width:22px;height:22px}.wg-exp b{color:#2E8B3E}
+/* 發現新地點卡片 */
+.wdisc{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;background:rgba(20,30,34,.35);animation:wdIn .3s ease-out}
+.wdisc.out{animation:wdOut .5s ease-in forwards}
+.wdisc-c{width:min(300px,84vw);padding:18px 18px 16px;border-radius:24px;background:linear-gradient(180deg,#FFFBEA,#FFEFC2);border:3px solid #141E22;box-shadow:5px 5px 0 #141E22;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;animation:wdPop .6s cubic-bezier(.2,1.5,.4,1)}
+.wdisc-t{font-size:15px;font-weight:900;color:#fff;background:#2E8B3E;border-radius:999px;padding:4px 14px}
+.wdisc-a{width:110px!important;height:110px!important;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+.wdisc-c b{font-size:22px;font-weight:900;color:#141E22}.wdisc-c small{font-size:13px;color:#5B4A36;font-weight:700}
+.wdisc-c em{font-style:normal;display:flex;align-items:center;gap:4px;font-weight:900;color:#B9650F}.wdisc-c em .wa{width:26px;height:26px}
+@keyframes wdIn{from{opacity:0}}@keyframes wdOut{to{opacity:0}}@keyframes wdPop{0%{transform:scale(.5) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.wdisc,.wdisc-c{animation:none}}
