@@ -1,3 +1,3 @@
-select c.id,c.name,c.status,c.source,c.created_at,c.social_ok,c.social_posted_at is not null as posted,c.social_reel_url is not null as reel,(p.is_admin) adm,c.lost_city,c.lost_district,c.contact_name,c.phone_public,array_length(c.photos,1) np,c.photos[1] p1
-from public.cases c left join public.profiles p on p.id=c.owner_id
-where c.contact_phone like '%0977394001%' or c.name like '%旺來%' or c.created_at>now()-interval '6 days' order by c.created_at desc limit 8;
+select c.id,c.name,c.source,c.created_at,c.owner_id,c.social_ok,c.social_posted_at,c.social_reel_url,c.social_poster_url,c.social_post,c.lost_city,c.lost_district,c.lost_place,c.lost_at,c.contact_name,c.phone_public,c.sex,c.age_text,c.breed,c.colour,c.features,c.has_chip,c.species,c.photos
+from public.cases c join public.profiles p on p.id=c.owner_id and p.is_admin
+order by c.created_at desc limit 2;
