@@ -7,7 +7,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - run: |
-          npm i playwright@1.49.1 >/dev/null 2>&1 && npx playwright install --with-deps webkit >/dev/null 2>&1
+          npm i playwright@1.49.1 && npx playwright install --with-deps webkit | tail -3
           cat > t.mjs <<'JS'
           import { webkit, devices } from 'playwright';
           const b = await webkit.launch(); const c = await b.newContext({ ...devices['iPhone 13'] });
@@ -16,7 +16,7 @@ jobs:
           for (const u of ['https://wangmiaotw.com/?v9=c#/', 'https://wangmiaotw.com/?v9=c#/me', 'https://wangmiaotw.com/app-live/index.page.txt']) {
             if (u.endsWith('.txt')) { const r = await p.request.get(u); const t = await r.text(); console.log('live index', t.match(/BUILD = '[^']+'/)?.[0], t.length); continue }
             await p.goto(u, { waitUntil: 'load' }); await p.waitForTimeout(5000);
-            console.log(u, await p.evaluate(() => typeof BUILD !== 'undefined' ? BUILD : 'no BUILD'), document ? '' : '');
+            console.log(u, await p.evaluate(() => typeof BUILD !== 'undefined' ? BUILD : 'no BUILD'));
           }
           console.log('ERRS\n' + errs.join('\n')); await b.close();
           JS
