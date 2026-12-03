@@ -629,7 +629,9 @@ def build(c, photos, out, look=None, seed=None):
         except Exception as e: print('街道地圖拿不到，這支只用縣市地圖：', str(e)[:120], file=sys.stderr)
 
     # 場景：(名稱, 秒數)；地圖可能在特徵前或後
-    order = [('hook', 3.6), ('look', 5.5), ('map', 7.0 if st else 5.5), ('todo', 4.5), ('call', 6.0)]   # 痛點 → 認得嗎 → 在你附近 → 怎麼做 → 分享就是回家的路
+    order = [('hook', 3.6), ('look', 5.5), ('map', 7.0 if st else 5.5), ('todo', 4.5), ('call', 6.0)]
+    if os.environ.get('REEL_NO_VOICE') == '1':   # 沒有旁白：放慢，每段都看得清楚，詳細地點停久一點
+        order = [('hook', 5.0), ('look', 8.0), ('map', 13.0 if st else 8.0), ('todo', 7.0), ('call', 8.0)]   # 痛點 → 認得嗎 → 在你附近 → 怎麼做 → 分享就是回家的路
     trans = ['fade', 'slide', 'zoom'][(rn_ * 2) % 3] if isinstance(rn_, int) else rnd.choice(['fade', 'slide', 'zoom'])
     TR = .6
     starts = []; t0 = 0
@@ -676,6 +678,8 @@ def build(c, photos, out, look=None, seed=None):
         total = t0
     vtrack = [(starts[i] + LEAD[k], voice[k][0]) for i, (k, _) in enumerate(order) if k in voice]
     DEF = {'hook': [.3, 1.1], 'map': [.6, 2.8, 4.4], 'look': [.2] + [1.0 + 1.2 * i for i in range(4)], 'todo': [.2, .9, 1.9, 2.9], 'call': [.3, 1.3, 2.6]}
+    if os.environ.get('REEL_NO_VOICE') == '1':   # 沒有旁白：字一句一句慢慢出來
+        DEF = {'hook': [.4, 1.6], 'map': [.8, 4.5, 7.0], 'look': [.3] + [1.5 + 1.8 * i for i in range(4)], 'todo': [.3, 1.4, 2.8, 4.2], 'call': [.4, 1.8, 3.6]}
     def sg(k, i):
         """第 k 段旁白第 i 句開始的秒數（沒有旁白時用預設節奏）"""
         if k in voice:
