@@ -1,0 +1,17 @@
+name: 正式站檢查
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1.48.2 && npx playwright install --with-deps chromium
+      - run: mkdir -p shots && node tools/live_check.mjs
+      - if: always()
+        run: |
+          cd shots && git init -q && git checkout -q -b live-check && git add . && git -c user.name=ci -c user.email=ci@wangmiaotw.com commit -qm check
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" live-check
