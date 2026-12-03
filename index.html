@@ -3736,6 +3736,44 @@ html.v9c .h9ht{top:100px}
 html.v9 .h9q a{font-size:12px!important}
 html.v9 .h9qi svg{width:32px!important;height:32px!important}
 html.v9 .tabbar a.on svg path,html.v9 .tabbar a.on svg circle,html.v9 .tabbar a.on svg ellipse{fill:currentColor}
+
+/* 細節第三輪：協尋頁、通報、清單 */
+html.v9 body[data-route="case"] .tabbar{display:grid!important}
+html.v9 .mb-back{color:var(--ink)!important}
+html.v9 .gallery.xhero .main{height:228px!important}
+html.v9 .v9name{font-size:28px!important;margin:6px 0 0!important}
+html.v9 .v9stat{margin-top:10px!important;padding:8px 2px!important}html.v9 .v9stat b{font-size:13px!important}html.v9 .v9stat>div{font-size:14.5px!important;gap:2px!important}
+html.v9 .v9h{margin:12px 0 6px!important;font-size:16.5px!important}
+html.v9 .v9chips span{padding:4px 15px!important;font-size:13.5px!important}
+html.v9 .v9words{font-size:14px!important;padding:8px 12px!important;line-height:1.6!important}
+html.v9 .v9act a{height:48px!important;font-size:16.5px!important}
+html.v9c .v9a2{background:rgba(32,40,51,.9)!important}
+html.v9 .v9rh{height:128px!important}html.v9 .v9rh p{font-size:24px!important;padding-top:10px!important}html.v9 .v9rh img{width:46%!important}
+html.v9 .v9warn{margin:2px 0 10px!important;padding:7px 12px!important;font-size:14px!important}
+html.v9 body[data-route="seen"] .bigbtn{min-height:66px!important;padding:5px 12px 5px 8px!important;margin:0 0 8px!important;gap:12px!important}
+html.v9 body[data-route="seen"] .bigbtn .bb-ic.bb-art{width:64px!important;height:54px!important}
+html.v9 body[data-route="seen"] .bigbtn .bb-ic.bb-art img{width:56px!important;height:56px!important}
+html.v9 body[data-route="seen"] .bigbtn .bb-t b{font-size:17px!important}html.v9 body[data-route="seen"] .bigbtn .bb-t small{font-size:13px!important}
+html.v9 body[data-route="seen"] .bigbtn .bb-go{font-size:28px!important;font-weight:400!important}
+html.v9 .v9big{height:48px!important;margin:10px 0 6px!important}
+.v9fh,.v9cs,.v9dds,.v9cnt{display:none}
+html.v9 #app.listonly .xt,html.v9 #app.listonly .xfbtn{display:none!important}
+html.v9 #app.listonly .xsearch{width:100%}
+html.v9 #app.listonly .v9dds{display:flex;gap:6px}
+html.v9 #app.listonly .xcrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+html.v9 .v9dd{display:inline-flex!important;align-items:center;gap:2px;white-space:nowrap}
+html.v9 #app.listonly .v9cnt{display:block;margin:2px 4px 8px;font-size:14px;font-weight:700;color:var(--ink)}
+html.v9 #app.listonly .v9cnt b{font-weight:800}
+html.v9 .xfeed .v9fh{display:grid;place-items:center;position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.35);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:3}
+html.v9 .xfeed .v9fh.on{color:#EF5A2A;background:rgba(255,255,255,.9)}html.v9 .xfeed .v9fh.on path{fill:currentColor}
+html.v9 .xfeed .v9cs{display:inline;font-style:normal;margin-left:3px;font-weight:700}.v9cs.m{color:#3B82D6}.v9cs.f{color:#E0628F}
+html.v9 .xfeed[data-v="grid"] .ccard .ph{aspect-ratio:4/3!important}
+html.v9 .xfeed[data-v="grid"] .ccard .m,html.v9 .xfeed[data-v="grid"] .ccard .chips{display:none!important}
+html.v9 .xfeed[data-v="grid"] .ccard .b{padding:8px 10px 10px!important}
+html.v9 .xfeed[data-v="grid"] .ccard .t{font-size:17px!important}
+html.v9 .xfeed[data-v="grid"] .ccard .loc{color:var(--ink)!important;font-size:13px!important}
+html.v9 .xfeed[data-v="grid"] .ccard .loc .ico{fill:#EF7A35;stroke:#fff;color:#EF7A35}
+html.v9 .xfeed[data-v="grid"] .ccard .band{left:8px!important;bottom:8px!important}
 </style>
 </head>
 <body>
@@ -4831,12 +4869,12 @@ function renderSeen(){
   setTitle(document.documentElement.classList.contains('v9')?'通報':'看到或撿到毛孩');
   app.innerHTML=`<div class="v9rh" aria-hidden="true"><p>你遇到的是<br>哪一種？</p><img src="art/ui/hero-pets.webp" alt="" width="640" height="494"></div><p class="v9warn" aria-hidden="true"><span>!</span>先別追，拍照、記下時間地點就好</p><h1>你遇到的是哪一種？</h1><p class="tipbox ic-tip" style="margin:6px 0 12px"><span class="tb-ic">${ic('alert')}</span><span><b>先別追</b>，追趕只會讓毛孩跑更遠。拍照、記下時間地點就好。</p>
   <div class="choose">
-    <a class="bigbtn b-red" href="#/injured"><span class="bb-ic bb-art">${artImg(document.documentElement.classList.contains('v9')?"rep1":"scn1",60)}</span><span class="bb-t"><b>毛孩受傷了</b><small>一鍵通報位置、撥打 1959 救援</small></span><span class="bb-go" aria-hidden="true">›</span></a>
-    <a class="bigbtn b-green" href="#/found/new?k=found"><span class="bb-ic bb-art">${artImg(document.documentElement.classList.contains('v9')?"rep2":"scn2",60)}</span><span class="bb-t"><b>毛孩在我這裡</b><small>我已經帶走、收留或送醫了</small></span><span class="bb-go" aria-hidden="true">›</span></a>
-    <a class="bigbtn b-white" href="#/found/new?k=seen"><span class="bb-ic bb-art">${artImg(document.documentElement.classList.contains('v9')?"rep3":"scn3",60)}</span><span class="bb-t"><b>我看到，但沒有帶走</b><small>在路上、公園看到流浪或走失的</small></span><span class="bb-go" aria-hidden="true">›</span></a>
+    <a class="bigbtn b-red" href="#/injured"><span class="bb-ic bb-art">${artImg(document.documentElement.classList.contains('v9')?"rep1":"scn1",60)}</span><span class="bb-t"><b>毛孩受傷了</b><small>一鍵通報位置、撥打 1959<span class="v9x"> 救援</span></small></span><span class="bb-go" aria-hidden="true">›</span></a>
+    <a class="bigbtn b-green" href="#/found/new?k=found"><span class="bb-ic bb-art">${artImg(document.documentElement.classList.contains('v9')?"rep2":"scn2",60)}</span><span class="bb-t"><b>毛孩在我這裡</b><small><span class="v9x">我</span>已經帶走、收留或送醫<span class="v9x">了</span></small></span><span class="bb-go" aria-hidden="true">›</span></a>
+    <a class="bigbtn b-white" href="#/found/new?k=seen"><span class="bb-ic bb-art">${artImg(document.documentElement.classList.contains('v9')?"rep3":"scn3",60)}</span><span class="bb-t"><b>我看到，但沒有帶走</b><small>在路上<span class="v9x">、公園</span>看到<span class="v9x">流浪或走失的</span></small></span><span class="bb-go" aria-hidden="true">›</span></a>
   </div>
-  <a class="bigbtn b-white" href="#/photo" style="margin-top:12px"><span class="bb-ic bb-art">${artImg(document.documentElement.classList.contains('v9')?"rep4":"scn4",60)}</span><span class="bb-t"><b>用照片找找看毛孩的主人</b><small>上傳照片，AI 比對走失協尋和收容所</small></span><span class="bb-go" aria-hidden="true">›</span></a>
-  <a class="bigbtn b-white" href="#/lost" style="margin-top:12px"><span class="bb-ic bb-art">${artImg(document.documentElement.classList.contains('v9')?"rep5":"scn5",60)}</span><span class="bb-t"><b>是協尋名單上的某一隻</b><small>找到毛孩的案件，直接回報給飼主</small></span><span class="bb-go" aria-hidden="true">›</span></a><a class="v9big" href="#/new"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><ellipse cx="5.2" cy="10.2" rx="2.2" ry="2.7"/><ellipse cx="9.3" cy="5.8" rx="2.3" ry="2.9"/><ellipse cx="14.7" cy="5.8" rx="2.3" ry="2.9"/><ellipse cx="18.8" cy="10.2" rx="2.2" ry="2.7"/><path d="M12 11.2c-3.4 0-6.6 4.2-6.6 6.9 0 1.8 1.4 2.9 3.1 2.9 1.4 0 2.3-.8 3.5-.8s2.1.8 3.5.8c1.7 0 3.1-1.1 3.1-2.9 0-2.7-3.2-6.9-6.6-6.9z"/></svg>我的毛孩走失了，登記協尋</a>`;
+  <a class="bigbtn b-white" href="#/photo" style="margin-top:12px"><span class="bb-ic bb-art">${artImg(document.documentElement.classList.contains('v9')?"rep4":"scn4",60)}</span><span class="bb-t"><b>用照片找<span class="v9x">找看毛孩的</span>主人</b><small><span class="v9x">上傳照片，</span>AI 比對<span class="v9x">走失</span>協尋和收容所</small></span><span class="bb-go" aria-hidden="true">›</span></a>
+  <a class="bigbtn b-white" href="#/lost" style="margin-top:12px"><span class="bb-ic bb-art">${artImg(document.documentElement.classList.contains('v9')?"rep5":"scn5",60)}</span><span class="bb-t"><b>是<span class="v9x">協尋</span>名單上的某一隻</b><small><span class="v9x">找到毛孩的案件，</span>直接回報給飼主</small></span><span class="bb-go" aria-hidden="true">›</span></a><a class="v9big" href="#/new"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><ellipse cx="5.2" cy="10.2" rx="2.2" ry="2.7"/><ellipse cx="9.3" cy="5.8" rx="2.3" ry="2.9"/><ellipse cx="14.7" cy="5.8" rx="2.3" ry="2.9"/><ellipse cx="18.8" cy="10.2" rx="2.2" ry="2.7"/><path d="M12 11.2c-3.4 0-6.6 4.2-6.6 6.9 0 1.8 1.4 2.9 3.1 2.9 1.4 0 2.3-.8 3.5-.8s2.1.8 3.5.8c1.7 0 3.1-1.1 3.1-2.9 0-2.7-3.2-6.9-6.6-6.9z"/></svg>我的毛孩走失了，登記協尋</a>`;
 }
 function renderSetup(){
   setTitle('初始設定');
@@ -5978,7 +6016,7 @@ async function renderHomeMob(){const _n=navId;
   ${xHeadHTML('lost',`有 <em id="xN">…</em> ${homeState.tab==='found'?'則撿到／目擊通報':'隻毛孩走失中'}`,xWhereText())}
   <div class="xsticky">
     <div class="xsrow"><label class="xsearch">${ic('search')}<input type="search" id="fQ" aria-label="搜尋走失的毛孩" enterkeyhint="search" placeholder="搜尋走失的毛孩" value="${esc(homeState.chip||homeState.q)}"></label><a class="xfbtn" href="#/photo" aria-label="用照片找毛孩">${ic('camera')}</a><button type="button" class="xfbtn" id="btnFilter" aria-label="篩選">${ic('sliders')}<i class="fcnt" id="fCnt"></i></button></div>
-    <div class="xcrow"><div class="xchips" id="xChips">${XQK.map(([k,l,c])=>`<button type="button" class="xchip ${c||''} ${homeState.qk===k?'on':''}" data-q="${k}">${l}</button>`).join('')}</div>
+    <div class="xcrow"><div class="xchips" id="xChips">${XQK.map(([k,l,c])=>`<button type="button" class="xchip ${c||''} ${homeState.qk===k?'on':''}" data-q="${k}">${l}</button>`).join('')}</div><span class="v9dds"><button type="button" class="xchip v9dd" data-dd="where">地區<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="xchip v9dd" data-dd="sort">排序<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></span>
       <div class="xseg" id="xView" role="group" aria-label="顯示方式">${['grid','map'].map(v=>`<button type="button" data-v="${v}" class="${V===v?'on':''}" aria-label="${{grid:'格狀',map:'地圖'}[v]}" aria-pressed="${V===v}">${XI[v]}</button>`).join('')}</div></div>
     <div id="fActive" class="xactive"></div>
   </div>
@@ -5986,7 +6024,7 @@ async function renderHomeMob(){const _n=navId;
   ${mineMiniHTML()}<div class="v9sec" aria-hidden="true"><b>${ic('pin')} 最新走失的毛孩</b><span>點照片看詳細</span></div><div class="xfeed" id="xFeed" data-v="${V}"><div id="list" class="grid">${skel(4)}</div></div>
   <div class="stats hidden" id="stats"></div><a class="hidden" id="heroPoster"></a>
   <label class="xcam" id="xCam"><input type="file" id="xCamIn" accept="image/*" capture="environment" class="sr-only" aria-label="一鍵拍照：直接打開相機拍毛孩，看有沒有人在找毛孩">${ic('camera')}<span>一鍵拍照</span></label>`;
-  {const v9l=document.documentElement.classList.contains('v9')&&isListOnly();app.classList.toggle('listonly',v9l);if(v9l&&_n===navId&&!app.querySelector('.v9lh'))app.insertAdjacentHTML('afterbegin','<div class="v9lh"><a href="#/" class="v9lb" aria-label="回首頁"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></a><b>全部走失的毛孩</b><button type="button" class="v9lb" id="v9map" aria-label="地圖"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5z"/><path d="M9 4v13M15 6.5v13"/></svg></button></div>');const mb=$('#v9map');if(mb)mb.onclick=()=>{const cur=app.querySelector('#xView .on');const t=app.querySelector('#xView [data-v="'+(cur&&cur.dataset.v==='map'?'grid':'map')+'"]');if(t)t.click()}}
+  {const v9l=document.documentElement.classList.contains('v9')&&isListOnly();app.classList.toggle('listonly',v9l);if(v9l&&_n===navId&&!app.querySelector('.v9lh'))app.insertAdjacentHTML('afterbegin','<div class="v9lh"><a href="#/" class="v9lb" aria-label="回首頁"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></a><b>全部走失的毛孩</b><button type="button" class="v9lb" id="v9map" aria-label="地圖"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5z"/><path d="M9 4v13M15 6.5v13"/></svg></button></div>');app.querySelectorAll('.v9dd').forEach(b=>b.onclick=()=>{const t=b.dataset.dd==='where'?$('#xWhere'):$('#btnFilter');if(t)t.click()});{const q=$('#fQ');if(q)q.placeholder='搜尋名字、品種或地區'}{const cr=app.querySelector('.xcrow');if(cr&&!app.querySelector('.v9cnt')){cr.insertAdjacentHTML('afterend','<p class="v9cnt">全台 <b id="v9n">…</b> 隻</p>');const src=$('#xN'),cp=()=>{const d=$('#v9n');if(d&&src)d.textContent=src.textContent};if(src){cp();new MutationObserver(cp).observe(src,{childList:true,characterData:true,subtree:true})}}}const mb=$('#v9map');if(mb)mb.onclick=()=>{const cur=app.querySelector('#xView .on');const t=app.querySelector('#xView [data-v="'+(cur&&cur.dataset.v==='map'?'grid':'map')+'"]');if(t)t.click()}}
   {const xc=$('#xCam');if(xc){const f=()=>{if(!xc.isConnected){removeEventListener('scroll',f);return}xc.classList.toggle('mini',scrollY>160)};addEventListener('scroll',f,{passive:true})}}
   {const ci=$('#xCamIn');if(ci)ci.onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;window.__photoStart=f;location.hash='#/photo'}}
   const showF=()=>{const h=homeState,srt=!h.near&&h.sort!=='act'&&!(h.tab==='found');const n=fCount()+(h.fnd?1:0)+(srt?1:0);const c=$('#fCnt');if(c){c.textContent=n||'';c.classList.toggle('on',!!n)}
@@ -6572,11 +6610,11 @@ function cardHTML(c){
   if(userHidden(c))return '';   // 使用者自己檢舉／封鎖過的不顯示
   const ph=c.photos?.[0];
   const fresh=c.last_seen_at&&hoursAgo(c.last_seen_at)<24;
-  const band=(c.source==='moa'?'<span class="gov-tag">農業部申報</span>':'')+(c.status==='searching'?`<span class="band">走失第 ${daysSince(c.lost_at)} 天</span>`:c.status==='found'?'<span class="band found">已回家</span>':'<span class="band closed">已結案</span>');
+  const band=(c.source==='moa'?'<span class="gov-tag">農業部申報</span>':'')+(c.status==='searching'?`<span class="band"><i class="v9x">走失</i>第 ${daysSince(c.lost_at)} 天</span>`:c.status==='found'?'<span class="band found">已回家</span>':'<span class="band closed">已結案</span>');
   return `<a class="ccard lost-card${ph?'':' nopic'}" href="#/case/${c.id}">
-    <div class="ph ${ph?'':'noimg'} ${c.species==='cat'?'cat':''}">${ph?thumbImg(ph,c.name+'的照片','','(max-width:760px) 92vw, 320px'):''}${band}${c.reward>0?`<span class="reward">獎金 ${c.reward.toLocaleString()}</span>`:''}</div>
+    <div class="ph ${ph?'':'noimg'} ${c.species==='cat'?'cat':''}">${ph?thumbImg(ph,c.name+'的照片','','(max-width:760px) 92vw, 320px'):''}${band}${c.reward>0?`<span class="reward">獎金 ${c.reward.toLocaleString()}</span>`:''}<button type="button" class="v9fh" data-fh="${c.id}" aria-label="追蹤${esc(c.name)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-8-4.9-9.9-9.6C.6 7.3 2.8 3.8 6.5 3.8c2.2 0 3.8 1.1 5.5 3.1 1.7-2 3.3-3.1 5.5-3.1 3.7 0 5.9 3.5 4.4 7.1C20 15.6 12 20.5 12 20.5z"/></svg></button></div>
     <div class="b">
-      <div class="t">${esc(c.name)}</div>
+      <div class="t">${esc(c.name)}${c.sex==='male'?'<i class="v9cs m">♂</i>':c.sex==='female'?'<i class="v9cs f">♀</i>':''}</div>
       <div class="m">${esc([sp(c.species).name,c.breed,SEX[c.sex],c.colour].filter(Boolean).join('、'))}</div>
       <div class="loc">${ic("pin")} ${esc(locShort(c))}</div>
       <div class="chips">${fresh?`<span class="tag amber">${ic("eye")} 剛有人看到</span>`:c.sighting_count?`<span class="tag">目擊 ${c.sighting_count} 次</span>`:''}${staleTag(c)}${distText(c.lost_lat,c.lost_lng)}</div>
@@ -10821,6 +10859,10 @@ async function renderPet(id){const _n=navId;
     removeAllFiles('pet-private',priv);if(pub.length)removeAllFiles('photos',[...pub,...pub.map(x=>x.replace(/\.jpg$/,'_t.jpg'))]);
     goReplace('#/health')};
 }
+document.addEventListener('click',async e=>{const b=e.target.closest('.v9fh');if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.fh;
+  if(!me()){try{localStorage.setItem('wm_pend_follow',JSON.stringify({id,t:Date.now()}))}catch(_){}setReturn('#/case/'+id+'?follow=1');toast('一鍵登入，就幫你追蹤這隻毛孩（免費）');goReplace('#/login');return}
+  const on=b.classList.contains('on');b.classList.toggle('on',!on);const {error}=on?await sb.from('follows').delete().eq('case_id',id).eq('user_id',me().id):await sb.from('follows').insert({user_id:me().id,case_id:id});
+  if(error&&error.code!=='23505'){b.classList.toggle('on',on);toast('沒有成功，請再試一次')}else toast(on?'已取消追蹤':'已追蹤，有新目擊會通知你')},true);
 async function toggleFollow(caseId,btn){
   if(!me()){try{localStorage.setItem('wm_pend_follow',JSON.stringify({id:caseId,t:Date.now()}))}catch(_){}
     setReturn('#/case/'+caseId+'?follow=1');toast('一鍵登入，就幫你追蹤這隻毛孩（免費）');goReplace('#/login');return}
