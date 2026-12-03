@@ -337,3 +337,24 @@ button.wg-goal:focus-visible{outline:3px solid #E8B23A;outline-offset:2px}
 /* 排行切換 */
 .wk-bd-sw{display:flex;gap:6px;margin:6px 0 8px}.wk-bd-sw button{flex:1;padding:7px 6px;border-radius:999px;border:2px solid #141E22;background:#fff;font:inherit;font-weight:800;font-size:13.5px;color:#141E22;cursor:pointer}.wk-bd-sw button.on{background:#FFE58A}
 .wk-st b{color:#3B2A20}.wk-st small{color:#6B5649}
+
+/* 走路時主角左右搖擺 */
+.wg-me2.mv .wg-me{animation:wgWalk .42s ease-in-out infinite alternate}
+@keyframes wgWalk{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.wg-me2.mv .wg-me{animation:none}}
+/* 散步結算 */
+.wres{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;background:rgba(20,30,34,.55);animation:wdIn .3s ease-out;padding:16px}
+.wres.out{animation:wdOut .3s ease-in forwards}
+.wres-c{width:min(340px,92vw);max-height:92vh;overflow:auto;padding:18px 16px 16px;border-radius:26px;background:linear-gradient(180deg,#FFFBEA,#FFE9C2);border:3px solid #141E22;box-shadow:5px 5px 0 #141E22;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;animation:wdPop .6s cubic-bezier(.2,1.5,.4,1)}
+.wres-t{margin:0;font-size:22px;font-weight:900;color:#141E22}
+.wres-c>.wa,.wres-c>img{width:96px;height:96px}
+.wres-st{display:flex;gap:6px;margin-top:-4px}.wres-st i{opacity:.25;filter:grayscale(1);transform:scale(.6)}.wres-st i.on{animation:wresStar .5s cubic-bezier(.2,1.8,.4,1) forwards}.wres-st .wa{width:46px;height:46px}
+@keyframes wresStar{to{opacity:1;filter:none;transform:scale(1)}}
+.wres-msg{margin:0;font-weight:800;color:#5B4A36;font-size:14.5px}
+.wres-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;margin-top:4px}.wres-g div{background:#fff;border:2px solid #141E22;border-radius:12px;padding:6px 2px}.wres-g b{display:block;font-size:20px;font-weight:900;color:#141E22;font-variant-numeric:tabular-nums}.wres-g small{font-size:11px;font-weight:700;color:#5B4A36}
+.wres-h{margin:6px 0 0;font-weight:900;font-size:14px;color:#141E22}
+.wres-l{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.wres-l span{display:flex;flex-direction:column;align-items:center;opacity:0;animation:wresIt .45s cubic-bezier(.2,1.6,.4,1) forwards}.wres-l .wa{width:40px;height:40px}.wres-l b{font-size:12px;color:#141E22}
+@keyframes wresIt{from{opacity:0;transform:translateY(12px) scale(.5)}to{opacity:1;transform:none}}
+.wres-pb{margin:4px 0 0;display:flex;align-items:center;gap:4px;font-weight:900;color:#B9650F}.wres-pb .wa{width:26px;height:26px}
+.wres-ok{margin-top:8px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px}.wres-ok .wa{width:24px;height:24px}
+@media (prefers-reduced-motion:reduce){.wres,.wres-c,.wres-st i.on,.wres-l span{animation:none;opacity:1;filter:none;transform:none}}

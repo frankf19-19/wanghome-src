@@ -43,4 +43,7 @@ const st=await p.evaluate(()=>{try{return JSON.stringify({m:Math.round(WKL.m),it
 const disc=await p.evaluate(()=>{try{const c=WKL.cur||WKL.pts[WKL.pts.length-1];WKL.osm=WKL.osm||{st:[]};WKL.osm.st=WKL.osm.st||[];WKL.osm.st.push({id:'t1',k:'park',n:'民榮公園',p:[c[0]+0.0002,c[1]]});for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)WKL.cells&&WKL.cells.add((Math.round(c[0]/.0005)+i)+'_'+(Math.round(c[1]/.0005)+j));WKL._discT=0;wkDisc({name:'豆豆'},WKL.petId);return 'ok'}catch(e){return e.message}});await p.waitForTimeout(1500);await S('08-discover');console.log('state disc',disc);await p.waitForTimeout(5000);await S('09-explore');
 // 叫出小怪對戰
 const fought=await p.evaluate(()=>{try{if(!WKL.mon){const c=WKL.cur||WKL.pts[WKL.pts.length-1];WKL.mon={k:'frog',p:[c[0]+0.0001,c[1]],t:Date.now()}}WKL.fight=WKL.mon;WKL.onUi&&WKL.onUi();return 'ok'}catch(e){return e.message}});await p.waitForTimeout(3000);await S('07-fight');
-console.log('fight',fought);console.log('errs',errs.join('\n'));await b.close();srv.close();
+await p.goto('http://localhost:8765/?v9='+th+'#/pet/'+PID+'/walks');await p.waitForTimeout(4000);
+await p.evaluate(()=>{const x=document.querySelector('.wk-q,.wk-qs,[class*="quest"]');x&&x.scrollIntoView({block:'center'})});await S('08-quests');
+const rs=await p.evaluate(()=>{try{sessionStorage.clear();walkResult({name:'豆豆',kind:'dog'},{at:Date.now(),km:2.35,minutes:45,ss:{k:3,nc:42,st:2,pf:1,c:85},loot:{bone:1,ball:2,stick:1}});return 'ok'}catch(e){return e.message}});await p.waitForTimeout(2600);await S('09-result');
+console.log('result',rs);console.log('fight',fought);console.log('errs',errs.join('\n'));await b.close();srv.close();
