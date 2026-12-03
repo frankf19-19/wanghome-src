@@ -3819,6 +3819,22 @@ html.v9 .v9step li.on b,html.v9 .v9step li.done b{background:linear-gradient(180
 html.v9 .v9step li.on span{color:#EC6B2D}
 html.v9c .v9step b{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
 html.v9c .v9step li+li::before{background:rgba(255,255,255,.2)}
+
+.v9top,.v9sw2{display:none}
+html.v9 .v9top{display:flex;align-items:center;justify-content:space-between;height:48px}
+html.v9 body[data-route="pals"] .health-hero.row h1{position:relative;font-size:27px!important;font-weight:900}
+html.v9 .v9sw2{display:block;width:100px;height:14px;color:#EF7A35;margin:2px 0 0 6px}
+html.v9 #pdUndo,html.v9 #pdInfo{display:none!important}
+html.v9 .pd-btn{width:62px!important;height:62px!important}
+html.v9c .h9pc{left:30%!important;width:70%!important;object-position:70% 35%!important}
+html.v9c .h9ht{top:96px!important}
+
+html.v9 .v9top .h9lg{color:#EF7A35;width:34px;height:34px}html.v9 .v9top .h9logo{font-size:21px;font-weight:900;color:var(--ink)!important;text-decoration:none!important;display:flex;align-items:center;gap:6px}
+html.v9 body[data-route="pals"] .health-hero.row{display:flex!important;flex-wrap:nowrap!important;align-items:flex-start;justify-content:space-between}
+html.v9 body[data-route="pals"] .health-hero.row h1{display:block!important;white-space:nowrap}
+html.v9 body[data-route="pals"] .health-hero.row .btn{flex:none;margin-top:4px}
+html.v9c .h9pc{left:40%!important;width:60%!important;object-position:78% 40%!important}
+html.v9c .h9pc{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%),linear-gradient(180deg,#000 55%,transparent 100%)!important;-webkit-mask-composite:source-in!important;mask-image:linear-gradient(90deg,transparent 0,#000 30%),linear-gradient(180deg,#000 55%,transparent 100%)!important;mask-composite:intersect!important}
 </style>
 </head>
 <body>
@@ -10375,7 +10391,7 @@ async function renderPals(){const _n=navId;const q=qs(location.hash);const tab=q
   setTitle('毛孩交朋友');
   const go=(o)=>{const p=new URLSearchParams({...tq,...(st.sp?{sp:st.sp}:{}),...(st.city?{city:st.city}:{}),...(st.dist?{dist:st.dist}:{}),...o});for(const [k,v] of [...p])if(!v)p.delete(k);if(!p.get('sp')&&!p.get('city'))p.set('keep','1');goReplace('#/pals'+(p.toString()?'?'+p:''))};
   app.innerHTML=`${petSegHTML('pals')}<div class="pals">
-    <div class="health-hero row"><div><h1>毛孩交朋友</h1></div>${tab!=='meets'?`<button type="button" class="btn green" id="palMine">${ic('plus')} 放上我的毛孩</button>`:`<a class="btn green" href="#/pals/meet/new">${ic('plus')} 發起揪團</a>`}</div>
+    <div class="v9top"><a href="#/" class="h9logo"><svg class="h9lg" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2.5 14.2a1.4 1.4 0 0 0 1.8 2.2L6 15v12.2c0 1 .8 1.8 1.8 1.8h16.4c1 0 1.8-.8 1.8-1.8V15l1.7 1.4a1.4 1.4 0 0 0 1.8-2.2z" fill="currentColor"/><g fill="#fff"><circle cx="11.6" cy="17.4" r="1.7"/><circle cx="14.6" cy="14.8" r="1.7"/><circle cx="17.9" cy="14.8" r="1.7"/><circle cx="20.8" cy="17.4" r="1.7"/><path d="M16.2 18.4c-2.4 0-4.4 2.6-4.4 4.4 0 1.2 1 1.9 2.1 1.9.9 0 1.5-.5 2.3-.5s1.4.5 2.3.5c1.1 0 2.1-.7 2.1-1.9 0-1.8-2-4.4-4.4-4.4z"/></g></svg>汪喵回家</a><span class="h9tr">${xBellHTML()}</span></div><div class="health-hero row"><div><h1>毛孩交朋友<svg class="v9sw2" viewBox="0 0 120 14" aria-hidden="true"><path d="M3 10c30-7 70-9 114-5" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></h1></div>${tab!=='meets'?`<button type="button" class="btn green" id="palMine">${ic('plus')} 放上我的毛孩</button>`:`<a class="btn green" href="#/pals/meet/new">${ic('plus')} 發起揪團</a>`}</div>
     <div class="pals-tabs" role="tablist">${[['swipe','認識新朋友'],['cards','名片牆'],['meets','揪團約玩']].map(([t,l])=>{const p=new URLSearchParams({...(t==='swipe'?{}:{tab:t}),...(st.sp?{sp:st.sp}:{}),...(st.city?{city:st.city}:{}),...(st.dist?{dist:st.dist}:{})});if(!p.get('sp')&&!p.get('city'))p.set('keep','1');return `<a role="tab" class="${tab===t?'on':''}" aria-selected="${tab===t}" href="#/pals?${p}">${l}</a>`}).join('')}</div>
     <div id="palNew"></div>
     ${palFilterBar(st,tab)}
