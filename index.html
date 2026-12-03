@@ -3417,6 +3417,34 @@ html.v9.v9c .tabbar{background:rgba(30,37,47,.94)!important;box-shadow:0 -1px 0 
 html.v9.v9c .tabbar a{color:#C9D0D9!important}html.v9.v9c .tabbar a.on{color:#FF9A4D!important}
 html.v9.v9c .tabbar a.on::before{background:rgba(255,138,61,.2)}
 html.v9c .h9ib,html.v9c .h9tr .xbell{color:#F2F4F7!important}
+/* 首頁細節第二輪（對齊樣稿比例） */
+.h9top{height:46px}
+.h9hero{height:200px}
+.h9ht{top:12px}
+.h9t{font-size:28px}
+.h9pets{width:56%;max-width:228px;right:4px}
+.h9blob.b1{left:-30px;bottom:-40px;width:170px;height:110px}
+.h9blob.b1::after{left:90px;top:30px;width:90px;height:70px}
+.h9blob.b2{right:-30px;top:34px;width:100px;height:120px}
+.h9heart{left:30%;top:128px;width:20px;height:20px}
+.h9spark{left:66%;top:6px;width:22px;height:22px}
+.h9search{height:44px;margin-top:-4px}
+.h9search input{font-size:13px}
+.h9q{gap:8px;margin-top:16px}
+.h9q a{height:92px;font-size:12.5px;gap:6px;border-radius:16px}
+.h9qi svg{width:28px;height:28px}
+.h9sec{margin:22px 2px 10px}.h9sec h2{font-size:21px!important}
+.h9r{height:90px;border-radius:18px}
+.h9rp{height:90px;width:108px;border-radius:18px}
+.h9rn b{font-size:18px}
+.h9rb small{font-size:13.5px}
+.h9rb small .h9pin{width:13px;height:17px;flex:none;color:var(--acc)}
+html.v9 .tabbar a{font-size:11.5px!important}
+html.v9 .tabbar a.on::before{inset:5px 14%}
+html.v9c .h9hero{height:236px}
+html.v9c .h9ht{top:92px}
+html.v9c .h9r{padding-left:7px;height:96px}html.v9c .h9rp{height:80px;width:104px}
+
 
 html.v9 .v9info{display:block;background:#fff;border-radius:24px;padding:18px 18px 16px;margin:14px 0 0;box-shadow:0 10px 24px -16px rgba(150,80,40,.4)}
 html.v9 .poster-head,html.v9 .pad-bottom>h1,html.v9 .meta-line{display:none!important}
@@ -4127,7 +4155,7 @@ function meLabel(){try{return session?.user?'我的':'註冊／登入'}catch(_){
 // 底部選單：固定 5 個（像一般 App），中間「＋」打開新增選單
 const TI_SEARCH='<svg class="i" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>';
 let __palN=0;
-function TABS(){return [['#/','home',tbI('home')+'首頁'],['#/pals','pals','<span class="tb-ic">'+(document.documentElement.classList.contains('v9')?'<svg class="i" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="16.5" cy="9" r="2.8"/><path d="M16 14.2a5.5 5.5 0 0 1 5.5 5.8"/></svg>':tbI('heart'))+'<i class="tb-n" id="tbPalN"'+(__palN?'':' hidden')+'>'+(__palN>9?'9+':__palN)+'</i></span>交朋友'],(document.documentElement.classList.contains('v9')?['javascript:void 0','add','<span class="tb-ic">'+ic('megaphone')+'</span>通報','tb-add9']:['javascript:void 0','add',plusI+'新增','cta tb-add']),['#/health','health',tbI('paw')+'我的毛孩'],['#/me','me',tbI('me')+'我的']]}   // 5 格：訊息在首頁右上角
+function TABS(){return [['#/','home',tbI('home')+'首頁'],['#/pals','pals','<span class="tb-ic">'+(document.documentElement.classList.contains('v9')?'<svg class="i" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="16.5" cy="9" r="2.8"/><path d="M16 14.2a5.5 5.5 0 0 1 5.5 5.8"/></svg>':tbI('heart'))+'<i class="tb-n" id="tbPalN"'+(__palN?'':' hidden')+'>'+(__palN>9?'9+':__palN)+'</i></span>交朋友'],(document.documentElement.classList.contains('v9')?['javascript:void 0','add','<span class="tb-ic"><svg class=\"i\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1z\"/><path d=\"M7 15l1.5 5h2.5l-1.2-4.2\"/><path d=\"M16.5 9.5a3.5 3.5 0 0 1 0 5\"/><path d=\"M19 7a7 7 0 0 1 0 10\"/></svg></span>通報','tb-add9']:['javascript:void 0','add',plusI+'新增','cta tb-add']),['#/health','health',tbI('paw')+'我的毛孩'],['#/me','me',tbI('me')+'我的']]}   // 5 格：訊息在首頁右上角
 function openAddSheet(){
   const el=document.createElement('div');el.className='lightbox sheet-bg';
   const r=(h,i,c,t,d)=>`<a class="srow" href="${h}"><span class="sri ${c}">${i}</span><span class="srt"><b>${t}</b><small>${d}</small></span>${ic('chev','mrc')}</a>`;
@@ -5736,14 +5764,14 @@ function xPick(title,opts,cur,cb,grid){const el=document.createElement('div');el
 function h9Where(c){return (c.lost_city||'').replace(/^臺/,'台').replace(/[市縣]$/,'')+(c.lost_district?'・'+c.lost_district:'')}
 function h9Sx(c){return c.sex==='male'?'<i class="h9sx m" aria-label="男生">♂</i>':c.sex==='female'?'<i class="h9sx f" aria-label="女生">♀</i>':''}
 function h9Row(c,i){const ph=c.photos&&c.photos[0];
-  return `<a class="h9r t${i%2}" href="#/case/${c.id}"><span class="h9rp">${ph?thumbImg(ph,(c.name||'')+'的照片','','130px'):''}</span><span class="h9rb"><span class="h9rn"><b>${esc(c.name||'')}</b>${h9Sx(c)}<em>走失第${daysSince(c.lost_at)}天</em></span><small>${ic('pin')}${esc(h9Where(c))}</small></span><span class="h9go" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></a>`}
+  return `<a class="h9r t${i%2}" href="#/case/${c.id}"><span class="h9rp">${ph?thumbImg(ph,(c.name||'')+'的照片','','130px'):''}</span><span class="h9rb"><span class="h9rn"><b>${esc(c.name||'')}</b>${h9Sx(c)}<em>走失第${daysSince(c.lost_at)}天</em></span><small><svg class="h9pin" viewBox="0 0 24 30" aria-hidden="true"><path fill="currentColor" d="M12 0C5.4 0 0 5.4 0 12c0 8.4 12 18 12 18s12-9.6 12-18C24 5.4 18.6 0 12 0zm0 16.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>${esc(h9Where(c))}</small></span><span class="h9go" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></a>`}
 async function renderHomeV9(){const _n=navId;
   document.title='汪喵回家｜走失狗、走失貓協尋平台・全台收容所每日比對（免費）';app.classList.remove('listonly');
   const sk=n=>Array(n).fill('<span class="h9r sk"><span class="h9rp"></span><span class="h9rb"><b>&nbsp;</b><small>&nbsp;</small></span></span>').join('');
   const Q=(h,c,i,t)=>`<a href="${h}" class="${c}"><span class="h9qi">${i}</span><span>${t}</span></a>`;const isC=document.documentElement.classList.contains('v9c');
   (_n===navId?app:_void).innerHTML=`<h1 class="sr-only">汪喵回家：全台走失狗貓協尋平台</h1>
   <div class="h9">
-    <div class="h9top"><a href="#/" class="h9logo"><svg class="h9lg" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2.5 14.2a1.4 1.4 0 0 0 1.8 2.2L6 15v12.2c0 1 .8 1.8 1.8 1.8h16.4c1 0 1.8-.8 1.8-1.8V15l1.7 1.4a1.4 1.4 0 0 0 1.8-2.2z" fill="currentColor"/><g fill="#fff"><circle cx="11.6" cy="17.4" r="1.7"/><circle cx="14.6" cy="14.8" r="1.7"/><circle cx="17.9" cy="14.8" r="1.7"/><circle cx="20.8" cy="17.4" r="1.7"/><path d="M16.2 18.4c-2.4 0-4.4 2.6-4.4 4.4 0 1.2 1 1.9 2.1 1.9.9 0 1.5-.5 2.3-.5s1.4.5 2.3.5c1.1 0 2.1-.7 2.1-1.9 0-1.8-2-4.4-4.4-4.4z"/></g></svg>汪喵回家</a><span class="h9tr"><a class="h9ib" href="#/chats" aria-label="訊息">${tbI('chat')}</a><span id="xBell">${xBellHTML()}</span></span></div>
+    <div class="h9top"><a href="#/" class="h9logo"><svg class="h9lg" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2.5 14.2a1.4 1.4 0 0 0 1.8 2.2L6 15v12.2c0 1 .8 1.8 1.8 1.8h16.4c1 0 1.8-.8 1.8-1.8V15l1.7 1.4a1.4 1.4 0 0 0 1.8-2.2z" fill="currentColor"/><g fill="#fff"><circle cx="11.6" cy="17.4" r="1.7"/><circle cx="14.6" cy="14.8" r="1.7"/><circle cx="17.9" cy="14.8" r="1.7"/><circle cx="20.8" cy="17.4" r="1.7"/><path d="M16.2 18.4c-2.4 0-4.4 2.6-4.4 4.4 0 1.2 1 1.9 2.1 1.9.9 0 1.5-.5 2.3-.5s1.4.5 2.3.5c1.1 0 2.1-.7 2.1-1.9 0-1.8-2-4.4-4.4-4.4z"/></g></svg>汪喵回家</a><span class="h9tr"><span id="xBell">${xBellHTML()}</span></span></div>
     <section class="h9hero">
       <span class="h9blob b1" aria-hidden="true"></span><span class="h9blob b2" aria-hidden="true"></span>
       ${isC?'<img class="h9pc" src="art/ui/hero-c.jpg" alt="" width="900" height="600">':'<img class="h9pets" src="art/ui/hero-b.webp" alt="" width="620" height="470">'}
