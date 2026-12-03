@@ -3282,7 +3282,7 @@ html[data-theme=dark] .ha-box{background:#3B1C17;color:#F8D9D3}html[data-theme=d
 </style>
 <style id="v9css">
 html.v9 .btn.pal-like-big,html.v9 .btn.pal-like-big svg{color:#fff!important}html.v9 .btn.pal-like-big.on{background:#fff!important;color:#E0628F!important;box-shadow:inset 0 0 0 2px #F4B4C8!important;text-shadow:none!important}html.v9 .btn.pal-like-big.on svg{color:#E0628F!important}
-.pd-info .pg-row b{font-size:14px!important;line-height:1.3}.pd-info .pg-row small{font-size:12px!important}
+html.v9 .pd-info .pg-row b,.pd-info .pg-row b{font-size:14px!important;line-height:1.3;text-shadow:none}html.v9 .pd-info .pg-row small,.pd-info .pg-row small{font-size:12px!important}
 .pg-mini{position:absolute;left:6px;bottom:6px;display:flex;align-items:center;gap:3px;padding:2px 8px 2px 2px;border-radius:999px;background:rgba(255,255,255,.88);box-shadow:0 4px 10px -4px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .pg-mini .pg-av{width:26px;height:26px;object-fit:contain}.pg-mini b{font-size:12px;font-weight:900;color:#E2601E}
 .pal-ph{position:relative}
@@ -3930,7 +3930,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.12.6';
+const BUILD = 'v8.12.7';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
