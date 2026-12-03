@@ -1,1 +1,1 @@
-select id,name,social_reel_url,social_poster_url,social_posted_at,array_length(photos,1) np,owner_id,social_caption is not null cap from public.cases where id='5337cbf7-46c6-4757-ab10-aafcdedf3702';
+select source,species,sex,breed,colour,features,notes,lost_place,lost_lat,lost_lng,lost_at,contact_name,contact_phone,phone_public,social_ok,hidden,photos from public.cases where id='5337cbf7-46c6-4757-ab10-aafcdedf3702';
