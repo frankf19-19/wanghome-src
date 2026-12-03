@@ -12,6 +12,8 @@ rm -f "$DST"/google*.html "$DST"/BingSiteAuth.xml "$DST"/[0-9a-f]*[0-9a-f].txt
 rm -rf "$DST"/.well-known "$DST"/line-auth
 # AI 模型和 wasm 很大（共約 35MB），不放進 App；App 用到時直接從 wangmiaotw.com 下載
 rm -rf "$DST"/ai; rm -f "$DST"/vendor/ort/*.wasm
+# 散步冒險的全台補給站資料（約 780 個小檔）App 本來就從 wangmiaotw.com 讀，不放進更新包，App 更新下載快很多
+rm -rf "$DST"/osm
 CSP="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://tiles.openfreemap.org https://wangmiaotw.com https://nopyhfpaykkiieudvoko.supabase.co wss://nopyhfpaykkiieudvoko.supabase.co https://data.moa.gov.tw https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.private.coffee; media-src 'self' blob: https://nopyhfpaykkiieudvoko.supabase.co; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'"
 node -e '
 const fs=require("fs"),f=process.argv[2]+"/index.html";let s=fs.readFileSync(f,"utf8");
