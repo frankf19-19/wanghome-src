@@ -182,9 +182,9 @@ async function walkVecStyle(night){if(night===undefined)night=walkNight();const 
   R('r-maj',['primary','trunk','motorway'],[2,8,18,34],C.roadMaj,C.roadMajCase);
   add({id:'path','source-layer':'transportation',type:'line',minzoom:14,filter:['in',['get','class'],['literal',['path','pedestrian','footway','cycleway','steps','bridleway']]],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':C.path,'line-width':zi(14,1.2,16,2.6,18,5,20,9),'line-dasharray':[1.6,1.1]}});
   // 立體房子：先畫一層往右下偏的影子，再畫屋頂
-  add({id:'bld-sh','source-layer':'building',type:'fill',minzoom:15,paint:{'fill-color':C.bldShadow,'fill-translate':zi(15,[1,1.5],17,[3,4.5],19,[7,10]),'fill-translate-anchor':'viewport'}});
+  add({id:'bld-sh','source-layer':'building',type:'fill',minzoom:15,paint:{'fill-color':C.bldShadow,'fill-translate':{stops:[[15,[1,1.5]],[17,[3,4.5]],[19,[7,10]]]},'fill-translate-anchor':'viewport'}});
   add({id:'bld','source-layer':'building',type:'fill',minzoom:14,paint:{'fill-color':C.bld,'fill-outline-color':C.bldLine}});
-  add({id:'bld-top','source-layer':'building',type:'fill',minzoom:16,paint:{'fill-color':C.bldTop,'fill-translate':zi(16,[-0.5,-0.8],19,[-2,-3]),'fill-translate-anchor':'viewport','fill-opacity':.85}});
+  add({id:'bld-top','source-layer':'building',type:'fill',minzoom:16,paint:{'fill-color':C.bldTop,'fill-translate':{stops:[[16,[-0.5,-0.8]],[19,[-2,-3]]]},'fill-translate-anchor':'viewport','fill-opacity':.85}});
   add({id:'bld-line','source-layer':'building',type:'line',minzoom:16,paint:{'line-color':C.bldLine,'line-width':zi(16,.5,19,1.5)}});
   // 公園裡、樹林邊種樹（GPT 畫的樹）
   add({id:'trees','source-layer':'park',type:'symbol',minzoom:16,layout:{'symbol-placement':'line','symbol-spacing':['interpolate',['linear'],['zoom'],16,70,19,110],'icon-image':['match',['%',['to-number',['coalesce',['id'],0]],3],0,'wm-tree1',1,'wm-tree2','wm-tree3'],'icon-size':['interpolate',['linear'],['zoom'],16,.32,18,.55,20,.8],'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-rotation-alignment':'viewport','icon-anchor':'bottom'}});
