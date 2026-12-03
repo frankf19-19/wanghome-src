@@ -1,0 +1,21 @@
+name: 散步地圖樣式截圖
+on:
+  workflow_dispatch:
+    inputs:
+      views: { description: "名稱:參數;…", required: false, default: "" }
+      extra: { description: "額外函式", required: false, default: "" }
+permissions: { contents: write }
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1.48.2 && npx playwright install --with-deps chromium
+      - run: VIEWS="${{ inputs.views }}" EXTRA="${{ inputs.extra }}" node tools/maplab/shot.mjs
+      - if: always()
+        run: |
+          cd shots && git init -q && git checkout -q -b map-lab && git add . && git -c user.name=ci -c user.email=ci@wangmiaotw.com commit -qm shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" map-lab
