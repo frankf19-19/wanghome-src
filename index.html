@@ -3282,6 +3282,17 @@ html[data-theme=dark] .ha-box{background:#3B1C17;color:#F8D9D3}html[data-theme=d
 </style>
 <style id="v9css">
 html.v9 .btn.pal-like-big,html.v9 .btn.pal-like-big svg{color:#fff!important}html.v9 .btn.pal-like-big.on{background:#fff!important;color:#E0628F!important;box-shadow:inset 0 0 0 2px #F4B4C8!important;text-shadow:none!important}html.v9 .btn.pal-like-big.on svg{color:#E0628F!important}
+.pd-info .pg-row b{font-size:14px!important;line-height:1.3}.pd-info .pg-row small{font-size:12px!important}
+.pg-mini{position:absolute;left:6px;bottom:6px;display:flex;align-items:center;gap:3px;padding:2px 8px 2px 2px;border-radius:999px;background:rgba(255,255,255,.88);box-shadow:0 4px 10px -4px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pg-mini .pg-av{width:26px;height:26px;object-fit:contain}.pg-mini b{font-size:12px;font-weight:900;color:#E2601E}
+.pal-ph{position:relative}
+.pg-row{display:flex;align-items:center;gap:8px;margin-top:6px}.pg-row .pg-av{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.pg-row b{display:block;font-size:13.5px}.pg-row small{display:block;font-size:12px;opacity:.85}
+.pg-sheet{display:flex;align-items:center;gap:14px;margin:10px auto 6px;max-width:340px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#FFF1E6,#FFE3D0);box-shadow:inset 0 1px 0 #fff,0 8px 18px -12px rgba(200,100,40,.6)}
+.pg-sheet .pg-av{width:68px;height:68px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 4px rgba(150,70,20,.35))}
+.pg-sb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left}.pg-sb b{font-size:15px;color:#E2601E;font-weight:900}.pg-sb span{font-size:13.5px;font-weight:700;color:var(--ink)}.pg-sb small{font-size:12.5px;color:var(--ink-2)}
+.pg-bar{display:block;height:7px;border-radius:9px;background:rgba(226,96,30,.15);overflow:hidden}.pg-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#FFA36A,#E2601E)}
+html.v9c .pg-sheet,[data-theme="dark"] .pg-sheet{background:linear-gradient(135deg,rgba(255,150,80,.18),rgba(255,120,40,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}html.v9c .pg-mini{background:rgba(30,38,48,.85)}
+
 /* ===== v9 新介面（預覽中：html.v9 才生效） ===== */
 html.v9{--paper:#FFF8F3;--sheet:#FFFFFF;--ink:#2B2320;--ink-2:#5C504A;--ink-3:#7D6F67;--line:#F1E3D8;--red:#E8692C;--red-ink:#B4481A;--red-fill:#E8692C;--red-soft:#FDE9DD;--brand:#E8692C;--beige:#FBEFE6;--lift:0 1px 0 rgba(150,80,40,.04),0 10px 24px -14px rgba(150,80,40,.35);--r-card:20px}
 html.v9 body{background:#FFF8F3}
@@ -3919,7 +3930,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.12.5';
+const BUILD = 'v8.12.6';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -10428,12 +10439,12 @@ async function renderPals(){const _n=navId;const q=qs(location.hash);const tab=q
     const {data,error}=await qy;if(_n!==navId)return;const box=$('#palList');
     if(error){box.innerHTML=netErrHTML();return}
     const rows=(data||[]).filter(c=>!bl.has(c.owner_id)&&!hd.has(c.pet_id));
-    await Promise.all([palLikedLoad(),palMineLoad()]);if(_n!==navId)return;
+    await Promise.all([palLikedLoad(),palMineLoad(),palGameLoad(rows)]);if(_n!==navId)return;
     if(tab==='swipe'&&rows.length){palDeck(box,rows);return}
     if(!rows.length){box.innerHTML=`<div class="empty-card"><div class="big">${artImg("scn8",112)}</div><b>${st.city||st.sp?`${esc((st.city||'').replace(/^臺/,'台')+(st.dist||''))}還沒有${st.sp==='cat'?'貓咪':st.sp==='dog'?'狗狗':'毛孩'}名片`:'還沒有毛孩名片'}</b><p class="small">當第一個吧！把你家毛孩放上來，附近的毛孩就找得到毛孩。</p><button type="button" class="btn ghost" id="palInvite">${ic('share')} 邀請朋友一起放上來</button></div>`;
       {const b=$('#palInvite');if(b)b.onclick=()=>share('汪喵回家・毛孩交朋友：把你家毛孩放上名片牆，一起找散步夥伴、揪團約玩！','https://wangmiaotw.com/#/pals')}return}
     if(me())rows.sort((a,b)=>palSortKey(b)-palSortKey(a));
-    box.innerHTML=`<div class="pals-grid">${rows.map((c,i)=>`<div class="pal-cw">${palBadge(c)}<button type="button" class="pal-card" data-i="${i}"><span class="pal-ph ${c.species==='cat'?'cat':''}">${c.photo?thumbImg(c.photo,c.name):spIc(c.species)}</span><b>${esc(c.name)}</b><small>${esc([c.breed,c.age_text].filter(Boolean).join('・')||(c.species==='cat'?'貓咪':'狗狗'))}</small><small class="pal-loc">${ic('pin')} ${esc((c.city||'').replace(/^臺/,'台')+(c.district||''))}</small>${palScoreHTML(c)}${(c.tags||[]).length?`<span class="pal-tags">${c.tags.slice(0,3).map(t=>`<i>${esc(t)}</i>`).join('')}</span>`:''}</button>${palLikeBtn(c,i)}</div>`).join('')}</div>`;
+    box.innerHTML=`<div class="pals-grid">${rows.map((c,i)=>`<div class="pal-cw">${palBadge(c)}<button type="button" class="pal-card" data-i="${i}"><span class="pal-ph ${c.species==='cat'?'cat':''}">${c.photo?thumbImg(c.photo,c.name):spIc(c.species)}${palGameHTML(c,'mini')}</span><b>${esc(c.name)}</b><small>${esc([c.breed,c.age_text].filter(Boolean).join('・')||(c.species==='cat'?'貓咪':'狗狗'))}</small><small class="pal-loc">${ic('pin')} ${esc((c.city||'').replace(/^臺/,'台')+(c.district||''))}</small>${palScoreHTML(c)}${(c.tags||[]).length?`<span class="pal-tags">${c.tags.slice(0,3).map(t=>`<i>${esc(t)}</i>`).join('')}</span>`:''}</button>${palLikeBtn(c,i)}</div>`).join('')}</div>`;
     box.querySelectorAll('.pal-card').forEach(b=>b.onclick=()=>palCardSheet(rows[+b.dataset.i]));
     box.querySelectorAll('.pal-like').forEach(b=>b.onclick=()=>palLikeTap(rows[+b.dataset.i],b));
     palTopRow(box,bl,hd);
@@ -10482,7 +10493,7 @@ function palDeck(box,rows){
   let i=0,busy=false;const hist=[];
   const HP=()=>{try{const h=capPlugin('Haptics');if(h&&h.impact)h.impact({style:'MEDIUM'}).catch(()=>{})}catch(_){}};
   const card=(c,cls)=>`<div class="swc ${cls}"><div class="pd-ph ${c.species==='cat'?'cat':''}">${c.photo?`<img src="${esc(safeU(c.photo))}" alt="" draggable="false" onerror="this.replaceWith(document.createRange().createContextualFragment(this.dataset.ic))" data-ic="${esc(spIc(c.species))}">`:spIc(c.species)}</div>${palBadge(c)}<i class="pd-stamp like" aria-hidden="true">喜歡</i><i class="pd-stamp nope" aria-hidden="true">下一個</i>
-    <div class="pd-info"><b>${esc(c.name)}</b><small>${esc([c.breed,c.sex&&PAL_SEX[c.sex],c.age_text].filter(Boolean).join('・')||(c.species==='cat'?'貓咪':'狗狗'))}</small><small>${ic('pin')} ${esc((c.city||'').replace(/^臺/,'台')+(c.district||''))}</small>${palScoreHTML(c,'on-dark')}${(c.tags||[]).length?`<span class="pd-tags">${c.tags.slice(0,4).map(t=>`<i>${esc(t)}</i>`).join('')}</span>`:''}</div></div>`;
+    <div class="pd-info"><b>${esc(c.name)}</b><small>${esc([c.breed,c.sex&&PAL_SEX[c.sex],c.age_text].filter(Boolean).join('・')||(c.species==='cat'?'貓咪':'狗狗'))}</small><small>${ic('pin')} ${esc((c.city||'').replace(/^臺/,'台')+(c.district||''))}</small>${palScoreHTML(c,'on-dark')}${palGameHTML(c,'deck')}${(c.tags||[]).length?`<span class="pd-tags">${c.tags.slice(0,4).map(t=>`<i>${esc(t)}</i>`).join('')}</span>`:''}</div></div>`;
   const draw=()=>{if(!box.isConnected)return;busy=false;
     if(i>=deck.length){const n=Object.keys(palSkipGet()).length;box.innerHTML=`<div class="empty-card pd-done"><div class="big">🐾</div><b>${deck.length?'附近的新朋友都看過了':'目前沒有新朋友可以認識'}</b><p class="small">${me()&&!__palMine.length?'把你家毛孩也放上來，別人才看得到毛孩、跟你配對。':'過幾天會有新朋友加入，也可以換個縣市看看。'}</p><div class="btns">${me()&&!__palMine.length?`<button type="button" class="btn" id="pdMine">${ic('plus')} 放上我的毛孩</button>`:''}<a class="btn ${me()&&!__palMine.length?'ghost':''}" href="#/pals?tab=cards">看全部名片</a>${n?'<button type="button" class="btn ghost" id="pdReset">重新看略過的</button>':''}</div></div>`;
       {const r=$('#pdReset');if(r)r.onclick=()=>{try{localStorage.removeItem('wh_pal_skip')}catch(_){}route()}}{const m=$('#pdMine');if(m)m.onclick=palPickMine}return}
@@ -10525,13 +10536,24 @@ function palMeetsMap(box,rows){box.innerHTML=`<div class="map pm-map" id="pmMap"
     try{marker(ll,'🐾','meet').addTo(mp).bindPopup(`<a class="pm-pop" href="#/pals/meet/${m.id}"><b>${esc(m.title)}</b><small>${esc(palWhen(m.starts_at))}</small><small>${esc((m.district||m.city||'').replace(/^臺/,'台'))}・${esc(m.place)}</small><em>${m.joined+1}/${m.cap} 人・看活動 ›</em></a>`)}catch(_){}});
   if(pts.length)try{mp.fitBounds(pts,{padding:[36,36],maxZoom:14})}catch(_){}}
 
+// 名片上的散步冒險角色（等級、本週公里）；散步冒險還沒開放時只有管理員看得到
+const __palGame=new Map();
+async function palGameLoad(rows){try{if(!rows||!rows.length)return false;if(!WALK_ON&&!(await amAdmin()))return false;await loadWalk();
+  const ids=[...new Set(rows.map(r=>r.pet_id))].filter(id=>!__palGame.has(id)).slice(0,60);
+  if(ids.length){const {data,error}=await sb.rpc('walk_card_game',{p_ids:ids});if(error)return false;(data||[]).forEach(g=>__palGame.set(g.pet_id,g));ids.forEach(id=>{if(!__palGame.has(id))__palGame.set(id,null)})}
+  return true}catch(_){return false}}
+function palGameHTML(c,mode){const g=__palGame.get(c.pet_id);if(!g||typeof walkLevel!=='function'||typeof walkPetURL!=='function')return '';
+  const L=walkLevel(g.xp||0),km=(+g.week_km||0).toFixed(1),img=`<img class="pg-av" src="${esc(walkPetURL(g,''))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+  if(mode==='mini')return `<span class="pg-mini" aria-label="散步冒險等級 ${L.lv}">${img}<b>Lv.${L.lv}</b></span>`;
+  if(mode==='deck')return `<span class="pg-row">${img}<span><b>Lv.${L.lv}・${esc(L.name)}</b><small>本週走了 ${km} 公里・${g.week_days||0} 天</small></span></span>`;
+  return `<div class="pg-sheet">${img}<div class="pg-sb"><b>散步冒險 Lv.${L.lv}</b><span>${esc(L.name)}</span><i class="pg-bar"><i style="width:${L.pct}%"></i></i><small>本週走了 ${km} 公里・${g.week_days||0} 天</small></div></div>`}
 function palCardSheet(c){const d=document.createElement('div');d.className='lightbox sheet-bg';d.setAttribute('aria-label',c.name+' 的名片');
   const mine=me()&&me().id===c.owner_id;
   d.innerHTML=`<div class="sheet pal-sheet" onclick="event.stopPropagation()">
     <div class="pal-big ${c.species==='cat'?'cat':''}">${c.photo?`<img src="${esc(safeU(c.photo))}" alt="${esc(c.name)}">`:spIc(c.species)}</div>
     <h2>${esc(c.name)}</h2>
     <p class="muted">${esc([c.species==='cat'?'貓咪':'狗狗',c.breed,c.sex&&PAL_SEX[c.sex],c.size&&PAL_SIZE[c.size],c.age_text].filter(Boolean).join('・'))}</p>
-    <p class="pal-loc">${ic('pin')} ${esc((c.city||'').replace(/^臺/,'台')+(c.district||''))}</p>${palScoreHTML(c)?`<p style="text-align:center;margin:0">${palScoreHTML(c)}</p>`:''}
+    <p class="pal-loc">${ic('pin')} ${esc((c.city||'').replace(/^臺/,'台')+(c.district||''))}</p>${palGameHTML(c,'sheet')}${palScoreHTML(c)?`<p style="text-align:center;margin:0">${palScoreHTML(c)}</p>`:''}
     ${(c.tags||[]).length?`<p class="pal-tags">${c.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</p>`:''}
     ${c.intro?`<p class="pal-intro">${esc(c.intro)}</p>`:''}
     <div class="pal-owner">${chatAva(c.username,c.avatar_url)}<span>飼主 <b>${esc(c.username)}</b></span></div>
