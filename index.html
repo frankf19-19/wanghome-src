@@ -3337,7 +3337,7 @@ html.v9 body[data-route="home"]{background:linear-gradient(180deg,#FCEDE1 0,#FBF
 .h9top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;height:52px}
 .h9logo{display:flex;align-items:center;gap:6px;font-size:21px;font-weight:900;color:var(--ink)!important;text-decoration:none!important;letter-spacing:.05em}
 .h9lg{width:32px;height:32px;color:var(--acc)}
-.h9tr{display:flex;align-items:center;gap:0}
+.h9tr{display:flex;align-items:center;gap:0}.v9xtop,html.v9 .v9top{--ink:#3B2A20;--acc:#EF7A35}html.v9c .v9xtop,html.v9c .v9top{--ink:#F2F4F7;--acc:#FF9A4D}.v9xtop{margin:0 0 4px}.h9tr #xChat:empty{display:none}
 .h9ib,.h9tr .xbell{width:40px;height:40px;display:grid;place-items:center;color:var(--ink)!important;background:none!important;box-shadow:none!important;border:0!important;position:relative}
 .h9ib svg,.h9tr .xbell svg{width:24px;height:24px}
 .h9hero{position:relative;height:236px;margin:0 -16px;overflow:hidden}
@@ -3381,6 +3381,15 @@ html.v9 body[data-route="home"]{background:linear-gradient(180deg,#FCEDE1 0,#FBF
 .h9sx{font-style:normal;font-size:15px;font-weight:700}.h9sx.m{color:#3B82D6}.h9sx.f{color:#E0628F}
 .h9go{position:relative;z-index:1;display:flex;color:var(--ink);flex:none}
 .h9more{display:block;margin:20px 0 0;text-align:center;padding:15px;border-radius:999px;background:var(--acc);color:#fff!important;font-weight:800;text-decoration:none!important;box-shadow:0 12px 24px -14px rgba(239,122,53,.9)}
+.h9back{margin-top:26px}.h9back .h9sec{margin-top:0}
+.h9bk{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}.h9bk::-webkit-scrollbar{display:none}
+.h9bi{flex:none;width:84px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:var(--ink)!important;text-decoration:none!important}
+.h9bp{position:relative;width:76px;height:76px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#9BD27A,#5BB04A);box-shadow:0 8px 16px -8px rgba(60,120,40,.6)}
+.h9bp img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:2.5px solid #fff}
+.h9bp i{position:absolute;right:-1px;bottom:1px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#4CAF50;color:#fff;border:2px solid #fff}.h9bp i .ico{width:13px;height:13px;stroke-width:3}
+.h9bi b{font-size:14px;font-weight:900;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.h9bi small{font-size:11.5px;color:#5E8F45;font-weight:700;white-space:nowrap}
+.h9bt{margin:8px 2px 0;text-align:center;font-size:13px;color:var(--ink2)}
+html.v9c .h9bp img,html.v9c .h9bp i{border-color:#26303B}html.v9c .h9bi small{color:#9BD27A}
 .h9 .sk .h9rp{animation:h9p 1.2s ease-in-out infinite alternate}@keyframes h9p{to{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.h9 .sk .h9rp{animation:none}}
 /* 底部選單（v9）：五格、目前那格淡橘方塊 */
@@ -3723,7 +3732,7 @@ html.v9c .tabbar a.on svg{filter:drop-shadow(0 0 6px rgba(255,150,70,.7))}
 html.v9c .gallery.xhero .main{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 18px 36px -18px rgba(0,0,0,.8)!important}
 
 /* v9 上方導覽列：跟樣稿一樣只放圖示、標題置中 */
-html.v9 .mbar{background:transparent!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.v9 .mbar{background:rgba(251,241,232,.72)!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:blur(18px) saturate(160%)!important;backdrop-filter:blur(18px) saturate(160%)!important}html.v9c .mbar{background:rgba(30,38,48,.72)!important}
 html.v9 .mb-back{width:40px!important;height:40px!important;background:none!important;box-shadow:none!important;color:var(--ink)!important}
 html.v9 .mb-back span{display:none!important}
 html.v9 #mTitle{font-size:19px!important;font-weight:900!important;letter-spacing:.06em;color:var(--ink)!important}
@@ -3844,6 +3853,38 @@ html.v9c .v9tb svg{color:#FFC36B}
 html.v9c .h9tr .xbell svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
 
 }
+/* v9 協尋頁下半部：分頁（目擊／收容所比對／幫忙擴散） */
+.v9tabs,.v9none2{display:none}
+@media (max-width:760px){
+html.v9 .v9tabs{display:flex;position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:20;gap:4px;margin:22px 0 14px;padding:5px;border-radius:999px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 10px 24px -14px rgba(160,90,40,.55)}
+html.v9 .v9tabs button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;height:42px;padding:0 6px;border:0;border-radius:999px;background:none;font:inherit;font-size:14px;font-weight:800;color:#6B5649;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.v9 .v9tabs button .ico{width:17px;height:17px;flex:none}
+html.v9 .v9tabs button i{font-style:normal;display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#EF7A35;color:#fff;font-size:11.5px;margin-left:2px}
+html.v9 .v9tabs button.on{color:#fff;background:linear-gradient(180deg,#FFA36A 0%,#F27C3C 50%,#E2601E 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 6px 14px -6px rgba(220,90,30,.8);text-shadow:0 1px 1px rgba(150,50,10,.3)}
+html.v9 .v9tabs button.on i{background:#fff;color:#E2601E}
+html.v9 .v9tp:not(.on){display:none!important}
+html.v9 .v9tp{animation:v9tpIn .22s ease-out}@keyframes v9tpIn{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){html.v9 .v9tp{animation:none}}
+html.v9 .v9tp>h2,html.v9 .v9tp #lostLog>h2,html.v9 .v9tp #shelterBox h2,html.v9 .v9tp #photoMatch h2{font-size:18px!important;font-weight:900;margin:4px 2px 12px!important;display:flex;align-items:center;gap:8px;color:var(--ink)}
+html.v9 .v9tp h2 .ico{width:20px;height:20px;color:#EF7A35}
+html.v9 .v9tp .sa,html.v9 .v9tp .trail-map,html.v9 .v9tp .timeline,html.v9 .v9tp .clues,html.v9 .v9tp #shelterBox>.card,html.v9 .v9tp #photoMatch>:not(h2):not(p),html.v9 .v9tp #foundMatches>:not(h2):not(p),html.v9 .v9none2{background-color:rgba(255,255,255,.58)!important;background-image:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.15))!important;-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 0 #fff,0 12px 28px -16px rgba(160,90,40,.5)!important;border-radius:22px!important}
+html.v9 .v9tp #shelterBox>h2{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}html.v9 .v9tp #photoMatch>p,html.v9 .v9tp #foundMatches>p,html.v9 .v9tp #shelterBox>p{margin:0 4px 12px;font-size:14px;line-height:1.6;color:var(--ink-2)}
+html.v9 .v9tp .trail-map{overflow:hidden;padding:0}html.v9 .v9tp .trail-map #map{border-radius:22px}
+html.v9 .v9tp .timeline{padding:14px 14px 6px 44px;margin-top:12px}
+html.v9 .v9tp .timeline:empty{display:none}
+html.v9 .v9tp .clues{border-top:0!important;margin:14px 0}
+html.v9 .v9tp .sa{gap:10px}html.v9 .v9tp .sa .sa-head b{font-size:16px}
+html.v9 .v9none2{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:26px 18px;margin-top:4px}
+html.v9 .v9none2 .ico{width:30px;height:30px;color:#EF7A35}html.v9 .v9none2 b{font-size:16px}html.v9 .v9none2 small{color:var(--ink-2);font-size:13.5px}
+html.v9 .v9tp[data-tp="2"]:has(#shelterBox:not([hidden])) .v9none2,html.v9 .v9tp[data-tp="2"]:has(#photoMatch:not(:empty)) .v9none2,html.v9 .v9tp[data-tp="2"]:has(#foundMatches:not(:empty)) .v9none2{display:none}
+html.v9 .v9tp[data-tp="3"] .card .btn.sm{height:44px;padding:0 16px;font-size:14.5px;border-radius:999px}
+html.v9 .v9tp[data-tp="3"] .card .btn.sm.line{background:linear-gradient(180deg,#22D06A,#06B354)!important;color:#fff!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 8px 18px -10px rgba(6,140,60,.8)!important}
+html.v9c .v9tabs{background:rgba(30,38,48,.6);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 28px -14px rgba(0,0,0,.7)}
+html.v9c .v9tabs button{color:#C9D0D9}
+html.v9c .v9tabs button.on{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 0 18px -3px rgba(255,138,61,.8)}
+html.v9c .v9tp .sa,html.v9c .v9tp .trail-map,html.v9c .v9tp .timeline,html.v9c .v9tp .clues,html.v9c .v9tp #shelterBox>.card,html.v9c .v9tp #photoMatch>:not(h2):not(p),html.v9c .v9tp #foundMatches>:not(h2):not(p),html.v9c .v9none2{background-color:rgba(255,255,255,.06)!important;background-image:linear-gradient(145deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 45%,rgba(255,255,255,.08) 100%)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 34px -16px rgba(0,0,0,.75)!important}
+html.v9c .v9none2 small{color:#B9C1CC}
+}
 </style>
 </head>
 <body>
@@ -3918,7 +3959,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.12.4';
+const BUILD = 'v8.13.0';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -4452,7 +4493,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 const THEMES=[['auto','自動'],['light','淺色'],['dark','深色'],['cocoa','深可可']];
 const THEME_SW={auto:'linear-gradient(135deg,#F7F6F4 50%,#1B1B1D 50%)',light:'#F7F6F4',dark:'#1B1B1D',cocoa:'#3A2A21'};
-function openThemePick(){let cur='auto';try{cur=localStorage.getItem('wh_theme')||'auto'}catch(_){}
+function openThemePick(){if(window.__v9t){const el=document.createElement('div');el.className='lightbox sheet-bg';const cur=window.__v9t==='dark'?'c':'1';
+  el.innerHTML=`<div class="sheet xpick" role="dialog" aria-label="外觀"><div class="grab" aria-hidden="true"></div><p class="sh-t">外觀</p><div class="xtheme">${[['1','淺色','柔和粉彩','linear-gradient(135deg,#FCE3D0,#E1EBD1)'],['c','深色','現代深色','linear-gradient(135deg,#2A3440,#1A2029)']].map(([v,l,d,bg])=>`<button type="button" data-v9="${v}" class="${v===cur?'on':''}" aria-pressed="${v===cur}"><i style="background:${bg}"></i><b>${l}</b><small>${d}</small></button>`).join('')}</div></div>`;
+  el.onclick=e=>{const b=e.target.closest('[data-v9]');if(b){closeOverlay(el);setTimeout(()=>v9SetTheme(b.dataset.v9),120);return}if(e.target===el)closeOverlay(el)};
+  openOverlay(el);requestAnimationFrame(()=>el.classList.add('show'));return}
+  let cur='auto';try{cur=localStorage.getItem('wh_theme')||'auto'}catch(_){}
   const el=document.createElement('div');el.className='lightbox sheet-bg';
   el.innerHTML=`<div class="sheet xpick" role="dialog" aria-label="外觀"><div class="grab" aria-hidden="true"></div><p class="sh-t">外觀</p><div class="xtheme">${THEMES.map(([v,l])=>`<button type="button" data-v="${v}" class="${v===cur?'on':''}" aria-pressed="${v===cur}"><i style="background:${THEME_SW[v]}"></i><b>${l}</b><small>${{auto:'跟著手機設定',light:'白天用',dark:'黑底護眼',cocoa:'溫暖的深咖啡'}[v]}</small></button>`).join('')}</div></div>`;
   el.onclick=e=>{const b=e.target.closest('[data-v]');if(b){try{localStorage.setItem('wh_theme',b.dataset.v)}catch(_){}applyTheme(b.dataset.v);el.querySelectorAll('[data-v]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});setTimeout(()=>closeOverlay(el),180);return}if(e.target===el)closeOverlay(el)};
@@ -6051,7 +6096,7 @@ function dView(){try{return localStorage.getItem('wh_dv')||'card'}catch(_){retur
 function xView(){try{return localStorage.getItem('wh_xv')||'big'}catch(_){return 'big'}}
 function xBellHTML(){const n=me()?inboxUnread():0;return `<a class="xbell" href="#/inbox" aria-label="通知${n?'，'+n+' 則未讀':''}">${XI.bell}${n?`<i class="xbadge">${n>9?'9+':n}</i>`:''}</a>`}
 function xHeadHTML(mode,title,where){return `<section class="xh">
-  <div class="xbar"><a href="#/" class="xlogo"><img src="icon.svg" alt="" width="30" height="30">汪喵回家</a><a class="xbell" href="#/chats" aria-label="訊息">${tbI('chat')}<i class="xbadge" id="tbChatN"${__chatN?'':' hidden'}>${__chatN>9?'9+':__chatN}</i></a><span id="xBell">${xBellHTML()}</span></div>
+  ${document.documentElement.classList.contains('v9')&&isMobV()?v9TopHTML('h9top v9xtop'):`<div class="xbar"><a href="#/" class="xlogo"><img src="icon.svg" alt="" width="30" height="30">汪喵回家</a><a class="xbell" href="#/chats" aria-label="訊息">${tbI('chat')}<i class="xbadge" id="tbChatN"${__chatN?'':' hidden'}>${__chatN>9?'9+':__chatN}</i></a><span id="xBell">${xBellHTML()}</span></div>`}
   ${mode==='lost'?'<div class="v9hero" aria-hidden="true"><p class="v9h-t">一起幫毛孩回家<svg viewBox="0 0 24 24" width="22" height="22"><path fill="#F08A4B" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3.1 1.8-2 3.3-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></p><img src="duo.webp" alt="" width="330" height="220"></div>':''}
   <nav class="xmode x3 ${mode==='adopt'||mode==='rehome'?mode:''}" aria-label="切換"><i class="thumb" aria-hidden="true"></i><a href="#/" class="${mode==='lost'?'on':''}" ${mode==='lost'?'aria-current="page"':''}>${ic('search')}找走失</a><a href="#/adopt" class="${mode==='adopt'?'on':''}" ${mode==='adopt'?'aria-current="page"':''}>${XI.adopt}領養</a><a href="#/rehome" class="${mode==='rehome'?'on':''}" ${mode==='rehome'?'aria-current="page"':''}>${ic('home')}送養</a></nav>
   ${title==null?'':`<h1 class="xt"><button type="button" class="xwhere" id="xWhere" aria-label="換地區，目前：${esc(where)}"><span id="xWhereT">${esc(where)}</span>${XI.down}</button><span id="xTitle">${title}</span></h1>`}
@@ -6141,6 +6186,12 @@ function v9ThemeBtn(){const c=document.documentElement.classList.contains('v9c')
   const MOON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>';
   const SUN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
   return `<button type="button" class="v9tb" onclick="v9SetTheme(${c?"'1'":"'c'"})" aria-label="切換成${c?'淺色（柔和粉彩）':'深色（現代深色）'}主題">${c?SUN:MOON}<span>${c?'淺色':'深色'}</span></button>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.v9tabs button');if(!b)return;const nav=b.parentElement,root=nav.parentElement;
+  nav.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on?'true':'false')});
+  root.querySelectorAll('.v9tp').forEach(p=>p.classList.toggle('on',p.dataset.tp===b.dataset.tp));
+  setTimeout(()=>{try{window.dispatchEvent(new Event('resize'))}catch(_){}},30);
+  const top=nav.getBoundingClientRect().top;if(top<60||top>innerHeight*.5)nav.scrollIntoView({block:'start',behavior:'smooth'})});
+function v9TopHTML(cls){return `<div class="${cls||'h9top'}"><a href="#/" class="h9logo"><svg class="h9lg" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2.5 14.2a1.4 1.4 0 0 0 1.8 2.2L6 15v12.2c0 1 .8 1.8 1.8 1.8h16.4c1 0 1.8-.8 1.8-1.8V15l1.7 1.4a1.4 1.4 0 0 0 1.8-2.2z" fill="currentColor"/><g fill="#fff"><circle cx="11.6" cy="17.4" r="1.7"/><circle cx="14.6" cy="14.8" r="1.7"/><circle cx="17.9" cy="14.8" r="1.7"/><circle cx="20.8" cy="17.4" r="1.7"/><path d="M16.2 18.4c-2.4 0-4.4 2.6-4.4 4.4 0 1.2 1 1.9 2.1 1.9.9 0 1.5-.5 2.3-.5s1.4.5 2.3.5c1.1 0 2.1-.7 2.1-1.9 0-1.8-2-4.4-4.4-4.4z"/></g></svg>汪喵回家</a><span class="h9tr">${v9ThemeBtn()}<span id="xChat">${chatIconHTML()}</span><span id="xBell">${xBellHTML()}</span></span></div>`}
 function v9SetTheme(v){try{localStorage.setItem('wm_v9',v)}catch(_){}const d=document.documentElement;d.classList.toggle('v9c',v==='c');window.__v9t=v==='c'?'dark':'light';d.setAttribute('data-theme',window.__v9t);try{window.__sbUpd&&window.__sbUpd()}catch(_){}try{route()}catch(_){location.reload()}}
 function h9Where(c){return (c.lost_city||'').replace(/^臺/,'台').replace(/[市縣]$/,'')+(c.lost_district?'・'+c.lost_district:'')}
 function h9Sx(c){return c.sex==='male'?'<i class="h9sx m" aria-label="男生">♂</i>':c.sex==='female'?'<i class="h9sx f" aria-label="女生">♀</i>':''}
@@ -6152,7 +6203,7 @@ async function renderHomeV9(){const _n=navId;
   const Q=(h,c,i,t)=>`<a href="${h}" class="${c}"><span class="h9qi">${i}</span><span>${t}</span></a>`;const isC=document.documentElement.classList.contains('v9c');
   (_n===navId?app:_void).innerHTML=`<h1 class="sr-only">汪喵回家：全台走失狗貓協尋平台</h1>
   <div class="h9">
-    <div class="h9top"><a href="#/" class="h9logo"><svg class="h9lg" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2.5 14.2a1.4 1.4 0 0 0 1.8 2.2L6 15v12.2c0 1 .8 1.8 1.8 1.8h16.4c1 0 1.8-.8 1.8-1.8V15l1.7 1.4a1.4 1.4 0 0 0 1.8-2.2z" fill="currentColor"/><g fill="#fff"><circle cx="11.6" cy="17.4" r="1.7"/><circle cx="14.6" cy="14.8" r="1.7"/><circle cx="17.9" cy="14.8" r="1.7"/><circle cx="20.8" cy="17.4" r="1.7"/><path d="M16.2 18.4c-2.4 0-4.4 2.6-4.4 4.4 0 1.2 1 1.9 2.1 1.9.9 0 1.5-.5 2.3-.5s1.4.5 2.3.5c1.1 0 2.1-.7 2.1-1.9 0-1.8-2-4.4-4.4-4.4z"/></g></svg>汪喵回家</a><span class="h9tr">${v9ThemeBtn()}<span id="xBell">${xBellHTML()}</span></span></div>
+    ${v9TopHTML()}
     <section class="h9hero">
       <span class="h9blob b1" aria-hidden="true"></span><span class="h9blob b2" aria-hidden="true"></span>
       ${isC?'<img class="h9pc" src="art/ui/hero-c.jpg" alt="" width="900" height="600">':'<img class="h9pets" src="art/ui/hero-b.webp" alt="" width="620" height="470">'}
@@ -6168,6 +6219,7 @@ async function renderHomeV9(){const _n=navId;
     <div class="h9sec"><h2>最新走失<svg class="h9tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 2 6M9 6V2M14 9l3-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></h2><a href="#/lost">查看更多 ›</a></div>
     <div class="h9list" id="h9row">${sk(4)}</div>
     <a class="h9more" href="#/lost" id="h9more">看全部走失的毛孩</a>
+    <section class="h9back" id="h9back" hidden aria-label="最近回家的毛孩"></section>
   </div>
   <label class="xcam" id="xCam"><input type="file" id="xCamIn" accept="image/*" capture="environment" class="sr-only" aria-label="一鍵拍照：直接打開相機拍毛孩，看有沒有人在找毛孩">${ic('camera')}<span>一鍵拍照</span></label>`;
   {const ci=$('#xCamIn');if(ci)ci.onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;window.__photoStart=f;location.hash='#/photo'}}
@@ -6181,6 +6233,8 @@ async function renderHomeV9(){const _n=navId;
   const n=$('#h9n');if(n)n.textContent=(count||list.length).toLocaleString();
   const mo=$('#h9more');if(mo&&count)mo.textContent=`看全部 ${count.toLocaleString()} 隻走失的毛孩`;
   $('#h9row').innerHTML=list.slice(0,12).map(h9Row).join('');
+  sb.from('cases_public').select('id,name,species,photos,lost_city,found_at').eq('status','found').not('photos','eq','{}').order('found_at',{ascending:false,nullsFirst:false}).limit(10).then(({data:fd})=>{if(_n!==navId)return;const el=$('#h9back');const L=(fd||[]).filter(c=>c.photos&&c.photos[0]&&!userHidden(c));if(!el||L.length<2)return;
+    el.innerHTML=`<div class="h9sec"><h2>最近回家了 <span class="h9bk-h" aria-hidden="true">🏠</span></h2></div><div class="h9bk">${L.map(c=>`<a href="#/case/${c.id}" class="h9bi"><span class="h9bp">${thumbImg(c.photos[0],(c.name||'')+'的照片','','90px')}<i>${ic('check')}</i></span><b>${esc(c.name||'')}</b><small>${esc((c.lost_city||'').replace(/[縣市]$/,''))}・回家了</small></a>`).join('')}</div><p class="h9bt">每一次分享，都可能是毛孩回家的那條路。</p>`;el.hidden=false}).catch(()=>{});
 }
 async function renderHome(){const _n=navId;
   if(document.documentElement.classList.contains('v9')&&isMobV()&&(location.hash||'#/').split('?')[0]!=='#/lost'&&!qs(location.hash).tab)return renderHomeV9();
@@ -6948,6 +7002,12 @@ async function renderCase(id){const _n=navId;
     </div>
   </div>
 
+  <nav class="v9tabs" role="tablist" aria-label="協尋資訊">
+    <button type="button" role="tab" class="on" data-tp="1" aria-selected="true">${ic('map')}<span>目擊${c.sighting_count?` <i>${c.sighting_count}</i>`:''}</span></button>
+    <button type="button" role="tab" data-tp="2" aria-selected="false">${ic('camera')}<span>收容所比對</span></button>
+    <button type="button" role="tab" data-tp="3" aria-selected="false">${ic('megaphone')}<span>${c.status==='found'?'分享好消息':'幫忙擴散'}</span></button>
+  </nav>
+  <div class="v9tp on" data-tp="1">
   ${c.status==='found'?`<button type="button" class="btn ghost block lostlog-btn" id="btnLostLog">${ic('map')} 看走失和目擊紀錄</button>`:''}<div id="lostLog"${c.status==='found'?' hidden':''}>
   <h2>${ic("map")} 目擊位置與時間軸</h2>
   ${c.pending_count>0?`<p class="notice pend-n">🕒 另有 <b>${c.pending_count}</b> 則新的目擊回報，等飼主確認後會顯示在地圖上。</p>`:''}
@@ -6957,11 +7017,15 @@ async function renderCase(id){const _n=navId;
 
   ${c.status==='searching'?'<section id="clues" class="clues" aria-label="線索討論"></section>':''}
 
+  </div>
+  <div class="v9tp" data-tp="2">
   <div id="shelterBox" hidden></div>
   <div id="photoMatch"></div>
 
   <div id="foundMatches"></div>
-
+  <div class="v9none2" id="v9shEmpty">${ic('camera')}<b>AI 每小時比對全台收容所</b><small>有長得很像的毛孩會出現在這裡，也會通知飼主。</small></div>
+  </div>
+  <div class="v9tp" data-tp="3">
 
   <h2>${ic("megaphone")} ${c.status==='found'?'分享好消息':'幫忙擴散'}</h2>
   <div class="card">
@@ -6969,6 +7033,7 @@ async function renderCase(id){const _n=navId;
     <details class="sharetext"><summary>看貼文內容</summary><textarea id="shareText" aria-label="分享文案" readonly style="min-height:150px;margin-top:8px">${esc(shareText(c,url))}</textarea></details>
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><a class="btn sm line" data-share="line" target="_blank" rel="noopener" href="#">傳到 LINE</a><button class="btn sm" id="btnCopyText">${c.status==='found'?'複製好消息':'複製協尋貼文'}</button><a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.facebook.com/search/groups/?q=${encodeURIComponent(c.lost_city+' 寵物 協尋')}">找 ${esc(c.lost_city)} 協尋社團</a></div>
   </div>
+  </div><!--v9tp3-->
   </div>
       <p class="small muted casemeta">${ic('eye')} 瀏覽 ${((c.view_count||0)+(firstView?1:0)).toLocaleString()}　·　${fmtDT(c.created_at)} 登記</p><p class="small ownerline ownerfoot"><button type="button" class="linkbtn" id="btnManage">${ic("key")} 我是飼主，管理這個案件</button><button type="button" class="linkbtn" id="btnReport">${ic("flag")} 檢舉</button><button type="button" class="linkbtn" id="btnBlock">${ic("shield")} 封鎖發布者</button></p>
   ${active?(c.source==='moa'?(c.contact_phone?`<div class="sticky-cta"><a class="btn block" href="tel:${esc(telNum(c.contact_phone))}">${ic('phone')} 看到${esc(c.name||"毛孩")}了，打給飼主</a></div>`:''):`<div class="sticky-cta"><a class="btn block" href="#/report/${id}">${ic("eye")} 我看到${esc(c.name||"毛孩")}了，回報目擊</a></div>`):''}`;
@@ -10408,7 +10473,7 @@ async function renderPals(){const _n=navId;const q=qs(location.hash);const tab=q
   setTitle('毛孩交朋友');
   const go=(o)=>{const p=new URLSearchParams({...tq,...(st.sp?{sp:st.sp}:{}),...(st.city?{city:st.city}:{}),...(st.dist?{dist:st.dist}:{}),...o});for(const [k,v] of [...p])if(!v)p.delete(k);if(!p.get('sp')&&!p.get('city'))p.set('keep','1');goReplace('#/pals'+(p.toString()?'?'+p:''))};
   app.innerHTML=`${petSegHTML('pals')}<div class="pals">
-    <div class="v9top"><a href="#/" class="h9logo"><svg class="h9lg" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2.5 14.2a1.4 1.4 0 0 0 1.8 2.2L6 15v12.2c0 1 .8 1.8 1.8 1.8h16.4c1 0 1.8-.8 1.8-1.8V15l1.7 1.4a1.4 1.4 0 0 0 1.8-2.2z" fill="currentColor"/><g fill="#fff"><circle cx="11.6" cy="17.4" r="1.7"/><circle cx="14.6" cy="14.8" r="1.7"/><circle cx="17.9" cy="14.8" r="1.7"/><circle cx="20.8" cy="17.4" r="1.7"/><path d="M16.2 18.4c-2.4 0-4.4 2.6-4.4 4.4 0 1.2 1 1.9 2.1 1.9.9 0 1.5-.5 2.3-.5s1.4.5 2.3.5c1.1 0 2.1-.7 2.1-1.9 0-1.8-2-4.4-4.4-4.4z"/></g></svg>汪喵回家</a><span class="h9tr">${v9ThemeBtn()}${xBellHTML()}</span></div><div class="health-hero row"><div><h1>毛孩交朋友<svg class="v9sw2" viewBox="0 0 120 14" aria-hidden="true"><path d="M3 10c30-7 70-9 114-5" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></h1></div>${tab!=='meets'?`<button type="button" class="btn green" id="palMine">${ic('plus')} 放上我的毛孩</button>`:`<a class="btn green" href="#/pals/meet/new">${ic('plus')} 發起揪團</a>`}</div>
+    ${v9TopHTML('v9top')}<div class="health-hero row"><div><h1>毛孩交朋友<svg class="v9sw2" viewBox="0 0 120 14" aria-hidden="true"><path d="M3 10c30-7 70-9 114-5" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></h1></div>${tab!=='meets'?`<button type="button" class="btn green" id="palMine">${ic('plus')} 放上我的毛孩</button>`:`<a class="btn green" href="#/pals/meet/new">${ic('plus')} 發起揪團</a>`}</div>
     <div class="pals-tabs" role="tablist">${[['swipe','認識新朋友'],['cards','名片牆'],['meets','揪團約玩']].map(([t,l])=>{const p=new URLSearchParams({...(t==='swipe'?{}:{tab:t}),...(st.sp?{sp:st.sp}:{}),...(st.city?{city:st.city}:{}),...(st.dist?{dist:st.dist}:{})});if(!p.get('sp')&&!p.get('city'))p.set('keep','1');return `<a role="tab" class="${tab===t?'on':''}" aria-selected="${tab===t}" href="#/pals?${p}">${l}</a>`}).join('')}</div>
     <div id="palNew"></div>
     ${palFilterBar(st,tab)}
@@ -10753,7 +10818,7 @@ function moreListHTML(){let t='auto';try{t=localStorage.getItem('wh_theme')||'au
   <p class="mlh">學習</p><div class="mgroup">${row('#/resources','clipboard','協尋攻略','c1')}${row('#/learn','star','毛孩小學堂','c3')}</div>
   ${CLINIC_ON?`<p class="mlh">專業</p><div class="mgroup">${row('#/clinic','steth','動物醫院專區','c2')}</div>`:''}
   <p class="mlh">關於汪喵回家</p><div class="mgroup">${row('#/about','info',IS_APP?'關於汪喵回家':'關於本站','c4')}${row('#/contact','mail','聯絡我們','c3')}${(CONFIG.SOCIAL||[]).length?`<div class="mrow msoc"><span class="mri c2">${ic('heart')}</span><span class="mrl">追蹤我們</span><span class="msoc-i">${CONFIG.SOCIAL.map(x=>`<a href="${x.u}" target="_blank" rel="noopener" aria-label="追蹤 ${esc(x.n)}">${ic(x.k)}</a>`).join('')}</span></div>`:''}${IS_APP?'':`<a class="mrow" href="${CONFIG.APP_STORE}" target="_blank" rel="noopener"><span class="mri c2">${ic('mobile')}</span><span class="mrl">下載 iPhone App</span><span class="mrv">App Store</span>${ic('chev','mrc')}</a>`}</div>
-  <p class="mlh">設定</p><div class="mgroup"><button type="button" class="mrow" data-cycle-theme><span class="mri c5">${ic('moon')}</span><span class="mrl">外觀</span><span class="mrv themeLbl">${(THEMES.find(x=>x[0]===t)||THEMES[0])[1]}</span>${ic('chev','mrc')}</button></div>
+  <p class="mlh">設定</p><div class="mgroup"><button type="button" class="mrow" data-cycle-theme><span class="mri c5">${ic('moon')}</span><span class="mrl">外觀</span><span class="mrv themeLbl">${window.__v9t?(window.__v9t==='dark'?'深色':'淺色'):(THEMES.find(x=>x[0]===t)||THEMES[0])[1]}</span>${ic('chev','mrc')}</button></div>
   <p class="mlinks">${IS_APP?'':'<a href="#/thanks">贊助感謝牆</a>・'}<a href="#/terms">使用條款</a>・<a href="#/privacy">隱私權政策</a></p>
   <p class="mver">汪喵回家 ${BUILD}${IS_APP?'':'・全台走失狗貓協尋平台'}</p></div>`}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-cycle-theme]'))openThemePick()});
