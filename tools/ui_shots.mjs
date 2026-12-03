@@ -5,7 +5,7 @@ const routes = (process.env.ROUTES_IN || process.env.ROUTES || "#/,#/case/97aee9
 const extra = (process.env.PATHS || "g/dog-lost,l/%E8%87%BA%E5%8D%97%E5%B8%82,p/97aee9ea-194d-402e-8bcb-24c2cc3cbeb9").split(",").filter(Boolean);
 const tag = process.env.TAG || "before";
 const browser = await chromium.launch();
-for (const [name, opt] of [["m", { ...devices["iPhone 13"] }], ["d", { viewport: { width: 1280, height: 860 } }]]) {
+for (const [name, opt] of [["m", { ...devices["iPhone 13"], viewport: { width: 390, height: 844 } }], ["d", { viewport: { width: 1280, height: 860 } }]]) {
   const ctx = await browser.newContext({ ...opt, locale: "zh-TW", colorScheme: "light" });
   const page = await ctx.newPage();
   let i = 0;

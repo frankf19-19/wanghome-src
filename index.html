@@ -3471,7 +3471,7 @@ html.v9 .v9h{display:flex;align-items:center;gap:7px;margin:14px 0 8px;font-size
 html.v9 .v9h svg{color:#EF7A35}
 html.v9 .v9chips{display:flex;flex-wrap:wrap;gap:8px;margin:0}
 html.v9 .v9chips span{background:#FCE3D1;color:var(--ink);border-radius:999px;padding:5px 16px;font-size:14px}
-html.v9 .v9words{margin:0;padding:10px 14px;border-radius:14px;background:rgba(253,226,205,.55);font-size:14.5px;line-height:1.65;color:var(--ink)}
+html.v9 .v9words{white-space:pre-line;margin:0;padding:10px 14px;border-radius:14px;background:rgba(253,226,205,.55);font-size:14.5px;line-height:1.65;color:var(--ink)}
 html.v9 .v9act{position:fixed;z-index:59;left:12px;right:12px;bottom:calc(var(--tabbar-h,64px) + env(safe-area-inset-bottom) + 8px);display:flex;gap:10px}
 html.v9 .v9act a{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:999px;font-size:17px;font-weight:800;text-decoration:none!important}
 html.v9 .v9a1{flex:1.35;background:linear-gradient(180deg,#F58A4B,#EC6B2D);color:#fff!important;box-shadow:0 10px 20px -10px rgba(236,107,45,.9)}
@@ -3774,6 +3774,40 @@ html.v9 .xfeed[data-v="grid"] .ccard .t{font-size:17px!important}
 html.v9 .xfeed[data-v="grid"] .ccard .loc{color:var(--ink)!important;font-size:13px!important}
 html.v9 .xfeed[data-v="grid"] .ccard .loc .ico{fill:#EF7A35;stroke:#fff;color:#EF7A35}
 html.v9 .xfeed[data-v="grid"] .ccard .band{left:8px!important;bottom:8px!important}
+
+/* 第四輪：以 390×844 實際比例對齊樣稿 */
+html.v9 .h9q{margin-top:22px!important;gap:9px!important}
+html.v9 .h9q a{height:102px!important;font-size:13.5px!important;border-radius:18px!important;gap:6px!important}
+html.v9 .h9qi svg{width:34px!important;height:34px!important}
+html.v9 .h9sec{margin:28px 2px 12px!important}html.v9 .h9sec h2{font-size:22px!important}
+html.v9 .h9r{height:92px!important}html.v9 .h9rp{width:120px!important;height:92px!important}
+html.v9 .h9rn b{font-size:19px!important}
+html.v9 .h9search{height:46px!important}
+html.v9 .h9logo{font-size:21px!important}html.v9 .h9lg{width:34px!important;height:34px!important}
+html.v9 .v9pill{font-size:17px!important;padding:6px 16px!important}
+html.v9 .v9name{font-size:30px!important;margin:8px 0 2px!important}
+html.v9 .v9stat b{font-size:14px!important}html.v9 .v9stat>div{font-size:16px!important}html.v9 .v9stat svg{width:20px;height:20px}
+html.v9 .v9h{font-size:18px!important;margin:14px 0 8px!important}
+html.v9 .v9chips span{font-size:14px!important;padding:3px 16px!important}
+html.v9 .v9words{font-size:14.5px!important}
+html.v9 body[data-route="case"] .detail-head .card,html.v9 body[data-route="case"] .detail-head .tipbox,html.v9 body[data-route="case"] .cact-sub{display:none!important}
+
+html.v9 .h9rn em{font-size:13.5px!important;padding:3px 12px!important}
+html.v9 .h9rb small{font-size:15px!important}
+html.v9 .h9rn b{font-size:20px!important}
+html.v9 .v9act a{font-size:18px!important;height:50px!important}html.v9 .v9act svg{width:24px;height:24px}
+
+html.v9 body[data-route="adopt"] .v9dds{display:flex;gap:6px}
+html.v9 body[data-route="adopt"] .xfbtn,html.v9 body[data-route="adopt"] #xView{display:none!important}
+html.v9 .v9rh{height:150px!important}html.v9 .v9rh p{font-size:26px!important;padding-top:16px!important}html.v9 .v9rh img{width:50%!important}
+html.v9 .v9warn{padding:9px 12px!important;font-size:15px!important;margin:4px 0 12px!important}
+html.v9 body[data-route="seen"] .bigbtn{min-height:76px!important;padding:6px 14px 6px 10px!important;margin:0 0 9px!important}
+html.v9 body[data-route="seen"] .bigbtn .bb-ic.bb-art{width:70px!important;height:62px!important}
+html.v9 body[data-route="seen"] .bigbtn .bb-ic.bb-art img{width:64px!important;height:64px!important}
+html.v9 body[data-route="seen"] .bigbtn .bb-t b{font-size:18.5px!important}html.v9 body[data-route="seen"] .bigbtn .bb-t small{font-size:14px!important}
+html.v9 .v9big{height:52px!important;font-size:18px!important;margin:14px 0 8px!important}
+html.v9 .xfeed[data-v="grid"] .ccard .t{font-size:18px!important}
+html.v9 .xfeed[data-v="grid"] .ccard .loc{font-size:13.5px!important}
 </style>
 </head>
 <body>
@@ -6024,7 +6058,7 @@ async function renderHomeMob(){const _n=navId;
   ${mineMiniHTML()}<div class="v9sec" aria-hidden="true"><b>${ic('pin')} 最新走失的毛孩</b><span>點照片看詳細</span></div><div class="xfeed" id="xFeed" data-v="${V}"><div id="list" class="grid">${skel(4)}</div></div>
   <div class="stats hidden" id="stats"></div><a class="hidden" id="heroPoster"></a>
   <label class="xcam" id="xCam"><input type="file" id="xCamIn" accept="image/*" capture="environment" class="sr-only" aria-label="一鍵拍照：直接打開相機拍毛孩，看有沒有人在找毛孩">${ic('camera')}<span>一鍵拍照</span></label>`;
-  {const v9l=document.documentElement.classList.contains('v9')&&isListOnly();app.classList.toggle('listonly',v9l);if(v9l&&_n===navId&&!app.querySelector('.v9lh'))app.insertAdjacentHTML('afterbegin','<div class="v9lh"><a href="#/" class="v9lb" aria-label="回首頁"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></a><b>全部走失的毛孩</b><button type="button" class="v9lb" id="v9map" aria-label="地圖"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5z"/><path d="M9 4v13M15 6.5v13"/></svg></button></div>');app.querySelectorAll('.v9dd').forEach(b=>b.onclick=()=>{const t=b.dataset.dd==='where'?$('#xWhere'):$('#btnFilter');if(t)t.click()});{const q=$('#fQ');if(q)q.placeholder='搜尋名字、品種或地區'}{const cr=app.querySelector('.xcrow');if(cr&&!app.querySelector('.v9cnt')){cr.insertAdjacentHTML('afterend','<p class="v9cnt">全台 <b id="v9n">…</b> 隻</p>');const src=$('#xN'),cp=()=>{const d=$('#v9n');if(d&&src)d.textContent=src.textContent};if(src){cp();new MutationObserver(cp).observe(src,{childList:true,characterData:true,subtree:true})}}}const mb=$('#v9map');if(mb)mb.onclick=()=>{const cur=app.querySelector('#xView .on');const t=app.querySelector('#xView [data-v="'+(cur&&cur.dataset.v==='map'?'grid':'map')+'"]');if(t)t.click()}}
+  {const v9l=document.documentElement.classList.contains('v9')&&isListOnly();app.classList.toggle('listonly',v9l);if(v9l&&_n===navId&&!app.querySelector('.v9lh'))app.insertAdjacentHTML('afterbegin','<div class="v9lh"><a href="#/" class="v9lb" aria-label="回首頁"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></a><b>全部走失的毛孩</b><button type="button" class="v9lb" id="v9map" aria-label="地圖"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5z"/><path d="M9 4v13M15 6.5v13"/></svg></button></div>');app.querySelectorAll('.v9dd').forEach(b=>b.onclick=()=>{const t=b.dataset.dd==='where'?$('#xWhere'):$('#btnFilter');if(t)t.click()});{const q=$('#fQ');if(q)q.placeholder='搜尋名字、品種或地區'}{const cr=app.querySelector('.xcrow');if(cr&&!app.querySelector('.v9cnt')){cr.insertAdjacentHTML('afterend','<p class="v9cnt">全台 <b id="v9n">…</b> 隻</p>');sb.from('cases_public').select('id',{count:'exact',head:true}).eq('status','searching').then(({count})=>{const d=$('#v9n');if(d&&count!=null)d.textContent=count.toLocaleString()})}}const mb=$('#v9map');if(mb)mb.onclick=()=>{const cur=app.querySelector('#xView .on');const t=app.querySelector('#xView [data-v="'+(cur&&cur.dataset.v==='map'?'grid':'map')+'"]');if(t)t.click()}}
   {const xc=$('#xCam');if(xc){const f=()=>{if(!xc.isConnected){removeEventListener('scroll',f);return}xc.classList.toggle('mini',scrollY>160)};addEventListener('scroll',f,{passive:true})}}
   {const ci=$('#xCamIn');if(ci)ci.onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;window.__photoStart=f;location.hash='#/photo'}}
   const showF=()=>{const h=homeState,srt=!h.near&&h.sort!=='act'&&!(h.tab==='found');const n=fCount()+(h.fnd?1:0)+(srt?1:0);const c=$('#fCnt');if(c){c.textContent=n||'';c.classList.toggle('on',!!n)}
@@ -6587,7 +6621,7 @@ function v9CaseInfo(c){
   const base=[c.colour&&c.breed?c.colour+c.breed:(c.breed||c.colour)].filter(Boolean);
   const feat=String(c.features||'').split(/[、，,；;。\n]/).map(x=>x.trim()).filter(x=>x&&x.length<=8).slice(0,6);
   const chips=[...base,...feat].filter(Boolean);
-  const words=String(c.notes||c.temperament||'').trim();
+  const words=[c.notes,c.temperament&&c.notes?'個性：'+c.temperament:c.temperament,c.collar_desc?'項圈：'+c.collar_desc:''].filter(Boolean).join('\n').trim();
   const SV=(p)=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const CAL=SV('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>');
   const BINO=SV('<circle cx="6.5" cy="15.5" r="3.5"/><circle cx="17.5" cy="15.5" r="3.5"/><path d="M10 15.5h4M4 12l2-6h3l1 5M20 12l-2-6h-3l-1 5"/>');
@@ -8182,7 +8216,7 @@ async function renderAdopt(){const _n=navId;
   const nMore=()=>st.size.length+st.sex.length+st.age.length+(st.photo?0:1);
   const MV=true;   // 手機、電腦都用新版領養頁
   const aV=xView()==='grid'?'grid':'big';   // 領養頁只有大圖／格狀；排序在篩選裡
-  app.innerHTML=`${MV?xHeadHTML('adopt',st.city?'有 <em id="xN">…</em> 隻在等一個家':'<span id="xNt">的毛孩在等一個家</span>',st.city||'選縣市')+`<div class="xsticky"><div class="xsrow"><div class="xchips xa-k" id="xaK"><button type="button" class="xchip ${st.kind==='狗'?'on':''}" data-k="狗">${spIc('dog')} 狗狗</button><button type="button" class="xchip ${st.kind==='貓'?'on':''}" data-k="貓">${spIc('cat')} 貓咪</button></div><div class="xseg" id="xView" role="group" aria-label="顯示方式">${['big','grid'].map(v=>`<button type="button" data-v="${v}" class="${aV===v?'on':''}" aria-pressed="${aV===v}" aria-label="${{big:'大圖',grid:'格狀'}[v]}">${XI[v]}</button>`).join('')}</div><button type="button" class="xfbtn" id="xaF" aria-label="篩選">${ic('sliders')}<i class="fcnt" id="xaFc"></i></button></div></div><div class="xas-bg" id="xasBg"></div>`:''}<h1>領養毛孩</h1>
+  app.innerHTML=`${MV?xHeadHTML('adopt',st.city?'有 <em id="xN">…</em> 隻在等一個家':'<span id="xNt">的毛孩在等一個家</span>',st.city||'選縣市')+`<div class="xsticky"><div class="xsrow"><div class="xchips xa-k" id="xaK"><button type="button" class="xchip ${st.kind==='狗'?'on':''}" data-k="狗">${spIc('dog')} 狗狗</button><button type="button" class="xchip ${st.kind==='貓'?'on':''}" data-k="貓">${spIc('cat')} 貓咪</button></div><span class="v9dds v9a"><button type="button" class="xchip v9dd" onclick="document.getElementById('xWhere')&&document.getElementById('xWhere').click()">縣市<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="xchip v9dd" onclick="document.getElementById('xaF')&&document.getElementById('xaF').click()">年齡<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></span><div class="xseg" id="xView" role="group" aria-label="顯示方式">${['big','grid'].map(v=>`<button type="button" data-v="${v}" class="${aV===v?'on':''}" aria-pressed="${aV===v}" aria-label="${{big:'大圖',grid:'格狀'}[v]}">${XI[v]}</button>`).join('')}</div><button type="button" class="xfbtn" id="xaF" aria-label="篩選">${ic('sliders')}<i class="fcnt" id="xaFc"></i></button></div></div><div class="xas-bg" id="xasBg"></div>`:''}<h1>領養毛孩</h1>
   <p class="lede">全台公立收容所有很多毛孩在等一個家。資料來自農業部，每天更新。</p>
   <p class="tipbox">📞 想領養？先打電話給收容所，確認毛孩還在、問清楚流程（通常要帶身分證）。</p>
   <a class="rh-shelter rh-fromadopt" href="#/rehome">${ic('home')}<span><b>民眾送養</b><small>一般民眾送養的毛孩，也可以刊登幫毛孩找新家</small></span>${ic('chev')}</a>
