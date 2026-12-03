@@ -1,6 +1,6 @@
 # 汪喵回家 — 找出要自動發文、還沒有 Reel 的網友協尋案件，做 Reel＋海報，上傳到 Supabase Storage
 # 由 .github/workflows/auto-reel.yml 執行。之後 Edge Function social-post 會拿這兩個檔案發 FB／IG／Threads。
-# 篩選條件和 social-post 一樣：協尋中、飼主同意分享、還沒發、沒隱藏、網站登記、72 小時內、不是站長自己登記、有照片
+# 篩選條件和 social-post 一樣：協尋中、飼主同意分享、還沒發、沒隱藏、網站登記、72 小時內、不是站長自己登記（站長代發且寫好文案 social_caption 的例外）、有照片
 import json, os, subprocess, sys, tempfile, urllib.error, urllib.request, urllib.parse
 from datetime import datetime, timedelta, timezone
 
@@ -27,7 +27,7 @@ def req(method, path, body=None, ctype="application/json", extra=None):
 def todo():
     now = datetime.now(timezone.utc)
     q = urllib.parse.urlencode([
-        ("select", "id,name,species,sex,age_text,breed,colour,features,collar_desc,has_chip,lost_at,lost_city,lost_district,lost_place,lost_lat,lost_lng,photos,owner_id,contact_name,contact_phone,phone_public,created_at"),
+        ("select", "id,name,species,sex,age_text,breed,colour,features,collar_desc,has_chip,lost_at,lost_city,lost_district,lost_place,lost_lat,lost_lng,photos,owner_id,contact_name,contact_phone,phone_public,created_at,social_caption"),
         ("status", "eq.searching"), ("social_ok", "is.true"), ("social_posted_at", "is.null"), ("social_reel_url", "is.null"),
         ("hidden", "not.is.true"), ("or", "(source.is.null,source.eq.site)"),
         ("created_at", "lt." + (now - timedelta(minutes=10)).isoformat()), ("created_at", "gt." + (now - timedelta(hours=72)).isoformat()),
@@ -38,7 +38,7 @@ def todo():
     for c in rows:
         ph = [p for p in (c.get("photos") or []) if isinstance(p, str) and p.startswith(PHOTO_RE) and p.lower().split("?")[0].endswith((".jpg", ".jpeg"))]
         if not ph or not (c.get("name") or "").strip() or not c.get("lost_city"): continue
-        if c.get("owner_id") in admins: continue
+        if c.get("owner_id") in admins and not c.get("social_caption"): continue   # 站長代發：有寫好的文案才自動做
         lost = datetime.fromisoformat(c["lost_at"].replace("Z", "+00:00"))
         if now - lost > timedelta(days=30): continue
         c["_photos"] = ph[:3]; out.append(c)

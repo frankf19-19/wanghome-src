@@ -1,7 +1,7 @@
 // 汪喵回家 — 自動發粉專貼文 v2.0.0
 //   cases  ：每 10 分鐘。網友新登記、有照片、飼主同意分享的協尋案件 → FB 粉專＋IG 圖文（海報）＋FB／IG Reel＋Threads（主題「狗狗走失／貓咪走失」）
 //            Reel 和海報由 GitHub Actions auto-reel.yml 先做好（cases.social_reel_url / social_poster_url）；登記 90 分鐘還沒做好就先發照片
-//            站長（is_admin）自己登記的案件不自動發（站長會手動發整套）
+//            站長（is_admin）自己登記的案件不自動發；但寫好文案（cases.social_caption {fb,ig,th}）的會用那份文案自動發整套
 //   comments：每 20 分鐘。看協尋貼文底下的留言，像是線索的（看到、在哪裡、撿到…）自動轉成目擊回報，飼主會收到通知
 //   weekly ：每週日晚上。「本週找回」整理 → 發到 FB 粉專
 //   probe  ：只檢查權杖能不能用（不發文）
@@ -117,6 +117,9 @@ const JOIN = () => pick([
 // where：fb（可放網址）、ig（網址看個人簡介）、th（Threads 不放網址）
 // deno-lint-ignore no-explicit-any
 function caption(c: any, where: "fb" | "ig" | "th"): string {
+  // 站長代發的案件：用每隻毛孩各別寫好的文案
+  const own = c.social_caption && typeof c.social_caption[where] === "string" ? String(c.social_caption[where]).trim() : "";
+  if (own) return own;
   const sp = SP(c.species), city = CITY_SHORT(c.lost_city), area = `${(c.lost_city ?? "").replace(/^臺/, "台")}${c.lost_district ?? ""}`;
   const name = clip(c.name, 12);
   const kid = c.sex === "male" ? "男生" : c.sex === "female" ? "女生" : (c.species === "cat" ? "貓咪" : "狗狗");
@@ -205,7 +208,7 @@ async function finishPendingReels() {
 async function runCases() {
   await finishPendingReels();
   const now = Date.now();
-  const rows = await sb("GET", `cases?select=id,name,species,sex,age_text,breed,colour,features,collar_desc,has_chip,lost_at,lost_city,lost_district,lost_place,photos,created_at,owner_id,contact_name,contact_phone,phone_public,social_reel_url,social_poster_url` +
+  const rows = await sb("GET", `cases?select=id,name,species,sex,age_text,breed,colour,features,collar_desc,has_chip,lost_at,lost_city,lost_district,lost_place,photos,created_at,owner_id,contact_name,contact_phone,phone_public,social_reel_url,social_poster_url,social_caption` +
     `&status=eq.searching&social_ok=is.true&social_posted_at=is.null&hidden=not.is.true&or=(source.is.null,source.eq.site)` +
     `&created_at=lt.${new Date(now - WAIT_MIN * 60e3).toISOString()}&created_at=gt.${new Date(now - MAX_AGE_H * 3600e3).toISOString()}` +
     `&order=created_at.asc&limit=${PER_RUN * 3}`);
@@ -217,7 +220,7 @@ async function runCases() {
   // deno-lint-ignore no-explicit-any
   const todo = (rows ?? []).filter((c: any) => {
     if (!(c.photos ?? []).some(okImg) || !String(c.name ?? "").trim() || !c.lost_city) return false;
-    if (c.owner_id && admins.has(c.owner_id)) return false;                       // 站長自己登記的：手動發
+    if (c.owner_id && admins.has(c.owner_id) && !c.social_caption) return false;  // 站長自己登記的：寫好文案（social_caption）才發，沒有就手動發
     if (now - Date.parse(c.lost_at) > 30 * 864e5) return false;                   // 走失超過 30 天才登記的不自動發
     if (!c.social_reel_url && now - Date.parse(c.created_at) < REEL_WAIT_MIN * 60e3) return false;   // 等 Reel 做好
     const ph = String(c.contact_phone ?? "").replace(/\D/g, "");
