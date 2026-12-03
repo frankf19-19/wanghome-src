@@ -3808,6 +3808,17 @@ html.v9 body[data-route="seen"] .bigbtn .bb-t b{font-size:18.5px!important}html.
 html.v9 .v9big{height:52px!important;font-size:18px!important;margin:14px 0 8px!important}
 html.v9 .xfeed[data-v="grid"] .ccard .t{font-size:18px!important}
 html.v9 .xfeed[data-v="grid"] .ccard .loc{font-size:13.5px!important}
+
+.v9step{display:none}
+html.v9 .wprog{display:block!important}html.v9 .v9step{display:flex!important;width:100%;list-style:none;margin:4px 0 14px!important;padding:0!important;justify-content:space-between;position:relative}
+html.v9 .v9step li{flex:1 1 0!important;min-width:0;display:flex!important;flex-direction:column!important;text-align:center;white-space:nowrap;align-items:center;gap:5px;position:relative;font-size:13px;font-weight:700;color:var(--ink-2)}
+html.v9 .v9step li+li::before{content:"";position:absolute;top:14px;right:calc(50% + 18px);left:calc(-50% + 18px);height:2px;background:rgba(160,100,60,.25)}
+html.v9 .v9step li.done+li::before,html.v9 .v9step li.done::before{background:#EF7A35}
+html.v9 .v9step b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:900;background:rgba(255,255,255,.8);border:2px solid rgba(160,100,60,.3);color:var(--ink-2)}
+html.v9 .v9step li.on b,html.v9 .v9step li.done b{background:linear-gradient(180deg,#FFA36A,#E9692A);border-color:transparent;color:#fff;box-shadow:0 4px 10px -4px rgba(220,90,30,.8)}
+html.v9 .v9step li.on span{color:#EC6B2D}
+html.v9c .v9step b{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+html.v9c .v9step li+li::before{background:rgba(255,255,255,.2)}
 </style>
 </head>
 <body>
@@ -4880,7 +4891,7 @@ function wizard(form,checks={}){
   steps.forEach(st=>{const ins=[...st.querySelectorAll('input:not([type=checkbox]):not([type=file]):not([type=date]):not([type=datetime-local]):not([type=hidden]),textarea')];
     ins.forEach((x,j)=>{if(!x.enterKeyHint)x.enterKeyHint=j<ins.length-1?'next':'done';if(x.tagName!=='TEXTAREA')x.addEventListener('keydown',e=>{if(e.key==='Enter'&&j<ins.length-1){e.preventDefault();try{ins[j+1].focus()}catch(_){}}})})});
   const show=(k,scroll=true)=>{i=Math.max(0,Math.min(N-1,k));steps.forEach((st,j)=>st.hidden=j!==i);
-    prog.innerHTML=`<div class="wdots">${steps.map((_,j)=>`<i class="${j<i?'done':j===i?'on':''}"></i>`).join('')}</div><span>第 ${i+1} 步，共 ${N} 步</span>`;
+    prog.innerHTML=document.documentElement.classList.contains('v9')?`<ol class="v9step">${titles.map((t,j)=>`<li class="${j<i?'done':j===i?'on':''}"><b>${j<i?'✓':j+1}</b><span>${/名字|樣子/.test(t)?'毛孩資料':/照片/.test(t)?'上傳照片':/哪裡|走失/.test(t)?'走失地點':/聯絡/.test(t)?'聯絡方式':esc(t.slice(0,4))}</span></li>`).join('')}</ol>`:`<div class="wdots">${steps.map((_,j)=>`<i class="${j<i?'done':j===i?'on':''}"></i>`).join('')}</div><span>第 ${i+1} 步，共 ${N} 步</span>`;
     bBack.hidden=i===0;bNext.hidden=i===N-1;submit.hidden=i!==N-1;
     {const pv=steps[i].querySelector('.photos-preview');const upd=()=>{if(!pv||!pv.isConnected)return;const none=!pv.children.length;bNext.textContent=none?'先跳過，之後再補照片':'下一步';bNext.classList.toggle('ghost',none)};
       if(pv){upd();if(!pv._mo){pv._mo=new MutationObserver(upd);pv._mo.observe(pv,{childList:true})}}else{bNext.textContent='下一步';bNext.classList.remove('ghost')}}
