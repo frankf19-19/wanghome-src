@@ -1,1 +1,1 @@
-select id,name,status,created_at,lost_city,lost_district from public.cases where contact_phone like '%0905354167%' or contact_phone like '%0970342129%' or (name like '%圓圓%' and lost_district like '%大溪%');
+select id,name,social_reel_url,social_poster_url,social_posted_at,array_length(photos,1) np,owner_id,social_caption is not null cap from public.cases where id='5337cbf7-46c6-4757-ab10-aafcdedf3702';
