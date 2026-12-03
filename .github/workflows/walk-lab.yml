@@ -1,0 +1,22 @@
+name: 散步冒險畫面截圖
+on:
+  workflow_dispatch:
+    inputs:
+      ref: { description: "分支", required: false, default: "walk-map" }
+permissions: { contents: write }
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1.48.2 && npx playwright install --with-deps chromium
+      - run: bash build.sh >/dev/null
+      - run: TH=b node tools/walklab/shots.mjs; TH=c node tools/walklab/shots.mjs
+      - if: always()
+        run: |
+          cd shots && git init -q && git checkout -q -b walk-lab && git add . && git -c user.name=ci -c user.email=ci@wangmiaotw.com commit -qm shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" walk-lab
