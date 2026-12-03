@@ -11,8 +11,8 @@ window.__vecSt=null;
   eval(grab('walkVecStyle').replace(/^async function walkVecStyle/,'window.walkVecStyle=async function'));
   for(const extra of (q.get('extra')||'').split(',').filter(Boolean))eval(grab(extra).replace(new RegExp('^(async )?function '+extra),'window.'+extra+'=$1function'));
   const m=L.map('m',{zoomControl:false,attributionControl:false}).setView([lat,lng],z);
-  const st=await walkVecStyle();const gl=L.maplibreGL({style:st,interactive:false}).addTo(m);const mm=gl.getMaplibreMap();
-  if(window.walkVecDecor)walkVecDecor(mm);
+  const st=await walkVecStyle(q.get('night')==='1');const gl=L.maplibreGL({style:st,interactive:false}).addTo(m);const mm=gl.getMaplibreMap();
+  if(window.walkVecImages)walkVecImages(mm);
   mm.once('idle',()=>{setTimeout(()=>{document.title='ready'},1500)});
 })().catch(e=>{document.title='err '+e.message});
 </script></body></html>
