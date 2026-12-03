@@ -41,4 +41,5 @@ jobs:
         if: steps.chk.outputs.n != '0'
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          REEL_NO_VOICE: "1"   # 2026-12-04 站長：協尋 Reel 不用配音，只要音樂
         run: python3 scripts/reel/run_auto_reel.py --case "${{ inputs.case_id }}"
