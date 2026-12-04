@@ -218,6 +218,16 @@ body[data-space="health"]{background:var(--paper);background:color-mix(in srgb,v
   body.formpage{--tabbar-h:0px}
   body.formpage .tabbar{display:none}
 html.palsx .pals-x{display:none!important}
+html.palsx .rh-one .rh-cta{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom));z-index:6;padding:8px 0;background:linear-gradient(180deg,transparent,var(--paper) 30%)}
+.h9home{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none}.h9home::-webkit-scrollbar{display:none}
+.h9hc{flex:0 0 132px;scroll-snap-align:start;display:flex;flex-direction:column;gap:2px;text-decoration:none!important;color:inherit;background:var(--sheet);border-radius:18px;padding:6px 6px 10px;box-shadow:var(--lift)}
+.h9hc.sk{height:180px;background:var(--beige)}
+.h9hp{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--beige);margin-bottom:4px}.h9hp img{width:100%;height:100%;object-fit:cover}
+.h9ht{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:rgba(232,105,44,.92);padding:2px 7px;border-radius:999px}.h9ht.give{background:rgba(31,138,76,.92)}
+.h9hc b{font-size:14px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.h9hc small{font-size:12px;color:var(--ink-3);padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h9give{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:14px;border-radius:20px;text-decoration:none!important;color:#fff;background:linear-gradient(160deg,#2FA463,#1F8A4C);box-shadow:0 12px 24px -14px rgba(31,138,76,.9)}
+.h9give>span:nth-child(2){flex:1;display:flex;flex-direction:column}.h9give b{font-size:16px}.h9give small{font-size:12.5px;opacity:.92}.h9give>svg{width:20px;height:20px;flex:none}
+html.v9c .h9hc{background:rgba(255,255,255,.06)}
 .rh2-hero{margin:10px 0 14px;padding:18px 16px 14px;border-radius:24px;background:linear-gradient(160deg,#E6F6EC 0%,#FFF4EA 100%);border:1px solid rgba(31,138,76,.12);box-shadow:var(--lift)}
 .rh2-hero h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}.rh2-hero>p{margin:0 0 14px;color:var(--ink-2);font-size:14.5px;line-height:1.6}
 .rh2-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -3957,7 +3967,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.15.1';
+const BUILD = 'v8.15.2';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -6227,6 +6237,9 @@ async function renderHomeV9(){const _n=navId;
     <div class="h9sec"><h2>最新走失<svg class="h9tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 2 6M9 6V2M14 9l3-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></h2><a href="#/lost">查看更多 ›</a></div>
     <div class="h9list" id="h9row">${sk(4)}</div>
     <a class="h9more" href="#/lost" id="h9more">看全部走失的毛孩</a>
+    ${PALS_MOVED?`<div class="h9sec"><h2>在等一個家</h2><a href="#/adopt">收容所 ›</a></div>
+    <div class="h9home" id="h9home">${'<span class="h9hc sk"></span>'.repeat(4)}</div>
+    <a class="h9give" href="#/rehome/new"><span class="rh2-ic">${ic('home')}</span><span><b>沒辦法再養了嗎？</b><small>刊登送養，由你親自挑選領養人，全程免費</small></span>${ic('chev')}</a>`:''}
   </div>
   <label class="xcam" id="xCam"><input type="file" id="xCamIn" accept="image/*" capture="environment" class="sr-only" aria-label="一鍵拍照：直接打開相機拍毛孩，看有沒有人在找毛孩">${ic('camera')}<span>一鍵拍照</span></label>`;
   {const ci=$('#xCamIn');if(ci)ci.onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;window.__photoStart=f;location.hash='#/photo'}}
@@ -6240,7 +6253,18 @@ async function renderHomeV9(){const _n=navId;
   const n=$('#h9n');if(n)n.textContent=(count||list.length).toLocaleString();
   const mo=$('#h9more');if(mo&&count)mo.textContent=`看全部 ${count.toLocaleString()} 隻走失的毛孩`;
   $('#h9row').innerHTML=list.slice(0,12).map(h9Row).join('');
+  if(PALS_MOVED)h9HomeFill(_n);
 }
+// 首頁「在等一個家」：先放民眾送養，不夠再補收容所的毛孩（橫向滑）
+async function h9HomeFill(_n){const box=$('#h9home');if(!box)return;
+  let R=[],A=[];
+  try{const {data}=await sb.from('rehomes_public').select('id,owner_id,species,name,sex,age_text,breed,photos,city,district,status').eq('status','open').order('created_at',{ascending:false}).limit(8);const hd=lsList('wh_hidden'),bl=lsList('wh_blocked');R=(data||[]).filter(r=>!hd.includes(r.id)&&!bl.includes(r.owner_id))}catch(_){}
+  if(R.length<8){try{A=(await fetchAdopt(ADOPT_ALL,'狗')).concat(await fetchAdopt(ADOPT_ALL,'貓').catch(()=>[])).filter(a=>a.photo).sort((a,b)=>String(b.open||b.created).localeCompare(String(a.open||a.created))).slice(0,8-R.length)}catch(_){}}
+  if(_n!==navId||!box.isConnected)return;
+  if(!R.length&&!A.length){box.innerHTML='<p class="muted small">暫時讀不到，<a href="#/adopt">去領養頁看看</a></p>';return}
+  box.innerHTML=R.map(r=>`<a class="h9hc" href="#/rehome/${r.id}"><span class="h9hp">${(r.photos||[])[0]?thumbImg(r.photos[0],r.name):spIc(r.species)}<i class="h9ht give">送養</i></span><b>${esc(r.name)}</b><small>${esc(rhLoc(r))}</small></a>`).join('')
+    +A.map(a=>`<a class="h9hc" href="#/adopt/${esc(a.id)}"><span class="h9hp"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(a.photo)}" alt=""><i class="h9ht">收容所</i></span><b>${esc(a.variety||(a.kind==='貓'?'貓咪':'狗狗'))}${a.sex==='M'?' ♂':a.sex==='F'?' ♀':''}</b><small>${esc(String(a.shelter||'').replace(/^(.{0,9}).*$/,'$1'))}</small></a>`).join('')}
+
 async function renderHome(){const _n=navId;
   if(WALK_APP)return renderWalkHome();
   if(document.documentElement.classList.contains('v9')&&isMobV()&&(location.hash||'#/').split('?')[0]!=='#/lost'&&!qs(location.hash).tab)return renderHomeV9();
