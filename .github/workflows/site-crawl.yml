@@ -35,7 +35,7 @@ jobs:
               cur = r; await p.evaluate(h => { location.hash = h }, r); await p.waitForTimeout(process.env.FULL === '1' ? 7000 : 3500);
               const info = await p.evaluate(() => ({ txt: (document.querySelector('#app')||document.body).innerText.slice(0, 120).replace(/\s+/g, ' '), ovf: document.documentElement.scrollWidth > innerWidth + 2, loading: !!document.querySelector('.empty.loading') }));
               out.push(`${name} ${r} | ${info.loading ? 'STILL-LOADING ' : ''}${info.ovf ? 'H-OVERFLOW ' : ''}${info.txt}`);
-              if (name !== 'android-b') await p.screenshot({ path: `shots/${name}_${r.replace(/[^a-z0-9]+/gi, '_')}.jpg`, type: 'jpeg', quality: 60, fullPage: process.env.FULL === '1' });
+              if (name !== 'android-b') { const sp = `shots/${name}_${r.replace(/[^a-z0-9]+/gi, '_')}.jpg`; try { await p.screenshot({ path: sp, type: 'jpeg', quality: 60, fullPage: process.env.FULL === '1' }) } catch (e) { await p.screenshot({ path: sp, type: 'jpeg', quality: 60 }).catch(() => {}) } }
             }
             out.push(...errs.map(e => name + ' ' + e)); await b.close();
           }
