@@ -33,9 +33,9 @@ jobs:
       - name: 版本號（每次編譯自動加 1）
         working-directory: app-walk/android
         run: |
-          sed -i "s/versionCode [0-9]*/versionCode $((GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT + 100))/" app-walk/build.gradle
-          V=$(node -p "require('../package.json').version"); sed -i "s/versionName \"[^\"]*\"/versionName \"$V\"/" app-walk/build.gradle
-          grep -n "versionCode\|versionName" app-walk/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode $((GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT + 100))/" app/build.gradle
+          V=$(node -p "require('../package.json').version"); sed -i "s/versionName \"[^\"]*\"/versionName \"$V\"/" app/build.gradle
+          grep -n "versionCode\|versionName" app/build.gradle
       - name: 測試版 APK
         working-directory: app-walk/android
         run: |
@@ -64,7 +64,7 @@ jobs:
       - name: 把正式版 AAB 放到 walk-android-dist 分支（方便在 Play 管理中心上傳）
         if: ${{ env.KS != '' }}
         run: |
-          AAB=$(ls app-walk/android/app-walk/build/outputs/bundle/release/*.aab | head -1)
+          AAB=$(ls app-walk/android/app/build/outputs/bundle/release/*.aab | head -1)
           mkdir -p "$RUNNER_TEMP/dist" && cp "$AAB" "$RUNNER_TEMP/dist/wangmiao-walk-${{ github.run_number }}.aab" && cp "$AAB" "$RUNNER_TEMP/dist/latest.aab"
           cd "$RUNNER_TEMP/dist" && git init -q && git checkout -q -b walk-android-dist
           git config user.name "github-actions" && git config user.email "actions@github.com"
@@ -74,6 +74,6 @@ jobs:
         with:
           name: walk-android-${{ github.run_number }}
           path: |
-            app-walk/android/app-walk/build/outputs/apk/debug/*.apk
-            app-walk/android/app-walk/build/outputs/bundle/release/*.aab
+            app-walk/android/app/build/outputs/apk/debug/*.apk
+            app-walk/android/app/build/outputs/bundle/release/*.aab
           retention-days: 14
