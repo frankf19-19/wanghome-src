@@ -218,6 +218,20 @@ body[data-space="health"]{background:var(--paper);background:color-mix(in srgb,v
   body.formpage{--tabbar-h:0px}
   body.formpage .tabbar{display:none}
 html.palsx .pals-x{display:none!important}
+.rh2-hero{margin:10px 0 14px;padding:18px 16px 14px;border-radius:24px;background:linear-gradient(160deg,#E6F6EC 0%,#FFF4EA 100%);border:1px solid rgba(31,138,76,.12);box-shadow:var(--lift)}
+.rh2-hero h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}.rh2-hero>p{margin:0 0 14px;color:var(--ink-2);font-size:14.5px;line-height:1.6}
+.rh2-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rh2-act{display:flex;flex-direction:column;gap:2px;padding:14px 12px 12px;border-radius:18px;text-decoration:none!important;color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 10px 20px -10px rgba(0,0,0,.35)}
+.rh2-act.give{background:linear-gradient(160deg,#2FA463,#1F8A4C)}.rh2-act.take{background:linear-gradient(160deg,#F2884A,#E0652A)}
+.rh2-act b{font-size:17px}.rh2-act small{font-size:12.5px;opacity:.92;line-height:1.4}
+.rh2-ic{width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center;margin-bottom:6px}.rh2-ic svg{width:20px;height:20px}
+.rh2-steps{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center;font-size:12px;color:var(--ink-2);font-weight:600}
+.rh2-steps li{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.rh2-steps i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#fff;color:#1F8A4C;display:grid;place-items:center;font-weight:800;box-shadow:0 2px 6px -2px rgba(31,138,76,.4)}
+.rh2-steps li+li::before{content:"";position:absolute;top:12px;right:calc(50% + 14px);width:calc(100% - 28px);border-top:2px dotted rgba(31,138,76,.35)}
+html.v9c .rh2-hero{background:linear-gradient(160deg,rgba(47,164,99,.18),rgba(242,136,74,.12));border-color:rgba(255,255,255,.08)}
+html.palsx body[data-route="rehome"] .pals-filter select{font-size:14px;font-weight:600}
+html.v9c .rh2-steps i{background:rgba(255,255,255,.12);color:#7FE0A8}
 html.palsx .h9q{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}html.palsx .h9q a{font-size:12.5px!important;padding-left:2px!important;padding-right:2px!important}html.palsx .h9q .q5{background:#DDF3E4}html.palsx .h9q .q5 .h9qi{color:#1F8A4C}html.v9c.palsx .h9q .q5{background:rgba(31,138,76,.22)}
 html.walkapp .tabbar{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   body.formpage .toast{bottom:calc(96px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)))}
@@ -10068,7 +10082,12 @@ async function renderRehome(){const _n=navId;const q=qs(location.hash);const tab
   setTitle('民眾送養');
   const go=o=>{const p=new URLSearchParams({...(tab==='mine'?{tab}:{}),...(st.sp?{sp:st.sp}:{}),...(st.city?{city:st.city}:{}),...o});for(const [k,v] of [...p])if(!v)p.delete(k);goReplace('#/rehome'+(p.toString()?'?'+p:''))};
   app.innerHTML=`${xHeadHTML('rehome',null,'')}<div class="rh">
-    <div class="rh-hero"><div><h1>民眾送養</h1><p>每一位領養人，都由送養人親自看過、聊過才決定。<span id="rhDoneN"></span></p></div><a class="btn green" href="#/rehome/new">${ic('plus')} 刊登送養</a></div>
+    ${PALS_MOVED?`<section class="rh2-hero">
+      <h1>幫毛孩找個好人家</h1>
+      <p>由你親自挑選領養人：看過問卷、聊過、見過面，才交換電話。全程免費。<span id="rhDoneN"></span></p>
+      <div class="rh2-acts"><a class="rh2-act give" href="#/rehome/new"><span class="rh2-ic">${ic('home')}</span><b>我要送養</b><small>刊登毛孩，親自挑領養人</small></a><a class="rh2-act take" href="#/rehome" id="rh2Take"><span class="rh2-ic">${ic('heart')}</span><b>我想領養</b><small>看在等家的毛孩</small></a></div>
+      <ol class="rh2-steps" aria-label="送養怎麼進行"><li><i>1</i>刊登</li><li><i>2</i>看問卷挑人</li><li><i>3</i>站內聊聊</li><li><i>4</i>見面、簽切結</li></ol>
+    </section>`:`<div class="rh-hero"><div><h1>民眾送養</h1><p>每一位領養人，都由送養人親自看過、聊過才決定。<span id="rhDoneN"></span></p></div><a class="btn green" href="#/rehome/new">${ic('plus')} 刊登送養</a></div>`}
     <div class="pals-tabs" role="tablist"><a role="tab" class="${tab==='list'?'on':''}" aria-selected="${tab==='list'}" href="#/rehome">等一個家</a><a role="tab" class="${tab==='mine'?'on':''}" aria-selected="${tab==='mine'}" href="#/rehome?tab=mine">我的送養與申請</a></div>
     ${tab==='list'?`<div class="pals-filter"><div class="pchips">${[['','全部'],['dog','狗狗'],['cat','貓咪']].map(([v,l])=>`<button type="button" class="pchip ${st.sp===v?'on':''}" data-sp="${v}">${l}</button>`).join('')}</div><select id="rhCity" aria-label="縣市">${cityOptions(st.city).replace('選擇縣市','全部縣市')}</select></div>`:''}
     <div id="rhList"><div class="empty loading" role="status"><span class="spin" aria-hidden="true"></span>載入中…</div></div>
@@ -10076,6 +10095,7 @@ async function renderRehome(){const _n=navId;const q=qs(location.hash);const tab
     <a class="rh-shelter" href="#/adopt">${ic('shelter')}<span><b>也去收容所看看</b><small>全台公立收容所的毛孩，每天更新</small></span>${ic('chev')}</a>
     ${RH_RULES}</div>`;
   app.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>go({sp:b.dataset.sp}));
+  {const t=$('#rh2Take');if(t)t.onclick=e=>{e.preventDefault();if(tab==='mine')return go({tab:''});const l=$('#rhList');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})}}
   {const c=$('#rhCity');if(c)c.onchange=e=>go({city:e.target.value})}
   sb.from('rehomes_public').select('id',{count:'exact',head:true}).eq('status','adopted').then(({count})=>{const el=$('#rhDoneN');if(el&&count>0&&_n===navId)el.innerHTML=`<br><b class="rh-cnt">${ic('heart')} 已經有 ${count} 隻透過這裡找到家</b>`}).catch(()=>{});
   if(tab==='mine')return rhMine(_n);
