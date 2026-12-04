@@ -14,7 +14,7 @@
 # 規則：不用「牠」，用男生／女生；電話單獨一行＋稱呼；資料全部來自案件，不編造。
 import json, math, os, random, re, subprocess, sys
 from datetime import datetime, timedelta, timezone
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageEnhance
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -488,6 +488,39 @@ class StreetMap:
             out = fr if out is None or a >= 1 else Image.blend(out, fr, a)
         return out.convert('RGBA')
 
+class Aerial:
+    """走失點附近的真實空拍照（內政部國土測繪中心 正射影像，政府開放資料）：地圖拉近之後換成實景，認得出路口、屋頂、公園"""
+    URL = os.environ.get('REEL_AERIAL_URL', 'https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}')
+    def __init__(self, lng, lat, wm=900, z=18):
+        from concurrent.futures import ThreadPoolExecutor
+        mpp = 156543.03 * math.cos(math.radians(lat)) / 2 ** z; cx, cy = _wpx(lng, lat, z)
+        Wp = int(wm / mpp); Hp = int(Wp * H / W); ox = cx - Wp / 2; oy = cy - Hp * .47
+        tx0, tx1, ty0, ty1 = int(ox // 256), int((ox + Wp) // 256), int(oy // 256), int((oy + Hp) // 256)
+        os.makedirs(TILE_CACHE, exist_ok=True)
+        def one(xy):
+            tx, ty = xy; fp = f'{TILE_CACHE}/a{z}_{tx}_{ty}.jpg'
+            try:
+                if not os.path.exists(fp):
+                    data = _get(self.URL.replace('{z}', str(z)).replace('{x}', str(tx)).replace('{y}', str(ty)))
+                    open(fp + '.tmp', 'wb').write(data); os.replace(fp + '.tmp', fp)
+                return xy, Image.open(fp).convert('RGB')
+            except Exception: return xy, None
+        xs = [(tx, ty) for tx in range(tx0, tx1 + 1) for ty in range(ty0, ty1 + 1)]
+        with ThreadPoolExecutor(8) as ex: got = list(ex.map(one, xs))
+        bad = sum(1 for _, im in got if im is None or im.getextrema()[0][1] < 8)
+        if bad > len(xs) * .1: raise RuntimeError(f'空拍圖磚缺 {bad}/{len(xs)}')
+        can = Image.new('RGB', ((tx1 - tx0 + 1) * 256, (ty1 - ty0 + 1) * 256), (120, 120, 110))
+        for (tx, ty), im in got:
+            if im is not None: can.paste(im.resize((256, 256)), ((tx - tx0) * 256, (ty - ty0) * 256))
+        l, t = int(ox - tx0 * 256), int(oy - ty0 * 256)
+        self.img = ImageEnhance.Color(can.crop((l, t, l + Wp, t + Hp))).enhance(.9); self.wm = wm
+
+    def render(self, view_m):
+        s = view_m / self.wm; cw, ch = self.img.width * s, self.img.height * s
+        cx, cy = self.img.width / 2, self.img.height * .47
+        box = (cx - cw / 2, cy - ch * .47, cx + cw / 2, cy + ch * .53)
+        return self.img.resize((W, H), Image.LANCZOS, box=box, reducing_gap=2.0).convert('RGBA')
+
 def spotlight(img, L, u):
     """走失點周圍亮、四周慢慢淡掉（越拉近越明顯），視線自然集中在紅色標記"""
     k = ('spot', L['name'])
@@ -627,6 +660,10 @@ def build(c, photos, out, look=None, seed=None):
     if os.environ.get('REEL_NO_STREET') != '1':
         try: st = StreetMap(mp.pt[0], mp.pt[1], L, min(7000, max(4000, mp.town_m)))
         except Exception as e: print('街道地圖拿不到，這支只用縣市地圖：', str(e)[:120], file=sys.stderr)
+    aer = None
+    if st and c.get('lost_lat') and os.environ.get('REEL_NO_AERIAL') != '1':
+        try: aer = Aerial(mp.pt[0], mp.pt[1])
+        except Exception as e: print('空拍圖拿不到，這支只用地圖：', str(e)[:120], file=sys.stderr)
 
     # 場景：(名稱, 秒數)；地圖可能在特徵前或後
     order = [('hook', 3.6), ('look', 5.5), ('map', 7.0 if st else 5.5), ('todo', 4.5), ('call', 6.0)]
@@ -735,9 +772,26 @@ def build(c, photos, out, look=None, seed=None):
                 sm = spotlight(sm, L, u)
                 img = sm if a >= 1 else Image.blend(img, sm, a)
                 px, py = W / 2, H * .47
+            TA = Zend + 1.6   # 標記落地、地名出來之後，換成真實空拍
+            if aer and t > TA:
+                ua = ease2((t - TA) / max(1., dur - TA))
+                ar = aer.render(math.exp(lerp(math.log(760), math.log(430), ua)))
+                aa = ease2((t - TA) / 1.0)
+                img = ar if aa >= 1 else Image.blend(img, ar, aa)
             if st:
                 panel(img, L, 560, 560)
-                if t > T1: draw_text(img, (W - 40, SAFE_B + 24), '地圖 © OpenStreetMap', F(22, 'Medium'), L['mut'], ease((t - T1) / .6), False, 'ra')
+                cr = '影像 © 內政部國土測繪中心' if aer and t > TA + .5 else '地圖 © OpenStreetMap'
+                if t > T1: draw_text(img, (W - 40, SAFE_B + 24), cr, F(22, 'Medium'), L['mut'], ease((t - T1) / .6), False, 'ra')
+                if aer and t > TA + .3:   # 小標籤：這是實景
+                    q = ease((t - TA - .3) / .5); tg = '📷 實景空拍'; fz = F(30, 'Bold')
+                    lay = Image.new('RGBA', (300, 60), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+                    tw = int(ld.textlength('實景空拍', font=fz)) + 40 + 40 + 10
+                    ld.rounded_rectangle([0, 0, tw, 56], radius=28, fill=(20, 24, 30, 190))
+                    e = emoji_img('📷', 34)
+                    if e is not None: lay.alpha_composite(e, (16, 11))
+                    ld.text((62, 28), '實景空拍', font=fz, fill=(255, 255, 255, 255), anchor='lm')
+                    lay.putalpha(lay.getchannel('A').point(lambda v: int(v * q)))
+                    img.alpha_composite(lay, (W - tw - 40, 600))
             pin(img, px, py, L, (t - (Zend - .5)) / .6, (t * .45) % 1, (t - Zend - .2) / .5)
             d = ImageDraw.Draw(img)
             anim_text(img, 60, 290, '在這裡走失', F(84, 'Black'), L['ink'], (t - .1) / .5, 'up', shadow=False)
