@@ -218,6 +218,12 @@ body[data-space="health"]{background:var(--paper);background:color-mix(in srgb,v
   body.formpage{--tabbar-h:0px}
   body.formpage .tabbar{display:none}
 html.palsx .pals-x{display:none!important}
+.chscam{margin:8px 12px;padding:10px 12px;border-radius:14px;background:#FFF1E6;border:1px solid #F5C9A8;font-size:13.5px;line-height:1.5;display:flex;flex-direction:column;gap:2px;color:#7A3410}.chscam b{font-size:14px}
+html.v9c .chscam{background:rgba(255,140,60,.14);border-color:rgba(255,160,100,.3);color:#FFD2B0}
+.rh-hist{margin:8px 0 4px;padding:8px 10px;border-radius:12px;background:var(--beige);font-size:13px;line-height:1.5}.rh-hist b{margin-right:4px}.rh-hist.bad{background:#FDE7E4;color:#8A1F11}.rh-hist.warn{background:#FFF4D6;color:#6B4A00}.rh-hist.good{background:#E6F6EC;color:#14532D}
+html.v9c .rh-hist{background:rgba(255,255,255,.07);color:inherit}html.v9c .rh-hist.bad{background:rgba(255,90,70,.16)}html.v9c .rh-hist.warn{background:rgba(255,200,60,.14)}html.v9c .rh-hist.good{background:rgba(47,164,99,.16)}
+.rh-v2{display:grid;gap:10px;margin:12px 0}.rh-v2c{padding:12px 14px;border-radius:16px;background:var(--sheet);box-shadow:var(--lift);font-size:14px;line-height:1.55}.rh-v2c h3{margin:0 0 4px;font-size:15.5px}.rh-v2c p{margin:0 0 8px}.rh-v2c .ok{color:#1F8A4C;font-weight:700}.rh-v2c.alert{background:#FDECE8}
+html.v9c .rh-v2c{background:rgba(255,255,255,.06)}html.v9c .rh-v2c.alert{background:rgba(255,90,70,.14)}
 .mission{margin:12px 0 16px;padding:18px 18px 14px;border-radius:22px;background:linear-gradient(160deg,#FFF4EA,#E9F7EF);box-shadow:var(--lift)}
 .mission small{display:block;font-size:13px;font-weight:700;color:var(--ink-3)}.mission .mi-big{font-size:24px;font-weight:900;margin:4px 0 10px;letter-spacing:-.01em}
 .mission ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.mission li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5}.mi-ic{flex:none;width:28px;height:28px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:16px}
@@ -3973,7 +3979,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.15.2';
+const BUILD = 'v8.15.3';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -5872,6 +5878,8 @@ async function renderChat(id){const _n=navId;setTitle('訊息');chatThemeApply()
     addEventListener('wh-kb',kbPin);addEventListener('resize',kbPin);if(vv)vv.removeEventListener('resize',kbPin),vv.addEventListener('resize',kbPin);
     const ta=$('#chIn');if(ta)ta.addEventListener('focus',()=>{const was=pinned||atBottom();if(was){pinned=true;requestAnimationFrame(()=>toBottom(false));setTimeout(()=>{if(pinned)toBottom(false)},350)}})}
   if(!msgs.length)log.insertAdjacentHTML('beforeend',`<p class="cfirst"><span class="cfirst-stk">${stkSVG(ch.kind==='dm'||ch.kind==='rehome'?'hi':helper?'search':'please')}</span>${ch.kind==='rehome'?(helper?`跟送養人打聲招呼，說說你的生活和照顧計畫。`:`問問對方的生活和照顧計畫吧。`):ch.kind==='dm'?`跟 ${esc(oname)} 打聲招呼吧。對方回覆前，你最多可以傳 3 則訊息。`:helper?`說說你在哪裡、什麼時候看到毛孩，可以直接傳照片給對方。`:'還沒有訊息。'}</p>`);
+  // 防詐騙：聊天出現匯款、運費、保證金、ATM 這類字，雙方都會看到提醒（送養、私訊）
+  if(PALS_MOVED&&(ch.kind==='rehome'||ch.kind==='dm')){const RX=/匯款|轉帳|匯錢|運費|保證金|訂金|押金|ATM|交貨便|物流費|實名認證|線上客服|先付|代墊|帳戶|帳號給/i;const chk=()=>{if(document.getElementById('chScam')||!log.isConnected)return;if(RX.test(log.textContent))log.insertAdjacentHTML('beforebegin',`<div class="chscam" id="chScam" role="alert"><b>⚠️ 小心詐騙</b><span>送養、領養都不需要先匯款、付運費或保證金，也不會要你到 ATM 或找「客服」做實名認證。對方這樣要求，請停止聯絡並檢舉。有疑問打 <a href="tel:165">165</a>。</span></div>`)};chk();try{new MutationObserver(chk).observe(log,{childList:true,subtree:true})}catch(_){}}
   const unreadN=(()=>{try{const r=(__chCache[me().id+':c']||[]).find(x=>x.chat_id===id);return r?+r.unread||0:0}catch(_){return 0}})();
   await add(msgs.slice().reverse(),true);
   // 未讀分隔線：「以下是未讀訊息」，並捲到那裡
@@ -10347,6 +10355,7 @@ async function renderRehomeApply(id){if(!requireLogin('申請領養需要登入�
   const radio=([k,t,o])=>`<fieldset class="rh-q"><legend>${esc(t)}</legend><div class="rh-opts">${o.map(([v,l])=>`<label><input type="radio" name="${k}" value="${v}"><span>${esc(l)}</span></label>`).join('')}</div></fieldset>`;
   app.innerHTML=`<div class="rh narrow-in"><p class="muted"><a href="#/rehome/${id}">← ${esc(r.name)}</a></p>
     <div class="rh-apphead">${(r.photos||[])[0]?thumbImg(r.photos[0],''):spIc(r.species)}<div><h1>申請領養${esc(r.name)}</h1><p class="muted">送養人 ${esc(r.contact_name)} 會看你的回答再決定。照實填寫，比較容易被選上。</p></div></div>
+    ${PALS_MOVED?`<details class="pals-rules" open><summary>${ic('shield')} 為了毛孩的安全</summary><ul><li>領養紀錄會留在汪喵回家，送養人看得到你領養過幾隻、近況有沒有按時回報。</li><li>3 個月內最多領養 2 隻，一年最多 4 隻；同時最多申請 3 隻。</li><li>接回家後，要按時回報近況照片，並在一個月內辦好寵物登記變更。</li><li>有送養人聯絡不到你時，回報近況之前不能再申請。</li></ul></details>`:''}
     <form id="rhaf" novalidate>
       <label class="chk rh-must"><input type="checkbox" name="adult"> 我已經年滿 20 歲</label>
       <label class="f"><span>你住在哪個縣市</span><select name="city">${cityOptions('')}</select></label>
@@ -10403,11 +10412,20 @@ async function renderRehomeApps(id){if(!requireLogin())return;const _n=navId;set
   {const b=$('#rhStill');if(b)b.onclick=async()=>{b.disabled=true;const {error}=await sb.from('rehomes').update({status:'open'}).eq('id',id);if(error){b.disabled=false;return toast(error.message.replace(/^.*?:\s*/,''),4000)}toast('已更新，謝謝你',2500);route()}}
   {const b=$('#rhShare2');if(b)b.onclick=()=>share(`${r.name}在等一個家｜汪喵回家・民眾送養`,'https://wangmiaotw.com/rehome/'+id)}
   rhBindAppOps(app,()=>route());
+  if(PALS_MOVED)app.querySelectorAll('[data-hist]').forEach(el=>rhHistFill(el,el.dataset.hist));
 }
+// 申請人在汪喵回家的領養紀錄（同一支手機換帳號也算進去）
+async function rhHistFill(el,aid){const {data:h,error}=await sb.rpc('rehome_history_for',{p_app:aid});if(!el.isConnected)return;if(error||!h){el.remove();return}
+  const n=+h.adopted_total||0,y=+h.adopted_12m||0,d=+h.due||0,ok=+h.done||0,lost=+h.lost_open||0,fl=+h.flags_total||0,chip=+h.chip_missing||0;
+  const P=[];if(!n)P.push('第一次在汪喵回家領養');else{P.push(`這一年領養 ${y} 隻（總共 ${n} 隻）`);if(d)P.push(`近況按時回報 ${ok}／${d} 次`)}
+  if(lost)P.push(`<b>有 ${lost} 隻被送養人標記「聯絡不到」</b>`);else if(fl)P.push(`曾被標記 ${fl} 次`);if(chip)P.push(`${chip} 隻還沒辦寵物登記變更`);
+  const lv=lost||chip||(d&&ok<d)||y>=2?'bad':fl||y===1?'warn':n?'good':'';
+  el.className='rh-hist '+lv;el.innerHTML=`${ic('shield')} <b>汪喵回家領養紀錄</b>${P.join('・')}`}
 function rhAppCard(x,r){const a=x.answers||{},F=[...rhSignals(x),...rhFlags(a,r)];
   return `<div class="rh-app" data-app="${x.id}">
     <div class="rh-app-h"><a href="#/u/${encodeURIComponent(x.username||'')}">${chatAva(x.username,x.avatar_url)}</a><span><b>${esc(x.contact_name)}</b><small>會員 ${esc(x.username||'')}・${esc(fmtDate(x.created_at))} 申請</small></span>${rhStTag(x.status)}</div>
     ${rhFlagHTML(F)}
+    ${PALS_MOVED?`<div class="rh-hist" data-hist="${x.id}">讀取領養紀錄…</div>`:''}
     ${x.intro?`<p class="rh-p rh-intro">${esc(x.intro)}</p>`:''}
     <details><summary>看完整問卷</summary>${rhAnswersHTML(a)}</details>
     ${x.meet_at||x.meet_place?`<p class="rh-meetline">${ic('calendar')} 約見面：${x.meet_at?esc(palWhen(x.meet_at)):''}${x.meet_place?'　'+esc(x.meet_place):''}</p>`:''}
@@ -10456,6 +10474,30 @@ async function rhUpdates(x,_n){const box=$('#rhUpd');if(!box)return;const own=x.
   fm.onsubmit=async e=>{e.preventDefault();const note=fm.elements.note.value.trim();if(!photo&&!note)return toast('放一張照片或寫幾句話',3000);
     const b=fm.querySelector('button');b.disabled=true;b.textContent='傳送中…';const {error}=await sb.rpc('rehome_update_add',{p_app:x.id,p_note:note,p_photo:photo});
     if(error){b.disabled=false;b.textContent='傳給送養人';return toast(error.message.replace(/^.*?:\s*/,''),4000)}rhPush(x.id);toast('✅ 已傳給送養人，謝謝你',3000);__dirty=false;rhUpdates(x,_n)}}
+// 完成送養之後：雙方確認交接、寵物登記變更、聯絡不到領養人時的處理
+async function rhV2Fill(x,own,_n){const box=$('#rhV2');if(!box)return;const {data,error}=await sb.rpc('rehome_app_extra',{p_app:x.id});if(_n!==navId||!box.isConnected)return;const e=(data||[])[0];if(error||!e){box.remove();return}
+  const C=[];const fd=t=>esc(fmtDate(t));
+  // 交接確認
+  if(own)C.push(`<div class="rh-v2c"><h3>${ic('home')} 交接確認</h3><p>${e.adopter_confirm_at?`<span class="ok">✓ ${esc(x.applicant_name)}已確認接回家（${fd(e.adopter_confirm_at)}）</span>`:`${esc(x.applicant_name)}還沒按「已經接回家」。交接完可以提醒對方按一下，雙方都有紀錄。`}</p></div>`);
+  else if(!e.adopter_confirm_at)C.push(`<div class="rh-v2c"><h3>${ic('home')} ${esc(x.pet_name)}接回家了嗎？</h3><p>按一下確認，送養人和你都會留下交接紀錄。</p><button type="button" class="btn green block" id="rhRecv">我已經把${esc(x.pet_name)}接回家了</button></div>`);
+  // 寵物登記變更（寵物登記管理辦法：轉讓後一個月內辦變更登記）
+  const days=Math.floor((Date.now()-Date.parse(x.updated_at))/864e5);
+  if(own)C.push(`<div class="rh-v2c"><h3>${ic('doc')} 寵物登記變更</h3><p>${e.chip_done_at?`<span class="ok">✓ 領養人已回報辦好（${fd(e.chip_done_at)}）</span>${e.chip_proof?`　<a href="#" id="rhChipPf">看證明</a>`:''}`:'依規定，送養後一個月內要把寵物登記的飼主改成領養人。領養人辦好後會在這裡回報。'}</p></div>`);
+  else C.push(`<div class="rh-v2c"><h3>${ic('doc')} 寵物登記變更</h3>${e.chip_done_at?`<p><span class="ok">✓ 已回報辦好（${fd(e.chip_done_at)}），謝謝你</span></p>`:`<p>依《寵物登記管理辦法》，接回家後一個月內要到動物醫院或登記站，把寵物登記的飼主改成你（帶身分證；有晶片的話會一起改）。辦好後拍一張證明回報給送養人。</p><div class="rh-ownops" style="margin:0"><button type="button" class="btn green" id="rhChip">已經辦好了</button><label class="btn ghost">${ic('camera')} 附照片回報<input type="file" id="rhChipIn" accept="image/*" hidden></label></div>`}</div>`);
+  // 聯絡不到／擔心毛孩
+  if(own){C.push(e.flag_open?`<div class="rh-v2c alert"><h3>${ic('flag')} 已標記「${e.flag_open==='lost'?'聯絡不到領養人':'擔心毛孩'}」（${fd(e.flag_at)}）</h3><p>站長已收到通知；領養人回報近況後會自動解除。如果懷疑毛孩被虐待或棄養，請直接打 <a href="tel:1959">1959 動保專線</a>，或向領養人所在縣市的動物保護處檢舉。</p><button type="button" class="btn ghost sm" id="rhFlagX">已經聯絡上了，解除</button></div>`
+      :`<details class="rh-v2c"><summary><b>${ic('flag')} 聯絡不到領養人，或擔心${esc(x.pet_name)}？</b></summary><p style="margin-top:8px">先用站內訊息或電話問問看。超過 14 天都沒有回報、也聯絡不上，可以標記「聯絡不到」：站長會收到通知，對方在回報近況之前不能再申請領養。</p><div class="rh-ownops" style="margin:0"><button type="button" class="btn ghost" data-flag="lost">聯絡不到領養人</button><button type="button" class="btn ghost" data-flag="concern">擔心毛孩的狀況</button></div><p class="small muted" style="margin:8px 0 0">懷疑虐待、棄養：打 <a href="tel:1959">1959 動保專線</a>，或向縣市動物保護處檢舉。</p></details>`)}
+  else if(e.flag_open==='lost')C.unshift(`<div class="rh-v2c alert"><h3>${ic('flag')} 送養人聯絡不到你</h3><p>傳一張${esc(x.pet_name)}最近的照片、寫幾句近況，送養人就會放心了。回報之後，這個提醒會自動消失。</p></div>`);
+  box.innerHTML=C.join('');
+  {const b=$('#rhRecv');if(b)b.onclick=async()=>{b.disabled=true;const {error}=await sb.rpc('rehome_receive_confirm',{p_app:x.id});if(error){b.disabled=false;return toast(error.message.replace(/^.*?:\s*/,''),4000)}rhPush(x.id);toast('✅ 已確認，歡迎'+x.pet_name+'回家',3000);rhV2Fill(x,own,_n)}}
+  const chipDone=async photo=>{const {error}=await sb.rpc('rehome_chip_done',{p_app:x.id,p_photo:photo||null});if(error)return toast(error.message.replace(/^.*?:\s*/,''),4000);rhPush(x.id);toast('✅ 已回報給送養人',2500);rhV2Fill(x,own,_n)};
+  {const b=$('#rhChip');if(b)b.onclick=async()=>{if(!await askSheet({title:'已經辦好寵物登記變更了？',body:'送養人會看到你已經辦好。之後若被抽查，記得保留登記資料。',ok:'已經辦好'}))return;chipDone(null)}}
+  {const i=$('#rhChipIn');if(i)i.onchange=async()=>{const f=i.files[0];if(!f)return;toast('上傳中…');try{const u=await uploadPhoto(f,'cases');await chipDone(u)}catch(err){toast('照片上傳失敗：'+err.message)}i.value=''}}
+  {const a=$('#rhChipPf');if(a)a.onclick=ev=>{ev.preventDefault();lightbox(e.chip_proof,{list:[e.chip_proof]})}}
+  box.querySelectorAll('[data-flag]').forEach(b=>b.onclick=async()=>{const k=b.dataset.flag;const note=await rhNoteSheet(k==='lost'?'最後一次聯絡是什麼時候？試過哪些方式？':'擔心哪些情況？',k==='lost'?'例如：11/20 之後傳訊息、打電話都沒回':'例如：照片看起來很瘦、被綁著');if(note===null)return;
+    const {error}=await sb.rpc('rehome_flag',{p_app:x.id,p_kind:k,p_note:note||''});if(error)return toast(error.message.replace(/^.*?:\s*/,''),4500);toast('已通知站長，也記錄下來了',3000);rhV2Fill(x,own,_n)});
+  {const b=$('#rhFlagX');if(b)b.onclick=async()=>{const {error}=await sb.rpc('rehome_flag_resolve',{p_app:x.id});if(error)return toast(error.message.replace(/^.*?:\s*/,''),4000);toast('已解除',2000);rhV2Fill(x,own,_n)}}
+}
 async function renderRehomeApp(aid){if(!requireLogin())return;const _n=navId;setTitle('領養申請');
   app.innerHTML='<div class="empty loading" role="status"><span class="spin" aria-hidden="true"></span>載入中…</div>';
   const {data,error}=await sb.rpc('rehome_app_get',{p_app:aid});if(_n!==navId)return;
@@ -10478,6 +10520,7 @@ async function renderRehomeApp(aid){if(!requireLogin())return;const _n=navId;set
       <p class="small muted" style="margin:6px 0 0">第一次見面約在公園、寵物店、動物醫院這類公開場所。</p></div>`:''}
     ${x.status==='meet'||x.status==='adopted'?`<div class="rh-contact">${ic('phone')}<span><b>${esc(other)}</b>${tel(own?x.applicant_phone:x.owner_phone)}</span></div>`:''}
     <div class="rh-app-ops" data-app="${x.id}">${rhOpsHTML(x.status,x.my_role)}</div>
+    ${PALS_MOVED&&x.status==='adopted'?'<div class="rh-v2" id="rhV2"></div>':''}
     ${x.status==='adopted'?`<h2 class="rh-h2">${esc(x.pet_name)}的近況</h2><div id="rhUpd"><div class="empty loading" role="status"><span class="spin" aria-hidden="true"></span>載入中…</div></div>`:''}
     ${x.status==='meet'||x.status==='adopted'?`${x.status==='adopted'?'<details class="rh-old"><summary>認養切結書（雙方已同意）</summary>':'<h2 class="rh-h2">認養切結書</h2>'}<pre class="rh-agree">${esc(rhAgreeText(x))}</pre>
       <div class="rh-sign"><p>${x.owner_agree_at?'✓':'○'} 送養人${x.owner_agree_at?`已核對領養人證件並同意（${esc(fmtDate(x.owner_agree_at))}）`:'還沒同意'}</p><p>${x.applicant_agree_at?'✓':'○'} 領養人${x.applicant_agree_at?`已同意（${esc(fmtDate(x.applicant_agree_at))}）`:'還沒同意'}</p></div>
@@ -10488,6 +10531,7 @@ async function renderRehomeApp(aid){if(!requireLogin())return;const _n=navId;set
     ${x.answers&&Object.keys(x.answers).length?`<details class="rh-old" ${own&&x.status==='pending'?'open':''}><summary>申請問卷</summary>${own?rhFlagHTML(rhFlags(x.answers,x)):''}${x.intro?`<p class="rh-p rh-intro">${esc(x.intro)}</p>`:''}${rhAnswersHTML(x.answers)}</details>`:''}
     <details class="pals-rules"><summary>${ic('shield')} 見面和交接的提醒</summary><ul><li>第一次見面約在公開場所，可以帶家人或朋友一起。</li><li>交接時當面核對身分證件，最好到領養人家裡，順便看看環境。</li><li>拍一張領養人和毛孩的合照留存。</li><li>不要事先匯款；實際花費在交接時付，並附收據。</li><li>覺得不對勁可以隨時婉拒，安全最重要。</li></ul></details>${RH_DISC}</div>`;
   if(x.status==='adopted')rhUpdates(x,_n);
+  if(PALS_MOVED&&x.status==='adopted')rhV2Fill(x,own,_n);
   {const mf=$('#rhMeetF');if(mf)mf.onsubmit=async e=>{e.preventDefault();const v=mf.elements.at.value,pl=mf.elements.place.value.trim();const at=v?new Date(v+':00+08:00').toISOString():null;
     if(/[0-9０-９]+\s*(號(?!\s*(出口|門|口|月台|碼頭|公園|倉庫)))/.test(pl))return fieldErr(mf.elements.place,'第一次見面請約公開場所，不要填住家地址');const b=mf.querySelector('button');b.disabled=true;
     const {error}=await sb.rpc('rehome_meet_set',{p_app:aid,p_at:at,p_place:pl||null});b.disabled=false;if(error)return toast(error.message.replace(/^.*?:\s*/,''),4000);toast('已儲存，對方也看得到',2500);__dirty=false;route()}}
