@@ -14,6 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ inputs.branch }}" }
+      - run: pip install --quiet pillow
       - env:
           KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           TAG: ${{ inputs.tag }}
@@ -26,7 +27,7 @@ jobs:
             c=$(curl -sS -o /tmp/o -w '%{http_code}' -X POST "https://nopyhfpaykkiieudvoko.supabase.co/storage/v1/object/photos/$p" "${H[@]}" --data-binary @"$f")
             echo "::notice::$p $c $(head -c 200 /tmp/o)"
             # 清單用的小縮圖（跟網站上傳一樣：寬 480、品質 72，檔名加 _t）；沒有的話清單會先載入失敗再換大圖
-            convert "$f" -auto-orient -resize '480x480>' -quality 72 "/tmp/t.jpg"
+            python3 -c "import sys;from PIL import Image,ImageOps;im=ImageOps.exif_transpose(Image.open(sys.argv[1])).convert('RGB');im.thumbnail((480,480));im.save('/tmp/t.jpg',quality=72)" "$f"
             c=$(curl -sS -o /tmp/o -w '%{http_code}' -X POST "https://nopyhfpaykkiieudvoko.supabase.co/storage/v1/object/photos/${p%.jpg}_t.jpg" "${H[@]}" --data-binary @/tmp/t.jpg)
             echo "::notice::${p%.jpg}_t.jpg $c"
           done
