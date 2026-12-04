@@ -1,5 +1,5 @@
--- 查黑寶妹是否已經有案件（只讀）
+-- 查黑寶妹相關案件細節（只讀）
 do $$ declare r text; begin
-select string_agg(left(id::text,8)||' '||name||' '||coalesce(lost_city,'')||coalesce(lost_district,'')||' src='||source||' hidden='||hidden||' '||to_char(created_at,'MM-DD'),' ｜ ') into r
- from public.cases where name like '%黑寶%' or name like '%泡泡%' or (lost_district like '%中寮%' and created_at > now()-interval '30 days');
+select string_agg(left(id::text,8)||' '||name||' lost='||to_char(lost_at,'MM-DD HH24:MI')||' st='||status||' sex='||coalesce(sex,'')||' col='||coalesce(colour,'')||' place='||coalesce(lost_place,'')||' feat='||left(coalesce(features,''),80)||' notes='||left(coalesce(notes,''),80)||' ph='||coalesce(right(contact_phone,3),'')||' np='||coalesce(array_length(photos,1),0)||' posted='||(social_posted_at is not null),' ｜ ') into r
+ from public.cases where id::text like '00730f69%' or id::text like '709a80ef%';
 raise exception 'RESULT>>%', coalesce(r,'none'); end $$;
