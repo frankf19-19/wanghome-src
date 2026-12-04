@@ -39,6 +39,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub',o,'role','authenticated')::text, true); execute 'set local role authenticated';
   begin perform public.rehome_flag(a2,'lost','聯絡不到'); L := array_append(L, '7 剛完成就能標記失聯（錯）'::text); exception when others then L := array_append(L, ('7 14 天內不能標記 OK：'||sqlerrm)::text); end;
   execute 'reset role';
+  perform set_config('request.jwt.claims', '', true);
   update public.rehomes set adopted_at = now() - interval '40 days' where id = r2;
   perform set_config('request.jwt.claims', json_build_object('sub',o,'role','authenticated')::text, true); execute 'set local role authenticated';
   begin perform public.rehome_flag(a2,'lost','打電話都沒接'); L := array_append(L, '8 40 天沒回報標記失聯 OK'::text); exception when others then L := array_append(L, ('8 標記失聯失敗：'||sqlerrm)::text); end;

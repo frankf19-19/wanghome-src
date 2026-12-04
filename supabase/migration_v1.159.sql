@@ -205,7 +205,8 @@ begin
   if p_kind not in ('lost','concern') then raise exception '格式錯誤'; end if;
   if p_kind = 'lost' then
     select max(created_at) into last from public.rehome_updates where app_id = p_app;
-    if coalesce(last, r.adopted_at) > now() - interval '14 days' then raise exception '最近 14 天內對方有回報過，先傳訊息問問看'; end if;
+    if last is null and r.adopted_at > now() - interval '14 days' then raise exception '接回家還不到 14 天，先傳訊息問問看'; end if;
+    if last > now() - interval '14 days' then raise exception '最近 14 天內對方有回報過，先傳訊息問問看'; end if;
     if exists (select 1 from public.rehome_flags where app_id = p_app and kind = 'lost' and resolved_at is null) then raise exception '已經標記過了'; end if;
   end if;
   insert into public.rehome_flags(app_id, adopter_hash, adopter_id, owner_id, kind, note)
