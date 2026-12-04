@@ -521,6 +521,49 @@ class Aerial:
         box = (cx - cw / 2, cy - ch * .47, cx + cw / 2, cy + ch * .53)
         return self.img.resize((W, H), Image.LANCZOS, box=box, reducing_gap=2.0).convert('RGBA')
 
+class Street:
+    """走失點附近真實街景（Panoramax 開放街景，OSM 台灣社群拍的 360 度照片，CC BY-SA，免費、不用帳號）：
+    找離走失點最近的一張，轉成一般照片的視角，鏡頭朝走失點方向慢慢轉"""
+    API = os.environ.get('REEL_STREET_API', 'https://api.panoramax.xyz/api/search')
+    def __init__(self, lng, lat, maxd=300):
+        import numpy as np
+        js = json.loads(_get(f'{self.API}?place_position={lng},{lat}&place_distance=0-{maxd}&limit=30'))
+        cands = []
+        for f in js.get('features', []):
+            x, y = f['geometry']['coordinates'][:2]; p = f.get('properties', {})
+            dm = math.hypot((x - lng) * 111320 * math.cos(math.radians(lat)), (y - lat) * 110570)
+            fov = (p.get('pers:interior_orientation') or {}).get('field_of_view')
+            href = (f.get('assets', {}).get('hd') or f.get('assets', {}).get('sd') or {}).get('href')
+            if href and dm <= maxd: cands.append((dm, fov, p.get('view:azimuth') or 0, x, y, href, p))
+        if not cands: raise RuntimeError('附近沒有街景')
+        cands.sort(key=lambda c: (c[1] != 360, c[0]))
+        dm, fov, az, x, y, href, p = cands[0]
+        im = Image.open(__import__('io').BytesIO(_get(href))).convert('RGB')
+        if im.width > 4096: im = im.resize((4096, 2048), Image.LANCZOS)
+        self.pano = fov == 360; self.dist = int(round(dm / 10) * 10)
+        b = math.degrees(math.atan2((lng - x) * math.cos(math.radians(lat)), lat - y)) % 360   # 從拍攝點看走失點的方位
+        self.yaw0 = ((b - az + 180) % 360) - 180   # 相對照片中心要轉幾度
+        self.eq = np.asarray(im, dtype=np.float32); self.im = im
+        who = p.get('geovisio:producer') or ''
+        self.credit = f'街景 © {who + " / " if who else ""}Panoramax CC BY-SA'
+        if self.pano:   # 先算好每個像素看出去的方向（水平視角 62 度、稍微往下）
+            hf = math.radians(62); f = (W / 2) / math.tan(hf / 2)
+            xs = (np.arange(W) - W / 2 + .5) / f; ys = (np.arange(H) - H * .5 + .5) / f
+            X, Y = np.meshgrid(xs, ys); Z = np.ones_like(X)
+            pt = math.radians(-4); Y2 = Y * math.cos(pt) - Z * math.sin(pt); Z2 = Y * math.sin(pt) + Z * math.cos(pt)
+            self.lon = np.arctan2(X, Z2); self.lat = np.arctan2(-Y2, np.hypot(X, Z2))
+
+    def render(self, u):
+        import numpy as np
+        if not self.pano: return cover(self.im, W, H).convert('RGBA')
+        eq = self.eq; Hh, Ww = eq.shape[:2]
+        yaw = math.radians(self.yaw0 + lerp(-14, 14, u))
+        uu = ((self.lon + yaw) / (2 * math.pi) + .5) % 1 * Ww - .5; vv = np.clip((.5 - self.lat / math.pi) * Hh - .5, 0, Hh - 1.001)
+        x0 = np.floor(uu).astype(np.int32); y0 = np.floor(vv).astype(np.int32); fx = (uu - x0)[..., None]; fy = (vv - y0)[..., None]
+        x0 %= Ww; x1 = (x0 + 1) % Ww; y1 = np.minimum(y0 + 1, Hh - 1)
+        o = (eq[y0, x0] * (1 - fx) + eq[y0, x1] * fx) * (1 - fy) + (eq[y1, x0] * (1 - fx) + eq[y1, x1] * fx) * fy
+        return Image.fromarray(o.astype(np.uint8)).convert('RGBA')
+
 def spotlight(img, L, u):
     """走失點周圍亮、四周慢慢淡掉（越拉近越明顯），視線自然集中在紅色標記"""
     k = ('spot', L['name'])
@@ -661,7 +704,10 @@ def build(c, photos, out, look=None, seed=None):
         try: st = StreetMap(mp.pt[0], mp.pt[1], L, min(7000, max(4000, mp.town_m)))
         except Exception as e: print('街道地圖拿不到，這支只用縣市地圖：', str(e)[:120], file=sys.stderr)
     aer = None
-    if st and c.get('lost_lat') and os.environ.get('REEL_AERIAL') == '1':   # 站長：不要俯視圖（12/4），預設關掉
+    if st and c.get('lost_lat') and os.environ.get('REEL_NO_STREETVIEW') != '1':   # 站長 12/4：要街景，不要俯視圖
+        try: aer = Street(mp.pt[0], mp.pt[1])
+        except Exception as e: print('附近沒有街景，這支只用地圖：', str(e)[:120], file=sys.stderr)
+    if not aer and st and c.get('lost_lat') and os.environ.get('REEL_AERIAL') == '1':   # 站長：不要俯視圖（12/4），預設關掉
         try: aer = Aerial(mp.pt[0], mp.pt[1])
         except Exception as e: print('空拍圖拿不到，這支只用地圖：', str(e)[:120], file=sys.stderr)
 
@@ -772,28 +818,30 @@ def build(c, photos, out, look=None, seed=None):
                 sm = spotlight(sm, L, u)
                 img = sm if a >= 1 else Image.blend(img, sm, a)
                 px, py = W / 2, H * .47
-            TA = Zend + 1.6   # 標記落地、地名出來之後，換成真實空拍
+            TA = Zend + 1.6   # 標記落地、地名出來之後，換成真實街景
+            sv = isinstance(aer, Street)
             if aer and t > TA:
                 ua = ease2((t - TA) / max(1., dur - TA))
-                ar = aer.render(math.exp(lerp(math.log(760), math.log(430), ua)))
+                ar = aer.render(ua) if sv else aer.render(math.exp(lerp(math.log(760), math.log(430), ua)))
                 aa = ease2((t - TA) / 1.0)
                 img = ar if aa >= 1 else Image.blend(img, ar, aa)
             if st:
-                panel(img, L, 560 + 20 * round(13 * ease2((t - TA) / 1.0)) if aer and t > TA else 560, 560)   # 空拍照比較花，上方字的底色慢慢拉長
-                cr = '影像 © 內政部國土測繪中心' if aer and t > TA + .5 else '地圖 © OpenStreetMap'
+                panel(img, L, 560 + 20 * round(13 * ease2((t - TA) / 1.0)) if aer and t > TA else 560, 560)   # 實景比較花，上方字的底色慢慢拉長
                 ar_ = bool(aer and t > TA + .5)
+                cr = (aer.credit if sv else '影像 © 內政部國土測繪中心') if ar_ else '地圖 © OpenStreetMap'
                 if t > T1: draw_text(img, (W - 40, SAFE_B + 24), cr, F(24 if ar_ else 22, 'Bold' if ar_ else 'Medium'), (255, 255, 255) if ar_ else L['mut'], ease((t - T1) / .6), ar_, 'ra')
                 if aer and t > TA + .3:   # 小標籤：這是實景
-                    q = ease((t - TA - .3) / .5); tg = '📷 實景空拍'; fz = F(30, 'Bold')
-                    lay = Image.new('RGBA', (300, 60), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
-                    tw = int(ld.textlength('實景空拍', font=fz)) + 40 + 40 + 10
+                    q = ease((t - TA - .3) / .5); fz = F(30, 'Bold')
+                    tg = (f'附近街景・離走失點約 {aer.dist} 公尺' if aer.dist >= 30 else '走失地點附近街景') if sv else '實景空拍'
+                    lay = Image.new('RGBA', (W, 60), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+                    tw = int(ld.textlength(tg, font=fz)) + 40 + 40 + 10
                     ld.rounded_rectangle([0, 0, tw, 56], radius=28, fill=(20, 24, 30, 190))
                     e = emoji_img('📷', 34)
                     if e is not None: lay.alpha_composite(e, (16, 11))
-                    ld.text((62, 28), '實景空拍', font=fz, fill=(255, 255, 255, 255), anchor='lm')
+                    ld.text((62, 28), tg, font=fz, fill=(255, 255, 255, 255), anchor='lm')
                     lay.putalpha(lay.getchannel('A').point(lambda v: int(v * q)))
                     img.alpha_composite(lay, (W - tw - 40, 600))
-            pin(img, px, py, L, (t - (Zend - .5)) / .6, (t * .45) % 1, (t - Zend - .2) / .5)
+            if not (isinstance(aer, Street) and t > TA + .5): pin(img, px, py, L, (t - (Zend - .5)) / .6, (t * .45) % 1, (t - Zend - .2) / .5)
             d = ImageDraw.Draw(img)
             anim_text(img, 60, 290, '在這裡走失', F(84, 'Black'), L['ink'], (t - .1) / .5, 'up', shadow=False)
             sub = f'{area}・{when}'
