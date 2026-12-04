@@ -71,8 +71,15 @@ def focus(im):
     w, h = im.size
     hb = heads(im)
     if hb and hb[0][0] >= 0.12:
-        s, x0, y0, x1, y1 = hb[0]
-        return round(100 * (x0 + x1) / 2 / w), round(100 * (y0 + y1) / 2 / h), round(s, 3), (x0, y0, x1, y1), "head"
+        s, x0, y0, x1, y1 = hb[0]; A = (x1 - x0) * (y1 - y0)
+        # 模型常把「整隻」也當成頭：如果裡面還有一個小很多、分數也不差的框（真正的頭），用小的
+        inner = [b for b in hb[1:12] if b[0] >= s * .45 and (b[3] - b[1]) * (b[4] - b[2]) <= A * .45
+                 and b[1] >= x0 - 8 and b[2] >= y0 - 8 and b[3] <= x1 + 8 and b[4] <= y1 + 8]
+        if inner:
+            s2, x0, y0, x1, y1 = inner[0]
+            return round(100 * (x0 + x1) / 2 / w), round(100 * (y0 + (y1 - y0) * .45) / h), round(s2, 3), (x0, y0, x1, y1), "head"
+        big = A > w * h * .35   # 框很大＝多半是整隻：頭通常在上面
+        return round(100 * (x0 + x1) / 2 / w), round(100 * (y0 + (y1 - y0) * (.3 if big else .45)) / h), round(s, 3), (x0, y0, x1, y1), "big" if big else "head"
     b = body(im)
     if b:
         s, c, x0, y0, x1, y1 = b
