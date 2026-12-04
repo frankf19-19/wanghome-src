@@ -3985,7 +3985,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.16.0';
+const BUILD = 'v8.16.1';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -4338,6 +4338,16 @@ function thumbImg(u,alt='',attrs='',sizes=''){u=safeU(String(u||'').split('#')[0
 const FOCUS=(()=>{try{return JSON.parse(localStorage.getItem('wm_fp')||'{}')||{}}catch(_){return {}}})();
 function focusKey(u){u=String(u||'').split('#')[0].split('?')[0];const i=u.indexOf('/object/public/photos/');return i<0?null:u.slice(i+22).replace(/(_t)?\.(jpe?g|png|webp)$/i,'')}
 function focusApply(root){try{const L=root.tagName==='IMG'?[root]:root.querySelectorAll?root.querySelectorAll('img'):[];for(const im of L){const f=FOCUS[focusKey(im.getAttribute('src'))];if(f&&!im.dataset.fp){im.dataset.fp=1;im.style.setProperty('object-position',f[0]+'% '+f[1]+'%','important')}}}catch(_){}}
+// 大圖：左右滑換照片（下面的小圓點太小不好按），大圖也對準毛孩頭臉
+function galInit(photos){const m=$('#gMain');if(!m||!photos)return;const T=[...document.querySelectorAll('.gallery .thumbs div')];
+  const pos=i=>{const f=FOCUS[focusKey(photos[i])];m.style.backgroundPosition=f?f[0]+'% '+f[1]+'%':''};pos(0);
+  T.forEach((t,i)=>t.addEventListener('click',()=>pos(i)));
+  if(T.length<2)return;let x0=null,y0=0,sw=0;
+  m.addEventListener('touchstart',e=>{if(e.touches.length!==1){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  m.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.5)return;const cur=Math.max(0,T.findIndex(d=>d.classList.contains('on')));const n=(cur+(dx<0?1:-1)+T.length)%T.length;sw=Date.now();T[n].click();
+    m.animate&&m.animate([{opacity:.55,transform:`translateX(${dx<0?18:-18}px)`},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})},{passive:true});
+  m.addEventListener('click',e=>{if(Date.now()-sw<450){e.stopImmediatePropagation();e.preventDefault()}},true)}
 function focusInit(){
   try{new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)focusApply(n)}).observe(document.body,{childList:true,subtree:true})}catch(_){}
   focusApply(document);
@@ -5227,6 +5237,7 @@ function renderLook(key){const _n=navId;const c=LOOK[key];if(!c){goReplace('#/')
   </div>`;
   app.querySelectorAll('.gallery .thumbs div').forEach(t=>t.onclick=()=>{app.querySelectorAll('.gallery .thumbs div').forEach(x=>x.classList.remove('on'));t.classList.add('on');$('#gMain').style.backgroundImage=`url('${ph[+t.dataset.i]}')`});
   $('#gMain').onclick=()=>lightbox(ph[app.querySelector('.gallery .thumbs .on')?+app.querySelector('.gallery .thumbs .on').dataset.i:0]);
+  galInit(ph);
   app.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>toast('登記你的毛孩後，這些按鈕就能用了',3000));
   const drawMap=()=>{if(_n!==navId||!$('#map'))return;const map=makeMap('map',[c.lat,c.lng],15);
     if(typeof L!=='undefined'&&map&&map.addLayer){const line=pts.map(p=>[p.lat,p.lng]);if(line.length>=2){L.polyline(line,{color:'#fff',weight:6,opacity:.8}).addTo(map);L.polyline(line,{color:'#B8325E',weight:3,opacity:.9,dashArray:'6 8',lineCap:'round'}).addTo(map)}
@@ -7101,6 +7112,7 @@ async function renderCase(id){const _n=navId;
   if(isMobV()&&!(c.status==='found'&&c.found_photo)){const g=app.querySelector('.detail-head .gallery'),pb=app.querySelector('.pad-bottom');if(g&&pb){pb.prepend(g);g.classList.add('xhero')}}
   document.querySelectorAll('.gallery .thumbs div').forEach(t=>t.onclick=()=>{document.querySelectorAll('.gallery .thumbs div').forEach(x=>x.classList.remove('on'));t.classList.add('on');$('#gMain').style.backgroundImage=`url('${safeU(photos[+t.dataset.i])}')`});
   $('#gMain').onclick=()=>{const u=$('#gMain').style.backgroundImage.slice(5,-2);if(u)lightbox(u)};
+  galInit(photos);
   // 鍵盤也能操作照片（Enter／空白鍵）
   app.querySelectorAll('.gallery [role=button]').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}));
   // 底部固定的「回報目擊」：頁面上的回報按鈕看得到時先藏起來，捲過去才出現（小螢幕不擋照片）
@@ -8201,6 +8213,7 @@ async function renderFound(id){const _n=navId;
   <div id="caseMatches"></div>`;
   document.querySelectorAll('.gallery .thumbs div').forEach(t=>t.onclick=()=>{document.querySelectorAll('.gallery .thumbs div').forEach(x=>x.classList.remove('on'));t.classList.add('on');$('#gMain').style.backgroundImage=`url('${safeU(photos[+t.dataset.i])}')`});
   $('#gMain').onclick=()=>{const u=$('#gMain').style.backgroundImage.slice(5,-2);if(u)lightbox(u)};
+  galInit(photos);
   app.querySelectorAll('.gallery [role=button]').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}));
   applyShareUrl(url,title);getShareUrl('f',id).then(u=>{if(u!==url&&_n===navId)applyShareUrl(u,title)});
   $('#btnReportF').onclick=()=>openReport('found',id,f.poster);
