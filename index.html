@@ -9204,9 +9204,9 @@ async function gisButton(btn){if(IS_APP||!btn||!CONFIG.GOOGLE_WEB_CLIENT_ID)retu
 async function socialLogin(provider,btn){if(btn){if(btn.disabled)return;btn.disabled=true}
   try{
     const SB_P=provider==='line'?'custom:line':provider;
-    const SL=IS_APP&&(provider==='apple'||provider==='google')?capPlugin('SocialLogin'):null;
+    const SL=IS_APP&&(provider==='apple'||provider==='google')&&!WALK_APP?capPlugin('SocialLogin'):null;   // 汪喵走走先一律走瀏覽器授權（原生 Google／Apple／LINE 要另外登記新的 App 才能用）
     // App 內的 LINE：用 LINE 官方 SDK，直接跳 LINE App 確認（沒裝 LINE 會自動改開網頁）
-    const LL=IS_APP&&provider==='line'&&CONFIG.LINE_CHANNEL_ID&&window.Capacitor&&Capacitor.isPluginAvailable&&Capacitor.isPluginAvailable('LineLogin')?capPlugin('LineLogin'):null;
+    const LL=IS_APP&&!WALK_APP&&provider==='line'&&CONFIG.LINE_CHANNEL_ID&&window.Capacitor&&Capacitor.isPluginAvailable&&Capacitor.isPluginAvailable('LineLogin')?capPlugin('LineLogin'):null;
     if(LL){
       const raw=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');
       const hashed=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)))].map(b=>b.toString(16).padStart(2,'0')).join('');
