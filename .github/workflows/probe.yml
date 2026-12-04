@@ -13,5 +13,13 @@ jobs:
       - run: |
           LAT=${{ inputs.lat }}; LNG=${{ inputs.lng }}
           echo "== KartaView"; curl -s -m 30 "https://api.openstreetcam.org/2.0/photo/?lat=$LAT&lng=$LNG&radius=300&itemsPerPage=5" | head -c 1500; echo
-          echo "== Panoramax"; curl -s -m 30 "https://api.panoramax.xyz/api/search?place_position=$LNG,$LAT&place_distance=0-300&limit=3" | head -c 1500; echo
+          echo "== Panoramax"; curl -s -m 30 "https://api.panoramax.xyz/api/search?place_position=$LNG,$LAT&place_distance=0-250&limit=40" > p.json
+          python3 -c "
+          import json,math
+          d=json.load(open('p.json'))
+          print(len(d['features']))
+          for f in d['features'][:40]:
+              p=f['properties'];c=f['geometry']['coordinates']
+              print(round(math.hypot((c[0]-$LNG)*101000,(c[1]-$LAT)*111000)),p.get('datetime'),p.get('view:azimuth'),p.get('pers:interior_orientation',{}).get('field_of_view'),[x.get('name') for x in p.get('providers',[])],list(f['assets'].keys()),f['assets'].get('sd',{}).get('href'))
+          "
           echo "== Commons"; curl -s -m 30 "https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=$LAT|$LNG&gsradius=1000&gslimit=10&gsnamespace=6&format=json" | head -c 1500; echo
