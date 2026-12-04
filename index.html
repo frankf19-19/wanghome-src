@@ -10130,7 +10130,7 @@ async function renderRehomeOne(id){const _n=navId;setTitle('民眾送養');
     <div class="rh-cols"><div class="rh-l"><div class="rh-gal ${ph.length>1?'many':''}">${ph.map((p,i)=>`<button type="button" class="rh-gi" data-i="${i}"><img src="${esc(safeU(p))}" alt="${esc(r.name)}的照片 ${i+1}" ${i?'loading="lazy"':''}></button>`).join('')}</div>
     </div><div class="rh-r">
     <div class="rh-title"><h1>${esc(r.name)}</h1>${r.status==='adopted'?'<span class="tag green">找到家了</span>':r.status==='paused'?'<span class="tag gray">暫停申請</span>':''}</div>
-    <p class="rh-sub">${esc([rhSp(r),RH_SEX[r.sex],r.breed,r.age_text].filter(Boolean).join('・'))}　${ic('pin')} ${esc(rhLoc(r))}</p>
+    <p class="rh-sub">${esc([rhSp(r),r.sex==='unknown'?'':RH_SEX[r.sex],r.breed,r.age_text].filter(Boolean).join('・'))}　${ic('pin')} ${esc(rhLoc(r))}</p>
     ${facts.length?`<div class="rh-facts">${facts.map(x=>`<span class="${/^未/.test(x)?'':'ok'}">${esc(x)}</span>`).join('')}</div>`:''}
     ${r.temperament?`<h3>個性</h3><p class="rh-p">${esc(r.temperament)}</p>`:''}
     ${r.story?`<h3>${esc(r.name)}的故事</h3><p class="rh-p">${esc(r.story)}</p>`:''}
