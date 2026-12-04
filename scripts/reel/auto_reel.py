@@ -116,6 +116,9 @@ def facts(c):
     if c.get('breed') or c.get('sex') in ('male', 'female'): notes.append(((c.get('breed') or ('貓咪' if c.get('species') == 'cat' else '狗狗'))[:9] + ('・' + kid if kid in ('男生', '女生') else ''), (c.get('age_text') or '')[:12]))
     if c.get('colour'): notes.append((scrub(c['colour'])[:9], '毛色'))
     if c.get('has_chip'): notes.append(('有晶片', '收容所掃得到'))
+    try: rw = int(c.get('reward') or 0)
+    except Exception: rw = 0
+    if rw > 0: notes.append((f'懸賞 {rw:,} 元', '家人懸賞'))   # 站長：有懸賞要寫出來
     feat = scrub(c.get('features') or c.get('collar_desc') or '')
     if feat and len(notes) < 3: notes.append((feat[:9], feat[9:22] if len(feat) > 9 else '特徵'))
     return dict(name=name, kid=kid, who=who, area=area, place=place, when=tw_time(c['lost_at']), call=call,

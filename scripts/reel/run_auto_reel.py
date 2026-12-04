@@ -29,7 +29,7 @@ def one_case():
     i = sys.argv.index("--case") if "--case" in sys.argv else -1
     cid = sys.argv[i + 1].strip() if 0 <= i < len(sys.argv) - 1 else ""
     if not re.fullmatch(r"[0-9a-f-]{36}", cid): return None
-    q = urllib.parse.urlencode([("select", "id,name,species,sex,age_text,breed,colour,features,collar_desc,has_chip,lost_at,lost_city,lost_district,lost_place,lost_lat,lost_lng,photos,owner_id,contact_name,contact_phone,phone_public,created_at,social_caption"), ("id", "eq." + cid)])
+    q = urllib.parse.urlencode([("select", "id,name,species,sex,age_text,breed,colour,features,collar_desc,has_chip,lost_at,lost_city,lost_district,lost_place,lost_lat,lost_lng,photos,owner_id,contact_name,contact_phone,phone_public,reward,created_at,social_caption"), ("id", "eq." + cid)])
     rows = req("GET", "/rest/v1/cases?" + q) or []
     out = []
     for c in rows:
@@ -40,7 +40,7 @@ def one_case():
 def todo():
     now = datetime.now(timezone.utc)
     q = urllib.parse.urlencode([
-        ("select", "id,name,species,sex,age_text,breed,colour,features,collar_desc,has_chip,lost_at,lost_city,lost_district,lost_place,lost_lat,lost_lng,photos,owner_id,contact_name,contact_phone,phone_public,created_at,social_caption"),
+        ("select", "id,name,species,sex,age_text,breed,colour,features,collar_desc,has_chip,lost_at,lost_city,lost_district,lost_place,lost_lat,lost_lng,photos,owner_id,contact_name,contact_phone,phone_public,reward,created_at,social_caption"),
         ("status", "eq.searching"), ("social_ok", "is.true"), ("social_posted_at", "is.null"), ("social_reel_url", "is.null"),
         ("hidden", "not.is.true"), ("or", "(source.is.null,source.eq.site)"),
         ("created_at", "lt." + (now - timedelta(minutes=10)).isoformat()), ("created_at", "gt." + (now - timedelta(hours=72)).isoformat()),
