@@ -84,7 +84,7 @@ def main():
                 cj = {k: v for k, v in c.items() if not k.startswith("_")}
                 if not c.get("phone_public"): cj["contact_phone"] = ""
                 cj["photos_local"] = loc
-                cj["reel_n"] = reel_count(c["id"])   # 第幾支 Reel：決定這支的配色、音樂、版型，跟上一支一定不同
+                cj["reel_n"] = reel_count(c["id"]) + int(os.environ.get("REEL_N_ADD") or 0)   # 第幾支 Reel：決定這支的配色、音樂、版型，跟上一支一定不同
                 json.dump(cj, open(os.path.join(d, "c.json"), "w"), ensure_ascii=False)
                 r = subprocess.run([sys.executable, os.path.join(HERE, "reel2.py"), os.path.join(d, "c.json"), os.path.join(d, "out")], capture_output=True, text=True, timeout=600)
                 if r.returncode: raise RuntimeError(r.stderr[-400:])

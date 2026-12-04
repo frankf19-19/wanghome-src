@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       case_id: { description: "只做這一件（站長代發，先給站長看，案件可隱藏）", required: false, default: "" }
+      shift: { description: "換一種樣子（重做時填 1、2…）", required: false, default: "0" }
 
 permissions:
   contents: read
@@ -41,5 +42,6 @@ jobs:
         if: steps.chk.outputs.n != '0'
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          REEL_N_ADD: ${{ inputs.shift || '0' }}
           REEL_NO_VOICE: "1"   # 2026-12-04 站長：協尋 Reel 不用配音，只要音樂
         run: python3 scripts/reel/run_auto_reel.py --case "${{ inputs.case_id }}"
