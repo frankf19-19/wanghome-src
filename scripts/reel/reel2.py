@@ -661,7 +661,7 @@ def build(c, photos, out, look=None, seed=None):
         try: st = StreetMap(mp.pt[0], mp.pt[1], L, min(7000, max(4000, mp.town_m)))
         except Exception as e: print('街道地圖拿不到，這支只用縣市地圖：', str(e)[:120], file=sys.stderr)
     aer = None
-    if st and c.get('lost_lat') and os.environ.get('REEL_NO_AERIAL') != '1':
+    if st and c.get('lost_lat') and os.environ.get('REEL_AERIAL') == '1':   # 站長：不要俯視圖（12/4），預設關掉
         try: aer = Aerial(mp.pt[0], mp.pt[1])
         except Exception as e: print('空拍圖拿不到，這支只用地圖：', str(e)[:120], file=sys.stderr)
 
