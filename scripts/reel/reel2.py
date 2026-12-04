@@ -672,8 +672,10 @@ def speak_when(w):
 
 # ---------- 文字資料
 def days_lost(iso):
-    t = datetime.fromisoformat(iso.replace('Z', '+00:00')); n = (datetime.now(timezone.utc) - t).days
-    return n + 1 if n >= 1 else 0
+    # 用台灣日期相減（11/28 走失、12/4 看到＝6 天），不要把不滿一天算成多一天
+    tw = timezone(timedelta(hours=8)); t = datetime.fromisoformat(iso.replace('Z', '+00:00')).astimezone(tw)
+    n = (datetime.now(tw).date() - t.date()).days
+    return n if n >= 1 else 0
 
 def build(c, photos, out, look=None, seed=None):
     rnd = random.Random(seed if seed is not None else (c.get('id') or None))
