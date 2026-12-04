@@ -240,7 +240,7 @@ html.palsx .rh-one .rh-cta{position:sticky;bottom:calc(86px + env(safe-area-inse
 .h9hc{flex:0 0 132px;scroll-snap-align:start;display:flex;flex-direction:column;gap:2px;text-decoration:none!important;color:inherit;background:var(--sheet);border-radius:18px;padding:6px 6px 10px;box-shadow:var(--lift)}
 .h9hc.sk{height:180px;background:var(--beige)}
 .h9hp{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--beige);margin-bottom:4px}.h9hp img{width:100%;height:100%;object-fit:cover}
-.h9ht{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:rgba(232,105,44,.92);padding:2px 7px;border-radius:999px}.h9ht.give{background:rgba(31,138,76,.92)}
+.h9tag{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:rgba(232,105,44,.92);padding:2px 7px;border-radius:999px}.h9tag.give{background:rgba(31,138,76,.92)}
 .h9hc b{font-size:14px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.h9hc small{font-size:12px;color:var(--ink-3);padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h9give{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:14px;border-radius:20px;text-decoration:none!important;color:#fff;background:linear-gradient(160deg,#2FA463,#1F8A4C);box-shadow:0 12px 24px -14px rgba(31,138,76,.9)}
 .h9give>span:nth-child(2){flex:1;display:flex;flex-direction:column}.h9give b{font-size:16px}.h9give small{font-size:12.5px;opacity:.92}.h9give>svg{width:20px;height:20px;flex:none}
@@ -3984,7 +3984,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.15.6';
+const BUILD = 'v8.15.7';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -6282,8 +6282,8 @@ async function h9HomeFill(_n){const box=$('#h9home');if(!box)return;
   if(R.length<8){try{A=(await fetchAdopt(ADOPT_ALL,'狗')).concat(await fetchAdopt(ADOPT_ALL,'貓').catch(()=>[])).filter(a=>a.photo).sort((a,b)=>String(b.open||b.created).localeCompare(String(a.open||a.created)));const per={};A=A.filter(a=>(per[a.shelter]=(per[a.shelter]||0)+1)<=1).slice(0,8-R.length)}catch(_){}}   // 每間收容所只放一隻，看起來是全台各地
   if(_n!==navId||!box.isConnected)return;
   if(!R.length&&!A.length){box.innerHTML='<p class="muted small">暫時讀不到，<a href="#/adopt">去領養頁看看</a></p>';return}
-  box.innerHTML=R.map(r=>`<a class="h9hc" href="#/rehome/${r.id}"><span class="h9hp">${(r.photos||[])[0]?thumbImg(r.photos[0],r.name):spIc(r.species)}<i class="h9ht give">送養</i></span><b>${esc(r.name)}</b><small>${esc(rhLoc(r))}</small></a>`).join('')
-    +A.map(a=>`<a class="h9hc" href="#/adopt/${esc(a.id)}"><span class="h9hp"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(a.photo)}" alt=""><i class="h9ht">收容所</i></span><b>${esc(a.variety||(a.kind==='貓'?'貓咪':'狗狗'))}${a.sex==='M'?' ♂':a.sex==='F'?' ♀':''}</b><small>${esc(String(a.shelter||'').replace(/^(臺|台)/,'台'))}</small></a>`).join('')}
+  box.innerHTML=R.map(r=>`<a class="h9hc" href="#/rehome/${r.id}"><span class="h9hp">${(r.photos||[])[0]?thumbImg(r.photos[0],r.name):spIc(r.species)}<i class="h9tag give">送養</i></span><b>${esc(r.name)}</b><small>${esc(rhLoc(r))}</small></a>`).join('')
+    +A.map(a=>`<a class="h9hc" href="#/adopt/${esc(a.id)}"><span class="h9hp"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(a.photo)}" alt=""><i class="h9tag">收容所</i></span><b>${esc(a.variety||(a.kind==='貓'?'貓咪':'狗狗'))}${a.sex==='M'?' ♂':a.sex==='F'?' ♀':''}</b><small>${esc(String(a.shelter||'').replace(/^(臺|台)/,'台'))}</small></a>`).join('')}
 
 async function renderHome(){const _n=navId;
   if(WALK_APP)return renderWalkHome();
