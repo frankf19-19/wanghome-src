@@ -22,7 +22,7 @@ def key(u):
 
 def todo(limit=None):
     urls = []
-    for path in ("cases?select=photos&order=created_at.desc", "found_reports?select=photos&order=created_at.desc", "rehomes_public?select=photos&order=created_at.desc"):
+    for path in ("cases?select=photos&order=created_at.desc", "found_reports?select=photos&order=created_at.desc", "rehomes?select=photos&order=created_at.desc"):
         try: rows = sb_all(path)
         except Exception as e: note(f"{path.split('?')[0]} 讀不到：{e}"); rows = []
         for r in rows:
@@ -48,7 +48,10 @@ def heads(im):
     inp = p(text=[QUERIES], images=im, return_tensors="pt")
     with torch.no_grad(): out = m(**inp)
     # OWLv2 會把圖補成正方形，座標以長邊為準
-    res = p.post_process_object_detection(out, threshold=0.05, target_sizes=torch.tensor([[S, S]]))[0]
+    ts = torch.tensor([[S, S]])
+    ip = getattr(p, "image_processor", None)
+    if ip is not None and hasattr(ip, "post_process_object_detection"): res = ip.post_process_object_detection(out, threshold=0.05, target_sizes=ts)[0]
+    else: res = p.post_process_grounded_object_detection(outputs=out, threshold=0.05, target_sizes=ts)[0]
     boxes = []
     for sc, lb, bx in zip(res["scores"].tolist(), res["labels"].tolist(), res["boxes"].tolist()):
         x0, y0, x1, y1 = [max(0, v) for v in bx]; x1 = min(w, x1); y1 = min(h, y1)
