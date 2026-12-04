@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       q: { description: "網址加的參數（例如 preview=moved）", required: false, default: "" }
+      routes: { description: "只看這些頁（逗號分隔，空白＝全部）", required: false, default: "" }
+      full: { description: "1＝整頁長截圖", required: false, default: "" }
 permissions:
   contents: write
 jobs:
@@ -18,6 +20,7 @@ jobs:
           import fs from 'fs';
           const Q = process.env.Q ? '&' + process.env.Q : '';
           const R = ['#/','#/lost','#/lost?near=1','#/map','#/adopt','#/rehome','#/rehome?tab=mine','#/rehome?sp=cat','#/rehome/new','#/pals','#/me','#/login','#/login?mode=signup','#/new','#/seen','#/found/new','#/injured','#/intake','#/gov-lost','#/health','#/chats','#/inbox','#/fav','#/resources','#/learn','#/guide','#/about','#/contact','#/privacy','#/terms','#/photo','#/buddy','#/clinic','#/case/b2e81abb-debf-4491-b2ff-16c0e87cefe4','#/case/5dcbec2e-1697-40f3-96fb-7d413a01cc68','#/rehome/00000000-0000-0000-0000-000000000000','#/adopt/xyz','#/nonexistent'];
+          if (process.env.ROUTES) R.splice(0, R.length, ...process.env.ROUTES.split(','));
           fs.mkdirSync('shots', { recursive: true });
           const out = [];
           for (const [name, bt, dev, theme] of [['ios-b', webkit, 'iPhone 13', 'b'], ['ios-c', webkit, 'iPhone 13', 'c'], ['android-b', chromium, 'Pixel 7', 'b']]) {
@@ -29,14 +32,14 @@ jobs:
             p.on('requestfailed', r => { const u = r.url(); if (!/google|facebook|doubleclick|clarity|\.(mp4|webm)/.test(u)) errs.push(`[${cur}] FAIL ${r.failure()?.errorText} ${u.slice(0, 160)}`) });
             await p.goto(`https://wangmiaotw.com/?v9=${theme}${Q}#/`, { waitUntil: 'load' }); await p.waitForTimeout(4000);
             for (const r of R) {
-              cur = r; await p.evaluate(h => { location.hash = h }, r); await p.waitForTimeout(3500);
+              cur = r; await p.evaluate(h => { location.hash = h }, r); await p.waitForTimeout(process.env.FULL === '1' ? 7000 : 3500);
               const info = await p.evaluate(() => ({ txt: (document.querySelector('#app')||document.body).innerText.slice(0, 120).replace(/\s+/g, ' '), ovf: document.documentElement.scrollWidth > innerWidth + 2, loading: !!document.querySelector('.empty.loading') }));
               out.push(`${name} ${r} | ${info.loading ? 'STILL-LOADING ' : ''}${info.ovf ? 'H-OVERFLOW ' : ''}${info.txt}`);
-              if (name !== 'android-b') await p.screenshot({ path: `shots/${name}_${r.replace(/[^a-z0-9]+/gi, '_')}.jpg`, type: 'jpeg', quality: 60 });
+              if (name !== 'android-b') await p.screenshot({ path: `shots/${name}_${r.replace(/[^a-z0-9]+/gi, '_')}.jpg`, type: 'jpeg', quality: 60, fullPage: process.env.FULL === '1' });
             }
             out.push(...errs.map(e => name + ' ' + e)); await b.close();
           }
           fs.writeFileSync('shots/report.txt', out.join('\n')); console.log(out.join('\n'));
           JS
-          Q="${{ inputs.q }}" node t.mjs
+          Q="${{ inputs.q }}" ROUTES="${{ inputs.routes }}" FULL="${{ inputs.full }}" node t.mjs
           cd shots && git init -q && git checkout -q -b crawl-shots && git config user.name bot && git config user.email bot@x && git add . && git commit -qm shots && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" crawl-shots
