@@ -391,6 +391,7 @@ class StreetMap:
         Hf = 760 / mpp * H / W; Wf = 760 / mpp; sc = Hf / H        # 最後停住的畫面（在這張圖上的大小）
         fb = (Wp / 2 - Wf / 2 + 30 * sc, Hp * .47 - Hf * .47 + 440 * sc, Wp / 2 + Wf / 2 - 30 * sc, Hp * .47 + Hf * .53 - 620 * sc)
         boxes = [(Wp / 2 - 70 * sc, Hp * .47 - 300 * sc, Wp / 2 + 270 * sc, Hp * .47 + 50 * sc)]   # 走失點標記和「走失地點」小牌的位置留空
+        boxes.append((0, Hp * .47 - Hf * .47 + 1010 * sc, Wp, Hp * .47 - Hf * .47 + 1270 * sc))   # 下方地名和「附近」小標籤那一條也留空，地圖上的字不要疊在後面
         def free(b):
             if b[0] < fb[0] or b[1] < fb[1] or b[2] > fb[2] or b[3] > fb[3]: return False
             return not any(b[0] < o[2] and b[2] > o[0] and b[1] < o[3] and b[3] > o[1] for o in boxes)
