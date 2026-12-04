@@ -57,9 +57,9 @@ def todo():
         c["_photos"] = ph[:3]; out.append(c)
     return out[:MAX_PER_RUN]
 
-def reel_count():
-    """已經做過幾支自動 Reel（每做完一支，下一支就換一套版本）"""
-    try: return len(req("GET", "/rest/v1/cases?select=id&social_reel_url=not.is.null&limit=10000") or [])
+def reel_count(exclude=None):
+    """已經做過幾支自動 Reel（每做完一支，下一支就換一套版本）；不算這件自己，重做時才不會跟前一件撞同一套"""
+    try: return len([x for x in (req("GET", "/rest/v1/cases?select=id&social_reel_url=not.is.null&limit=10000") or []) if x.get("id") != exclude])
     except Exception: return int(datetime.now(timezone.utc).timestamp() // 3600)
 
 def main():
@@ -84,7 +84,7 @@ def main():
                 cj = {k: v for k, v in c.items() if not k.startswith("_")}
                 if not c.get("phone_public"): cj["contact_phone"] = ""
                 cj["photos_local"] = loc
-                cj["reel_n"] = reel_count()   # 第幾支 Reel：決定這支的配色、音樂、版型，跟上一支一定不同
+                cj["reel_n"] = reel_count(c["id"])   # 第幾支 Reel：決定這支的配色、音樂、版型，跟上一支一定不同
                 json.dump(cj, open(os.path.join(d, "c.json"), "w"), ensure_ascii=False)
                 r = subprocess.run([sys.executable, os.path.join(HERE, "reel2.py"), os.path.join(d, "c.json"), os.path.join(d, "out")], capture_output=True, text=True, timeout=600)
                 if r.returncode: raise RuntimeError(r.stderr[-400:])
