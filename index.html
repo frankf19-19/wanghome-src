@@ -6259,11 +6259,11 @@ async function renderHomeV9(){const _n=navId;
 async function h9HomeFill(_n){const box=$('#h9home');if(!box)return;
   let R=[],A=[];
   try{const {data}=await sb.from('rehomes_public').select('id,owner_id,species,name,sex,age_text,breed,photos,city,district,status').eq('status','open').order('created_at',{ascending:false}).limit(8);const hd=lsList('wh_hidden'),bl=lsList('wh_blocked');R=(data||[]).filter(r=>!hd.includes(r.id)&&!bl.includes(r.owner_id))}catch(_){}
-  if(R.length<8){try{A=(await fetchAdopt(ADOPT_ALL,'狗')).concat(await fetchAdopt(ADOPT_ALL,'貓').catch(()=>[])).filter(a=>a.photo).sort((a,b)=>String(b.open||b.created).localeCompare(String(a.open||a.created))).slice(0,8-R.length)}catch(_){}}
+  if(R.length<8){try{A=(await fetchAdopt(ADOPT_ALL,'狗')).concat(await fetchAdopt(ADOPT_ALL,'貓').catch(()=>[])).filter(a=>a.photo).sort((a,b)=>String(b.open||b.created).localeCompare(String(a.open||a.created)));const per={};A=A.filter(a=>(per[a.shelter]=(per[a.shelter]||0)+1)<=1).slice(0,8-R.length)}catch(_){}}   // 每間收容所只放一隻，看起來是全台各地
   if(_n!==navId||!box.isConnected)return;
   if(!R.length&&!A.length){box.innerHTML='<p class="muted small">暫時讀不到，<a href="#/adopt">去領養頁看看</a></p>';return}
   box.innerHTML=R.map(r=>`<a class="h9hc" href="#/rehome/${r.id}"><span class="h9hp">${(r.photos||[])[0]?thumbImg(r.photos[0],r.name):spIc(r.species)}<i class="h9ht give">送養</i></span><b>${esc(r.name)}</b><small>${esc(rhLoc(r))}</small></a>`).join('')
-    +A.map(a=>`<a class="h9hc" href="#/adopt/${esc(a.id)}"><span class="h9hp"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(a.photo)}" alt=""><i class="h9ht">收容所</i></span><b>${esc(a.variety||(a.kind==='貓'?'貓咪':'狗狗'))}${a.sex==='M'?' ♂':a.sex==='F'?' ♀':''}</b><small>${esc(String(a.shelter||'').replace(/^(.{0,9}).*$/,'$1'))}</small></a>`).join('')}
+    +A.map(a=>`<a class="h9hc" href="#/adopt/${esc(a.id)}"><span class="h9hp"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(a.photo)}" alt=""><i class="h9ht">收容所</i></span><b>${esc(a.variety||(a.kind==='貓'?'貓咪':'狗狗'))}${a.sex==='M'?' ♂':a.sex==='F'?' ♀':''}</b><small>${esc(String(a.shelter||'').replace(/^(臺|台)/,'台'))}</small></a>`).join('')}
 
 async function renderHome(){const _n=navId;
   if(WALK_APP)return renderWalkHome();
