@@ -219,6 +219,7 @@ body[data-space="health"]{background:var(--paper);background:color-mix(in srgb,v
   body.formpage .tabbar{display:none}
 html.palsx .pals-x{display:none!important}
 .rh-ostat{display:block;margin-top:2px;color:#1F8A4C;font-weight:600}.rh-onew{color:#9A5B00;font-weight:600}
+.rh-think{background:#FFF8EE;border:1px solid #F3DCC0;border-radius:14px;padding:10px 14px;margin:8px 0 14px}.rh-think summary{font-weight:700;cursor:pointer;color:#8A4B12}.rh-think ul{margin:8px 0 2px;padding-left:18px;line-height:1.7}.rh-think li{margin:4px 0}
 .rh-meter{margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:var(--beige)}.rh-meter p{margin:8px 0 0;font-size:13.5px;line-height:1.5}
 .rh-mbar{height:8px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden}.rh-mbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F2884A,#2FA463);transition:width .3s}
 html.v9c .rh-meter{background:rgba(255,255,255,.06)}html.v9c .rh-mbar{background:rgba(255,255,255,.1)}
@@ -3983,7 +3984,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.15.4';
+const BUILD = 'v8.15.5';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -10259,6 +10260,12 @@ async function renderRehomeForm(id){if(!requireLogin('刊登送養需要登入�
   const sel=(n,opts,v)=>`<select name="${n}">${opts.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select>`;
   const YN=[['unknown','不確定'],['yes','有'],['no','沒有']];
   app.innerHTML=`<div class="rh narrow-in"><h1>${id?'編輯送養':'刊登送養'}</h1>
+    ${!id&&PALS_MOVED?`<details class="rh-think"><summary>${ic('heart')} 送養前，先想想有沒有別的辦法</summary><ul>
+      <li><b>亂叫、亂咬、亂尿尿</b>：很多是可以改的。先帶去給獸醫檢查，再找訓練師，或看看<a href="#/learn">毛孩小學堂</a>。</li>
+      <li><b>要搬家、租屋</b>：先找可以養寵物的房子，跟房東談談押金或清潔費。</li>
+      <li><b>醫藥費、結紮費負擔不起</b>：可以問問縣市的動物保護處，常常有免費或補助的結紮、疫苗。</li>
+      <li><b>家裡有新生兒、過敏</b>：先問醫師，很多家庭調整一下就能一起生活。</li>
+      <li><b>試過了還是不行</b>：在這裡刊登，由你親自挑領養人。請不要放生或丟在路邊，棄養在台灣是違法的。</li></ul></details>`:''}
     ${r.status==='adopted'?`<p class="rh-next">🎉 ${esc(r.name)}已經完成送養，刊登頁會顯示「找到家了」。還是可以修改照片和文字。</p>`:''}
     ${id?'':'<p class="muted">刊登後，想領養的人要先填問卷，由你親自決定要跟誰聊、跟誰見面。你的電話不會公開。</p>'}
     <form id="rhf" novalidate>
@@ -10388,7 +10395,7 @@ async function renderRehomeApply(id){if(!requireLogin('申請領養需要登入�
   const radio=([k,t,o])=>`<fieldset class="rh-q"><legend>${esc(t)}</legend><div class="rh-opts">${o.map(([v,l])=>`<label><input type="radio" name="${k}" value="${v}"><span>${esc(l)}</span></label>`).join('')}</div></fieldset>`;
   app.innerHTML=`<div class="rh narrow-in"><p class="muted"><a href="#/rehome/${id}">← ${esc(r.name)}</a></p>
     <div class="rh-apphead">${(r.photos||[])[0]?thumbImg(r.photos[0],''):spIc(r.species)}<div><h1>申請領養${esc(r.name)}</h1><p class="muted">送養人 ${esc(r.contact_name)} 會看你的回答再決定。照實填寫，比較容易被選上。</p></div></div>
-    ${PALS_MOVED?`<details class="pals-rules" open><summary>${ic('shield')} 為了毛孩的安全</summary><ul><li>領養紀錄會留在汪喵回家，送養人看得到你領養過幾隻、近況有沒有按時回報。</li><li>3 個月內最多領養 2 隻，一年最多 4 隻；同時最多申請 3 隻。</li><li>接回家後，要按時回報近況照片，並在一個月內辦好寵物登記變更。</li><li>有送養人聯絡不到你時，回報近況之前不能再申請。</li></ul></details>`:''}
+    ${PALS_MOVED?`<details class="pals-rules" open><summary>${ic('shield')} 為了毛孩的安全</summary><ul><li>領養紀錄會留在汪喵回家，送養人看得到你領養過幾隻、近況有沒有按時回報。</li><li>3 個月內最多領養 2 隻，一年最多 4 隻；同時最多申請 3 隻。</li><li>接回家後，要按時回報近況照片，並在一個月內辦好寵物登記變更。</li><li>有送養人聯絡不到你時，回報近況之前不能再申請。</li></ul><p class="small" style="margin:6px 0 0">第一次養？先看<a href="#/learn/adopt-prep">新手領養準備清單</a>，想清楚再申請。</p></details>`:''}
     <form id="rhaf" novalidate>
       <label class="chk rh-must"><input type="checkbox" name="adult"> 我已經年滿 20 歲</label>
       <label class="f"><span>你住在哪個縣市</span><select name="city">${cityOptions('')}</select></label>
