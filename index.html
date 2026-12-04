@@ -3985,7 +3985,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.15.9';
+const BUILD = 'v8.16.0';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -4334,6 +4334,21 @@ async function uploadPhoto_(file,folder){
 function thumbUrl(u){u=String(u||'').split('#')[0];return /\/storage\/v1\/object\/public\/photos\/.+\.jpg$/.test(u)&&!/_t\.jpg$/.test(u)?u.replace(/\.jpg$/,'_t.jpg'):u}
 function thumbImg(u,alt='',attrs='',sizes=''){u=safeU(String(u||'').split('#')[0]);if(!u)return '';const t=thumbUrl(u);return `<img loading="lazy" decoding="async" src="${esc(t)}" ${t!==u&&sizes?`srcset="${esc(t)} 360w, ${esc(u)} 1080w" sizes="${sizes}"`:''} ${t!==u?`data-full="${esc(u)}" onerror="if(this.dataset.full){this.removeAttribute('srcset');this.src=this.dataset.full;this.removeAttribute('data-full')}"`:''} alt="${esc(alt)}" ${attrs}>`}
 
+// 照片焦點：AI 找出的毛孩頭臉位置（photo_focus），裁切顯示的縮圖對準頭臉，不會把頭切掉
+const FOCUS=(()=>{try{return JSON.parse(localStorage.getItem('wm_fp')||'{}')||{}}catch(_){return {}}})();
+function focusKey(u){u=String(u||'').split('#')[0].split('?')[0];const i=u.indexOf('/object/public/photos/');return i<0?null:u.slice(i+22).replace(/(_t)?\.(jpe?g|png|webp)$/i,'')}
+function focusApply(root){try{const L=root.tagName==='IMG'?[root]:root.querySelectorAll?root.querySelectorAll('img'):[];for(const im of L){const f=FOCUS[focusKey(im.getAttribute('src'))];if(f&&!im.dataset.fp){im.dataset.fp=1;im.style.setProperty('object-position',f[0]+'% '+f[1]+'%','important')}}}catch(_){}}
+function focusInit(){
+  try{new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)focusApply(n)}).observe(document.body,{childList:true,subtree:true})}catch(_){}
+  focusApply(document);
+  let last='';try{last=localStorage.getItem('wm_fp_at')||''}catch(_){}
+  const pull=async(since,n=0)=>{let q=sb.from('photo_focus').select('p,x,y,at').gt('s',0).order('at',{ascending:true}).limit(1000);if(since)q=q.gt('at',since);const {data,error}=await q;if(error||!data)return;
+    for(const r of data)FOCUS[r.p]=[r.x,r.y];const at=data.length?data[data.length-1].at:since;
+    try{localStorage.setItem('wm_fp',JSON.stringify(FOCUS));if(at)localStorage.setItem('wm_fp_at',at)}catch(_){}
+    if(data.length){document.querySelectorAll('img[data-fp]').forEach(im=>delete im.dataset.fp);focusApply(document)}
+    if(data.length===1000&&n<10)return pull(at,n+1)};
+  setTimeout(()=>pull(last).catch(()=>{}),1200)}
+
 /* 從照片讀拍攝時間與 GPS（手機相簿常會移除位置，讀不到就略過） */
 const _scripts={};
 function loadScript(src){return _scripts[src]||(_scripts[src]=new Promise((ok,no)=>{const el=document.createElement('script');el.src=src;el.async=true;el.onload=ok;el.onerror=()=>{delete _scripts[src];no(new Error('load '+src))};document.head.appendChild(el)}))}
@@ -4559,6 +4574,7 @@ async function init(){
     const c=new AbortController();const t=setTimeout(()=>c.abort(new DOMException('等太久沒有回應','TimeoutError')),ms);if(o.signal){if(o.signal.aborted)c.abort(o.signal.reason);else o.signal.addEventListener('abort',()=>c.abort(o.signal.reason),{once:true})}
     return fetch(u,{...o,signal:c.signal}).catch(e=>{if(c.signal.aborted&&!(o.signal&&o.signal.aborted))throw new DOMException('等太久沒有回應，網路可能不穩，請再試一次','AbortError');throw e}).finally(()=>clearTimeout(t))};
   sb=supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY,{auth:{flowType:'pkce',persistSession:true,detectSessionInUrl:true,autoRefreshToken:true},global:{fetch:tfetch}});
+  try{focusInit()}catch(_){}
   if(pushOK())pushBind();   // 先接好「點推播通知」的處理，從通知直接開 App 時才會跳到對的頁面
   // 秒開：一般開啟時不等登入狀態確認（登入過期時要連網換新，會卡住第一個畫面），先用手機裡記住的登入資料畫出畫面
   const slow=/^#\/verify\?/.test(location.hash||'')||/[?&](code|error)=/.test(location.search);
