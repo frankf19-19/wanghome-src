@@ -551,7 +551,7 @@ class Street:
             hf = math.radians(62); f = (W / 2) / math.tan(hf / 2)
             xs = (np.arange(W) - W / 2 + .5) / f; ys = (np.arange(H) - H * .5 + .5) / f
             X, Y = np.meshgrid(xs, ys); Z = np.ones_like(X)
-            pt = math.radians(-4); Y2 = Y * math.cos(pt) - Z * math.sin(pt); Z2 = Y * math.sin(pt) + Z * math.cos(pt)
+            pt = math.radians(7); Y2 = Y * math.cos(pt) - Z * math.sin(pt); Z2 = Y * math.sin(pt) + Z * math.cos(pt)
             self.lon = np.arctan2(X, Z2); self.lat = np.arctan2(-Y2, np.hypot(X, Z2))
 
     def render(self, u):
