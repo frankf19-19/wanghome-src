@@ -789,7 +789,7 @@ def build(c, photos, out, look=None, seed=None):
         p = t / dur
         if k == 'hook':   # 第一秒：臉＋名字＋痛點
             img = darken(grade(shots[0].at(clamp(t / (dur + 2))), 'cool'), .4, .95).convert('RGBA'); d = ImageDraw.Draw(img)
-            fn = fit(d, it, 960, 170, 80, 'Black'); big2 = f'已經 {dl} 天沒回家了' if dl >= 2 else f'{when}走失'; loc = f'{area} {place}'.strip()
+            fn = fit(d, it, 960, 170, 80, 'Black'); big2 = (f'已經 {dl // 365} 年多沒回家了' if dl >= 365 else f'已經 {dl // 30} 個月沒回家了' if dl >= 60 else f'已經 {dl} 天沒回家了') if dl >= 2 else f'{when}走失'   # 很久的寫年／月，比較好懂; loc = f'{area} {place}'.strip()
             if V['hook']:   # 置中版
                 tw_ = int(d.textlength('走失協尋', font=F(40, 'Black')) + 56); tag(img, W // 2 - tw_ // 2, 290, '走失協尋', L, (t + .3) / .5)
                 anim_text(img, W // 2, 800, it, fn, (255, 255, 255), (t - sg('hook', 0) + .25) / .45, 'up', anchor='ma')

@@ -90,6 +90,7 @@ def ctext(d, y, t, f, col, w): d.text(((w - d.textlength(t, font=f)) / 2, y), t,
 # ---------- 文字資料（全部來自案件欄位，不編造）
 def tw_time(iso):
     t = datetime.fromisoformat(iso.replace('Z', '+00:00')).astimezone(timezone(timedelta(hours=8)))
+    if (datetime.now(timezone(timedelta(hours=8))) - t).days > 300: return f'{t.year}/{t.month}/{t.day}'   # 很久以前走失：寫年份
     if t.minute == 0 and t.hour in (0, 12): return f'{t.month}/{t.day}'
     part = '凌晨' if t.hour < 5 else '上午' if t.hour < 12 else '中午' if t.hour < 13 else '下午' if t.hour < 18 else '晚上'
     hh = t.hour - 12 if t.hour > 12 else t.hour
