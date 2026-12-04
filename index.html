@@ -3984,7 +3984,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.15.5';
+const BUILD = 'v8.15.6';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -3992,7 +3992,7 @@ const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capa
 const WALK_APP=(()=>{const ua=/WangMiaoWalk/.test(navigator.userAgent);try{const q=new URLSearchParams(location.search).get('flavor');if(q==='walk')localStorage.setItem('wm_flavor','walk');if(q==='home')localStorage.removeItem('wm_flavor');return ua||localStorage.getItem('wm_flavor')==='walk'}catch(_){return ua}})();
 // 汪喵走走上架那天改成 true：汪喵回家拿掉交朋友和散步遊戲，主打「找走失／領養／送養」，下方選單「交朋友」換成「送養」（私訊保留，在右上角）
 // 上線前站長預覽：網址加 ?preview=moved（?preview=off 關掉），只影響這台裝置
-const PALS_MOVED=false||(()=>{try{const q=new URLSearchParams(location.search).get('preview');if(q==='moved')localStorage.setItem('wm_prev_moved','1');if(q==='off')localStorage.removeItem('wm_prev_moved');return localStorage.getItem('wm_prev_moved')==='1'}catch(_){return false}})();
+const PALS_MOVED=false||(()=>{try{const q=new URLSearchParams(location.search).get('preview');if(q==='moved'){localStorage.setItem('wm_prev_moved','1');localStorage.removeItem('wm_prev_off')}if(q==='off'){localStorage.removeItem('wm_prev_moved');localStorage.setItem('wm_prev_off','1')}return localStorage.getItem('wm_prev_moved')==='1'}catch(_){return false}})();
 const PALS_HIDE=PALS_MOVED&&!WALK_APP;
 const WALK_APP_OPEN=false;   // 汪喵走走上架時改成 true：所有會員都能玩散步遊戲（之前只有管理員和搶先玩的會員）
 if(PALS_HIDE)document.documentElement.classList.add('palsx');
@@ -4884,7 +4884,7 @@ function route(){window.__lastRoute=Date.now();
   if((m=path.match(/^#\/rehome\/([0-9a-f-]{36})\/edit$/)))return renderRehomeForm(m[1]);
   if((m=path.match(/^#\/rehome\/([0-9a-f-]{36})\/apply$/)))return renderRehomeApply(m[1]);
   if((m=path.match(/^#\/rehome\/([0-9a-f-]{36})\/apps$/)))return renderRehomeApps(m[1]);
-  if(PALS_HIDE&&path.startsWith('#/pals')){setTitle('毛孩交朋友');app.innerHTML=`<div class="narrow-in" style="text-align:center;padding:28px 8px"><img src="/art/dog_win.webp?5" alt="" style="width:140px;height:140px"><h1 style="margin:10px 0 6px">毛孩交朋友搬家囉</h1><p class="muted">名片牆、揪團散步和散步冒險，現在都在新的「汪喵走走」App。用同一個汪喵回家帳號登入，毛孩和好友都還在。</p><p style="margin-top:16px"><a class="btn" href="${CONFIG.WALK_APP_URL||'https://wangmiaotw.com/walk/'}" target="_blank" rel="noopener">下載汪喵走走</a></p><p class="small" style="margin-top:10px"><a href="#/chats">私訊還是在汪喵回家（右上角的對話框）</a></p></div>`;return}
+  if(PALS_HIDE&&path.startsWith('#/pals')){setTitle('毛孩交朋友');app.innerHTML=`<div class="narrow-in" style="text-align:center;padding:28px 8px"><img src="/art/dog_win.webp?5" alt="" style="width:140px;height:140px"><h1 style="margin:10px 0 6px">毛孩交朋友搬家囉</h1>${WALK_APP_OPEN?`<p class="muted">名片牆、揪團散步和散步冒險，現在都在新的「汪喵走走」App。用同一個汪喵回家帳號登入，毛孩和好友都還在。</p><p style="margin-top:16px"><a class="btn" href="${CONFIG.WALK_APP_URL||'https://wangmiaotw.com/walk/'}" target="_blank" rel="noopener">下載汪喵走走</a></p>`:`<p class="muted">名片牆、揪團散步和散步冒險，之後會搬到新的「汪喵走走」App，準備好了會在這裡通知你。用同一個汪喵回家帳號登入，毛孩和好友都會在。</p><p style="margin-top:16px"><a class="btn" href="#/rehome">看看在等家的毛孩</a></p>`}<p class="small" style="margin-top:10px"><a href="#/chats">私訊還是在汪喵回家（右上角的對話框）</a></p></div>`;return}
   if(path==='#/pals')return renderPals();
   if(path==='#/pals/meet/new')return renderMeetNew();
   if((m=path.match(/^#\/pals\/meet\/([0-9a-f-]{36})$/)))return renderMeet(m[1]);
@@ -8980,9 +8980,13 @@ async function initAuth(){
     if(ev==='SIGNED_IN'&&!was){toast('✅ 已登入');if(location.hash.split('?')[0]==='#/login'){let back='#/me';back=takeReturn();goReplace(back)}}
     if(ev==='SIGNED_OUT'){if(window.__userSignOut){window.__userSignOut=false;toast('已登出')}else{setReturn(location.hash||'#/me');toast('登入已過期，請重新登入',6000);if(!(__dirty||__wiz))setTimeout(()=>{try{route()}catch(_){}},50)}if(IS_APP){lnClear();pushDrop()}}   // 不是自己按登出：多半是登入過期
     if(ev==='SIGNED_IN'&&IS_APP)setTimeout(()=>lnSync(),1500);
+    if(ev==='SIGNED_IN')setTimeout(admMovedCheck,800);
   });
   updateAuthUI();
+  setTimeout(admMovedCheck,1500);
 }
+// 管理員先用新版（送養取代交朋友）：管理員登入就自動打開，一般會員不變；?preview=off 可以關掉
+async function admMovedCheck(){try{if(PALS_MOVED||!me()||localStorage.getItem('wm_prev_off')==='1')return;if(!(await amAdmin()))return;localStorage.setItem('wm_prev_moved','1');if(!(__dirty||__wiz)){toast('管理員：切換到新版',1500);setTimeout(()=>location.reload(),900)}}catch(_){}}
 let __pushAuto=false;
 function updateAuthUI(){
   if(!me())__pushAuto=false;
