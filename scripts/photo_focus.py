@@ -22,7 +22,7 @@ def key(u):
 
 def todo(limit=None):
     urls = []
-    for path in ("cases?select=photos&order=created_at.desc", "found_reports?select=photos&order=created_at.desc", "rehomes?select=photos&order=created_at.desc"):
+    for path in ("cases?select=photos&order=created_at.desc", "found_reports?select=photos&order=created_at.desc", "rehomes_public?select=photos&order=created_at.desc"):
         try: rows = sb_all(path)
         except Exception as e: note(f"{path.split('?')[0]} 讀不到：{e}"); rows = []
         for r in rows:
