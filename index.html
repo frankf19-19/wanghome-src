@@ -3985,7 +3985,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.16.1';
+const BUILD = 'v8.16.2';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -8683,7 +8683,7 @@ async function renderAdmin(){const _n=navId;
   if(_n!==navId)return;
   if(aErr){app.innerHTML=netErrHTML();return}
   if(!isA){app.innerHTML='<div class="empty">需要管理員權限</div>';return}
-  const q=qs(location.hash),TABS=[['reports','檢舉'],['site','網友發佈'],['moa','待轉告目擊'],['shpic','收容所照片'],['case','走失案件'],['found','拾獲通報'],['sighting','目擊'],['members','會員'],['rehome','民眾送養'],['clinic','醫院審核（未開放）'],['bans','停權名單']];
+  const q=qs(location.hash),TABS=[['reports','檢舉'],['site','網站發佈'],['moa','待轉告目擊'],['shpic','收容所照片'],['case','走失案件'],['found','拾獲通報'],['sighting','目擊'],['members','會員'],['rehome','民眾送養'],['clinic','醫院審核（未開放）'],['bans','停權名單']];
   const tab=TABS.some(t=>t[0]===q.tab)?q.tab:'reports';
   const {data:st}=await sb.rpc('admin_stats');
   if(_n!==navId)return;
@@ -8717,7 +8717,7 @@ async function admRehome(box){const {data,error}=await sb.rpc('admin_rehomes');i
   box.querySelectorAll('[data-rhh]').forEach(b=>b.onclick=async()=>{const [id,h]=b.dataset.rhh.split('|');b.disabled=true;const {error}=await sb.rpc('admin_set_hidden',{p_type:'rehome',p_id:id,p_hidden:h==='1'});if(error){b.disabled=false;return toast(error.message)}toast(h==='1'?'已隱藏':'已恢復');admRehome(box)})}
 // 網友在網站上發的內容（不含管理員自己發的、不含農業部同步的）
 async function admSite(box){const _n=navId;let off=0,rows=[];
-  box.innerHTML=`<p class="small muted">網友在網站上發的走失案件、拾獲通報和目擊回報，最新的在最上面。不含管理員發的，也不含農業部同步的案件。</p><div id="admSite"><div class="empty">讀取中…</div></div><div id="admSiteMore"></div>`;
+  box.innerHTML=`<p class="small muted">在網站上發的走失案件、拾獲通報和目擊回報，最新的在最上面（不含農業部同步的案件）。每一筆都標出是誰發的：<b>站長代發</b>、<b>會員</b>，或<b>沒登入的網友</b>。</p><div id="admSite"><div class="empty">讀取中…</div></div><div id="admSiteMore"></div>`;
   const TL={case:'走失案件',found:'拾獲通報',sighting:'目擊'},ST={searching:'協尋中',found:'已回家',closed:'已結案',open:'等飼主中',reunited:'已回到主人身邊',pending:'待飼主確認',confirmed:'已確認',rejected:'已退回'};
   const BY={owner:'發佈者本人操作（已登入）',link:'用編輯連結操作（沒有登入，通常是發佈者本人）',admin:'管理員操作',member:'其他會員操作',system:'系統自動'};
   const stLine=r=>r.status_at?`<div class="small adm-st"><b>狀態異動</b> ${fmtDT(r.status_at)}・${BY[r.status_by]||'不明'}・改為「${esc(ST[r.status_to]||r.status_to||'')}」</div>`:(r.type==='case'&&r.status!=='searching'&&r.closed_at?`<div class="small adm-st"><b>狀態異動</b> ${fmtDT(r.closed_at)}・改為「${esc(ST[r.status]||r.status)}」・這筆是在紀錄功能上線前改的，沒有記到是誰操作</div>`:'');
@@ -8730,7 +8730,7 @@ async function admSite(box){const _n=navId;let off=0,rows=[];
       <div class="small muted">發佈 ${fmtDT(r.created_at)}${r.area?'・'+esc(r.area):''}</div>
       ${stLine(r)}
       ${r.body?`<div class="small" style="white-space:pre-line">${esc(r.body)}</div>`:''}
-      <div class="small muted">發佈者：${r.member_email?esc(r.display_name||'')+' '+admMail(r.member_email,r.title):'未登入'}${r.who?'・聯絡人 '+esc(r.who):''}${r.phone?'・'+esc(r.phone):''}</div></div></div></div>`).join(''):'<p class="muted">目前還沒有網友發佈的內容</p>';
+      <div class="small muted">${r.by==='admin'?'<span class="tag blue">站長代發</span> 你自己發的':r.by==='member'?`<span class="tag green">會員發的</span> ${esc(r.display_name||'')}${r.username?'（@'+esc(r.username)+'）':''}${r.member_email?' '+admMail(r.member_email,r.title):''}`:'<span class="tag gray">沒登入的網友</span> 沒有會員帳號，用編輯連結管理'}${r.who?'・聯絡人 '+esc(r.who):''}${r.phone?'・'+esc(r.phone):''}</div></div></div></div>`).join(''):'<p class="muted">目前還沒有網友發佈的內容</p>';
     $('#admSiteMore').innerHTML=got.length===50?'<button class="btn ghost" id="admSiteMoreB" style="width:100%">載入更多</button>':'';
     const mb=$('#admSiteMoreB');if(mb)mb.onclick=()=>{mb.disabled=true;mb.textContent='載入中…';load()}};
   load()}
