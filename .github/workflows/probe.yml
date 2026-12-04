@@ -1,0 +1,17 @@
+name: Probe street photos
+on:
+  workflow_dispatch:
+    inputs:
+      lat: { required: true }
+      lng: { required: true }
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          LAT=${{ inputs.lat }}; LNG=${{ inputs.lng }}
+          echo "== KartaView"; curl -s -m 30 "https://api.openstreetcam.org/2.0/photo/?lat=$LAT&lng=$LNG&radius=300&itemsPerPage=5" | head -c 1500; echo
+          echo "== Panoramax"; curl -s -m 30 "https://api.panoramax.xyz/api/search?place_position=$LNG,$LAT&place_distance=0-300&limit=3" | head -c 1500; echo
+          echo "== Commons"; curl -s -m 30 "https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=$LAT|$LNG&gsradius=1000&gslimit=10&gsnamespace=6&format=json" | head -c 1500; echo
