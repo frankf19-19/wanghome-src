@@ -1,0 +1,79 @@
+# 汪喵走走 Android App：自動編譯
+# - 手動執行（Actions → App Android → Run workflow），或推送 app-v* 標籤時執行
+# - 有設定簽章密鑰（Secrets）時，產生可上傳 Google Play 的 .aab；沒有設定時只產生測試用 .apk
+name: App Android (汪喵走走)
+on:
+  workflow_dispatch:
+concurrency: { group: app-walk-android, cancel-in-progress: true }
+# 管線指令（例如 xcodebuild … | tail）中間失敗也要讓整個步驟失敗
+defaults:
+  run:
+    shell: bash
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app-walk/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: 打包網站、同步到 App
+        working-directory: app-walk
+        run: |
+          npm ci --no-audit --no-fund
+          bash prepare-web.sh
+          npx cap sync android
+      # 汪喵走走還沒有 Firebase 設定（Android 推播之後再加）
+      - name: 版本號（每次編譯自動加 1）
+        working-directory: app-walk/android
+        run: |
+          sed -i "s/versionCode [0-9]*/versionCode $((GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT + 100))/" app-walk/build.gradle
+          V=$(node -p "require('../package.json').version"); sed -i "s/versionName \"[^\"]*\"/versionName \"$V\"/" app-walk/build.gradle
+          grep -n "versionCode\|versionName" app-walk/build.gradle
+      - name: 測試版 APK
+        working-directory: app-walk/android
+        run: |
+          # 失敗時把 Gradle 的錯誤寫成 GitHub「註解」，方便從外面看到原因
+          if ! ./gradlew --no-daemon assembleDebug > "$RUNNER_TEMP/gradle.log" 2>&1; then tail -60 "$RUNNER_TEMP/gradle.log"
+            for pat in "What went wrong" "error:" "e: "; do M=$(grep -E -A12 "$pat" "$RUNNER_TEMP/gradle.log" | head -40 | cut -c1-300 | awk 'BEGIN{ORS="%0A"}{print}'); [ -n "$M" ] && echo "::error::$M"; done; exit 1; fi
+          tail -5 "$RUNNER_TEMP/gradle.log"
+      - name: 正式版 AAB（需要簽章密鑰）
+        if: ${{ env.KS != '' }}
+        env:
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: app-walk/android
+        run: |
+          # 貼上 Secret 時常會多帶換行或空白，先清掉
+          KEY_ALIAS=$(printf %s "$KEY_ALIAS" | tr -d '\r\n ');KS_PASS=$(printf %s "$KS_PASS" | tr -d '\r\n');KEY_PASS=$(printf %s "$KEY_PASS" | tr -d '\r\n')
+          printf %s "$KS" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "::notice::上傳金鑰 SHA-1（Google 登入 Android 用戶端要填這個）"; keytool -list -v -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KS_PASS" -alias "$KEY_ALIAS" 2>/dev/null | grep -E "SHA1|SHA256" || true
+          ./gradlew --no-daemon bundleRelease \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks" \
+            -Pandroid.injected.signing.store.password="$KS_PASS" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASS"
+          rm -f "$RUNNER_TEMP/upload.jks"
+      - name: 把正式版 AAB 放到 walk-android-dist 分支（方便在 Play 管理中心上傳）
+        if: ${{ env.KS != '' }}
+        run: |
+          AAB=$(ls app-walk/android/app-walk/build/outputs/bundle/release/*.aab | head -1)
+          mkdir -p "$RUNNER_TEMP/dist" && cp "$AAB" "$RUNNER_TEMP/dist/wangmiao-walk-${{ github.run_number }}.aab" && cp "$AAB" "$RUNNER_TEMP/dist/latest.aab"
+          cd "$RUNNER_TEMP/dist" && git init -q && git checkout -q -b walk-android-dist
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add . && git commit -qm "Android build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" walk-android-dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: walk-android-${{ github.run_number }}
+          path: |
+            app-walk/android/app-walk/build/outputs/apk/debug/*.apk
+            app-walk/android/app-walk/build/outputs/bundle/release/*.aab
+          retention-days: 14
