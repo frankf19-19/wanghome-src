@@ -542,7 +542,8 @@ class Street:
         if im.width > 4096: im = im.resize((4096, 2048), Image.LANCZOS)
         self.pano = fov == 360; self.dist = int(round(dm / 10) * 10)
         b = math.degrees(math.atan2((lng - x) * math.cos(math.radians(lat)), lat - y)) % 360   # 從拍攝點看走失點的方位
-        self.yaw0 = ((b - az + 180) % 360) - 180   # 相對照片中心要轉幾度
+        rel = ((b - az + 180) % 360) - 180
+        self.yaw0 = 0 if abs(rel) <= 90 else 180   # 朝路的前後看（側面常是樹叢、又會糊），選比較靠近走失點的那一頭
         self.eq = np.asarray(im, dtype=np.float32); self.im = im
         who = p.get('geovisio:producer') or ''
         self.credit = f'街景 © {who + " / " if who else ""}Panoramax CC BY-SA'
