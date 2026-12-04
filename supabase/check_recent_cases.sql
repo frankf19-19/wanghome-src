@@ -1,1 +1,1 @@
-select source,species,sex,breed,colour,features,notes,lost_place,lost_lat,lost_lng,lost_at,contact_name,contact_phone,phone_public,social_ok,hidden,photos from public.cases where id='5337cbf7-46c6-4757-ab10-aafcdedf3702';
+select id,name,status,source,breed,sex,colour,lost_city,lost_district,lost_place,lost_at,contact_name,contact_phone,owner_id,social_posted_at,photos[1] p1,features from public.cases where name like '%路易%' order by created_at desc limit 5;
