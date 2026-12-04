@@ -779,7 +779,7 @@ def build(c, photos, out, look=None, seed=None):
                 aa = ease2((t - TA) / 1.0)
                 img = ar if aa >= 1 else Image.blend(img, ar, aa)
             if st:
-                panel(img, L, 560, 560)
+                panel(img, L, 560 + 20 * round(13 * ease2((t - TA) / 1.0)) if aer and t > TA else 560, 560)   # 空拍照比較花，上方字的底色慢慢拉長
                 cr = '影像 © 內政部國土測繪中心' if aer and t > TA + .5 else '地圖 © OpenStreetMap'
                 if t > T1: draw_text(img, (W - 40, SAFE_B + 24), cr, F(22, 'Medium'), L['mut'], ease((t - T1) / .6), False, 'ra')
                 if aer and t > TA + .3:   # 小標籤：這是實景
