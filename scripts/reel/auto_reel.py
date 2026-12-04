@@ -118,7 +118,7 @@ def facts(c):
     if c.get('has_chip'): notes.append(('有晶片', '收容所掃得到'))
     try: rw = int(c.get('reward') or 0)
     except Exception: rw = 0
-    if rw > 0: notes.append((f'懸賞 {rw:,} 元', '家人懸賞'))   # 站長：有懸賞要寫出來
+    if rw > 0: notes.insert(min(1, len(notes)), (f'懸賞 {rw:,} 元', '找到有獎金'))   # 站長：有懸賞要寫出來（排前面，才不會被擠掉）
     feat = scrub(c.get('features') or c.get('collar_desc') or '')
     if feat and len(notes) < 3: notes.append((feat[:9], feat[9:22] if len(feat) > 9 else '特徵'))
     return dict(name=name, kid=kid, who=who, area=area, place=place, when=tw_time(c['lost_at']), call=call,
