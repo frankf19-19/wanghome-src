@@ -3984,7 +3984,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.15.7';
+const BUILD = 'v8.15.8';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -10519,7 +10519,7 @@ async function rhUpdates(x,_n){const box=$('#rhUpd');if(!box)return;const own=x.
     const b=fm.querySelector('button');b.disabled=true;b.textContent='傳送中…';const {error}=await sb.rpc('rehome_update_add',{p_app:x.id,p_note:note,p_photo:photo});
     if(error){b.disabled=false;b.textContent='傳給送養人';return toast(error.message.replace(/^.*?:\s*/,''),4000)}rhPush(x.id);toast('✅ 已傳給送養人，謝謝你',3000);__dirty=false;rhUpdates(x,_n)}}
 // 完成送養之後：雙方確認交接、寵物登記變更、聯絡不到領養人時的處理
-async function rhV2Fill(x,own,_n){const box=$('#rhV2');if(!box)return;const {data,error}=await sb.rpc('rehome_app_extra',{p_app:x.id});if(_n!==navId||!box.isConnected)return;const e=(data||[])[0];if(error||!e){box.remove();return}
+async function rhV2Fill(x,own,_n){const box=$('#rhV2');if(!box)return;const {data,error}=await sb.rpc('rehome_app_extra',{p_app:x.id});if(_n!==navId||!box.isConnected)return;const e=(data||[])[0];if(error||!e||!(e.v2||PALS_MOVED)){box.remove();return}   // 新規則沒開（或雙方都不是管理員）就不顯示
   const C=[];const fd=t=>esc(fmtDate(t));
   // 交接確認
   if(own)C.push(`<div class="rh-v2c"><h3>${ic('home')} 交接確認</h3><p>${e.adopter_confirm_at?`<span class="ok">✓ ${esc(x.applicant_name)}已確認接回家（${fd(e.adopter_confirm_at)}）</span>`:`${esc(x.applicant_name)}還沒按「已經接回家」。交接完可以提醒對方按一下，雙方都有紀錄。`}</p></div>`);
@@ -10564,7 +10564,7 @@ async function renderRehomeApp(aid){if(!requireLogin())return;const _n=navId;set
       <p class="small muted" style="margin:6px 0 0">第一次見面約在公園、寵物店、動物醫院這類公開場所。</p></div>`:''}
     ${x.status==='meet'||x.status==='adopted'?`<div class="rh-contact">${ic('phone')}<span><b>${esc(other)}</b>${tel(own?x.applicant_phone:x.owner_phone)}</span></div>`:''}
     <div class="rh-app-ops" data-app="${x.id}">${rhOpsHTML(x.status,x.my_role)}</div>
-    ${PALS_MOVED&&x.status==='adopted'?'<div class="rh-v2" id="rhV2"></div>':''}
+    ${x.status==='adopted'?'<div class="rh-v2" id="rhV2"></div>':''}
     ${x.status==='adopted'?`<h2 class="rh-h2">${esc(x.pet_name)}的近況</h2><div id="rhUpd"><div class="empty loading" role="status"><span class="spin" aria-hidden="true"></span>載入中…</div></div>`:''}
     ${x.status==='meet'||x.status==='adopted'?`${x.status==='adopted'?'<details class="rh-old"><summary>認養切結書（雙方已同意）</summary>':'<h2 class="rh-h2">認養切結書</h2>'}<pre class="rh-agree">${esc(rhAgreeText(x))}</pre>
       <div class="rh-sign"><p>${x.owner_agree_at?'✓':'○'} 送養人${x.owner_agree_at?`已核對領養人證件並同意（${esc(fmtDate(x.owner_agree_at))}）`:'還沒同意'}</p><p>${x.applicant_agree_at?'✓':'○'} 領養人${x.applicant_agree_at?`已同意（${esc(fmtDate(x.applicant_agree_at))}）`:'還沒同意'}</p></div>
@@ -10575,7 +10575,7 @@ async function renderRehomeApp(aid){if(!requireLogin())return;const _n=navId;set
     ${x.answers&&Object.keys(x.answers).length?`<details class="rh-old" ${own&&x.status==='pending'?'open':''}><summary>申請問卷</summary>${own?rhFlagHTML(rhFlags(x.answers,x)):''}${x.intro?`<p class="rh-p rh-intro">${esc(x.intro)}</p>`:''}${rhAnswersHTML(x.answers)}</details>`:''}
     <details class="pals-rules"><summary>${ic('shield')} 見面和交接的提醒</summary><ul><li>第一次見面約在公開場所，可以帶家人或朋友一起。</li><li>交接時當面核對身分證件，最好到領養人家裡，順便看看環境。</li><li>拍一張領養人和毛孩的合照留存。</li><li>不要事先匯款；實際花費在交接時付，並附收據。</li><li>覺得不對勁可以隨時婉拒，安全最重要。</li></ul></details>${RH_DISC}</div>`;
   if(x.status==='adopted')rhUpdates(x,_n);
-  if(PALS_MOVED&&x.status==='adopted')rhV2Fill(x,own,_n);
+  if(x.status==='adopted')rhV2Fill(x,own,_n);
   {const mf=$('#rhMeetF');if(mf)mf.onsubmit=async e=>{e.preventDefault();const v=mf.elements.at.value,pl=mf.elements.place.value.trim();const at=v?new Date(v+':00+08:00').toISOString():null;
     if(/[0-9０-９]+\s*(號(?!\s*(出口|門|口|月台|碼頭|公園|倉庫)))/.test(pl))return fieldErr(mf.elements.place,'第一次見面請約公開場所，不要填住家地址');const b=mf.querySelector('button');b.disabled=true;
     const {error}=await sb.rpc('rehome_meet_set',{p_app:aid,p_at:at,p_place:pl||null});b.disabled=false;if(error)return toast(error.message.replace(/^.*?:\s*/,''),4000);toast('已儲存，對方也看得到',2500);__dirty=false;route()}}
