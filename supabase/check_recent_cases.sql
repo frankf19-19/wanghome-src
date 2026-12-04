@@ -1,1 +1,1 @@
-select id,name,status,source,breed,sex,colour,lost_city,lost_district,lost_place,lost_at,contact_name,contact_phone,owner_id,social_posted_at,photos[1] p1,features from public.cases where name like '%路易%' order by created_at desc limit 5;
+select id,name,status,source,lost_city,lost_district,lost_at,contact_phone,hidden,social_posted_at,array_length(photos,1) np from public.cases where contact_phone like '%0939620151%' or contact_phone like '%0983163992%' or (name like '%奶茶%' and lost_district like '%林口%');
