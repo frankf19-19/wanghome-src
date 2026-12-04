@@ -218,6 +218,10 @@ body[data-space="health"]{background:var(--paper);background:color-mix(in srgb,v
   body.formpage{--tabbar-h:0px}
   body.formpage .tabbar{display:none}
 html.palsx .pals-x{display:none!important}
+.rh-ostat{display:block;margin-top:2px;color:#1F8A4C;font-weight:600}.rh-onew{color:#9A5B00;font-weight:600}
+.rh-meter{margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:var(--beige)}.rh-meter p{margin:8px 0 0;font-size:13.5px;line-height:1.5}
+.rh-mbar{height:8px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden}.rh-mbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F2884A,#2FA463);transition:width .3s}
+html.v9c .rh-meter{background:rgba(255,255,255,.06)}html.v9c .rh-mbar{background:rgba(255,255,255,.1)}
 .chscam{margin:8px 12px;padding:10px 12px;border-radius:14px;background:#FFF1E6;border:1px solid #F5C9A8;font-size:13.5px;line-height:1.5;display:flex;flex-direction:column;gap:2px;color:#7A3410}.chscam b{font-size:14px}
 html.v9c .chscam{background:rgba(255,140,60,.14);border-color:rgba(255,160,100,.3);color:#FFD2B0}
 .rh-hist{margin:8px 0 4px;padding:8px 10px;border-radius:12px;background:var(--beige);font-size:13px;line-height:1.5}.rh-hist b{margin-right:4px}.rh-hist.bad{background:#FDE7E4;color:#8A1F11}.rh-hist.warn{background:#FFF4D6;color:#6B4A00}.rh-hist.good{background:#E6F6EC;color:#14532D}
@@ -3979,7 +3983,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.15.3';
+const BUILD = 'v8.15.4';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -10199,10 +10203,10 @@ async function renderRehomeOne(id){const _n=navId;setTitle('民眾送養');
       ${r.req_note?`<p class="rh-p">${esc(r.req_note)}</p>`:''}
       <p class="rh-fee">${r.fee>0?`${ic('doc')} 實際花費 NT$${Number(r.fee).toLocaleString()}：${esc(r.fee_note||'')}（交接時附收據）`:`${ic('heart')} 免費送養`}</p>
     </div>
-    <div class="rh-owner">${chatAva(r.username,r.avatar_url)}<span><b>送養人：${esc(r.contact_name)}</b><small>會員 ${esc(r.username)}・${esc(fmtDate(r.owner_joined))} 加入</small></span></div>
+    <div class="rh-owner">${chatAva(r.username,r.avatar_url)}<span><b>送養人：${esc(r.contact_name)}</b><small>會員 ${esc(r.username)}・${esc(fmtDate(r.owner_joined))} 加入</small>${PALS_MOVED?'<small class="rh-ostat" id="rhOStat"></small>':''}</span></div>
     <div class="rh-cta">${cta}</div>
-    ${own?`<div class="rh-ownops"><a class="btn ghost" href="#/rehome/${id}/edit">${ic('doc')} 編輯</a><button type="button" class="btn ghost" id="rhShare">${ic('share')} 分享</button><button type="button" class="btn ghost" id="rhCopy">${ic('clipboard')} 複製貼文</button></div><p class="small muted" style="margin:-4px 0 8px">「複製貼文」會幫你整理好一段介紹和連結，可以直接貼到臉書、LINE 群組。</p>`
-      :`<div class="rh-ownops">${r.status==='adopted'?'':`<button type="button" class="btn ghost" id="rhFav" aria-pressed="${rhFavList().some(x=>x.id===id)}">${ic('heart')} ${rhFavList().some(x=>x.id===id)?'已收藏':'收藏'}</button>`}<button type="button" class="btn ghost" id="rhShare">${ic('share')} 分享</button><button type="button" class="btn ghost" id="rhRep">${ic('flag')} 檢舉</button></div>`}
+    ${own?`<div class="rh-ownops"><a class="btn ghost" href="#/rehome/${id}/edit">${ic('doc')} 編輯</a><button type="button" class="btn ghost" id="rhShare">${ic('share')} 分享</button><button type="button" class="btn ghost" id="rhCopy">${ic('clipboard')} 複製貼文</button>${PALS_MOVED?`<button type="button" class="btn ghost" id="rhPic">${ic('image')} 做成分享圖</button>`:''}</div><p class="small muted" style="margin:-4px 0 8px">「複製貼文」會幫你整理好一段介紹和連結，可以直接貼到臉書、LINE 群組。</p>`
+      :`<div class="rh-ownops">${r.status==='adopted'?'':`<button type="button" class="btn ghost" id="rhFav" aria-pressed="${rhFavList().some(x=>x.id===id)}">${ic('heart')} ${rhFavList().some(x=>x.id===id)?'已收藏':'收藏'}</button>`}<button type="button" class="btn ghost" id="rhShare">${ic('share')} 分享</button>${PALS_MOVED&&r.status==='open'?`<button type="button" class="btn ghost" id="rhPic">${ic('image')} 分享圖</button>`:''}<button type="button" class="btn ghost" id="rhRep">${ic('flag')} 檢舉</button></div>`}
     </div></div>
     ${own||r.status==='adopted'?'':`<details class="pals-rules" open><summary>${ic('info')} 給想領養的人</summary><ul><li>送養人會先看你的問卷，覺得適合才會回覆「再聊聊」或「同意見面」。</li><li>同意見面之後，你們才會看到彼此的電話。</li><li>不要事先匯款。要求先付保證金、運費的，很可能是詐騙，請按「檢舉」。</li><li>第一次見面約在公開場所。</li></ul></details>`}
     ${r.status==='adopted'?'<div id="rhAfter"></div>':''}
@@ -10215,6 +10219,9 @@ async function renderRehomeOne(id){const _n=navId;setTitle('民眾送養');
     const L=(data||[]).filter(x=>!hd.includes(x.id)&&!bl.includes(x.owner_id)).sort((a,b)=>((b.species===r.species)*2+(b.city===r.city))-((a.species===r.species)*2+(a.city===r.city))).slice(0,4);
     if(L.length)el.innerHTML=`<h2 class="rh-h2">其他在等家的毛孩</h2><div class="rh-grid">${L.map(rhCardHTML).join('')}</div>`}).catch(()=>{});
   app.querySelectorAll('.rh-gi').forEach(b=>b.onclick=()=>{lightbox(ph[+b.dataset.i],{list:ph})});
+  if(PALS_MOVED)sb.rpc('rehome_owner_stats',{p_owner:r.owner_id}).then(({data:st})=>{const el=$('#rhOStat');if(!el||!st||_n!==navId)return;const days=Math.floor((Date.now()-Date.parse(st.joined||r.owner_joined))/864e5);
+    el.innerHTML=(st.done?`${ic('heart')} 在汪喵回家成功送養 ${st.done} 隻${st.confirmed?`，${st.confirmed} 位領養人確認接回家`:''}`:'第一次在汪喵回家送養')+(days<30&&!own?`<span class="rh-onew">・加入不到 30 天，見面前多聊聊、不要先付錢</span>`:'')}).catch(()=>{});
+  {const b=$('#rhPic');if(b)b.onclick=async()=>{b.disabled=true;try{await rhShareCard(r)}catch(err){toast('做圖失敗：'+(err.message||err),4000)}finally{b.disabled=false}}}
   $('#rhShare').onclick=()=>share(`${r.name}（${rhSp(r)}・${rhLoc(r)}）在等一個家｜汪喵回家・民眾送養`,'https://wangmiaotw.com/rehome/'+id);
   {const b=$('#rhRep');if(b)b.onclick=()=>openReport('rehome',id,r.owner_id,()=>{location.hash='#/rehome'})}
   {const b=$('#rhCopy');if(b)b.onclick=()=>copy(rhShareText(r))}
@@ -10222,6 +10229,26 @@ async function renderRehomeOne(id){const _n=navId;setTitle('民眾送養');
   {const b=$('#rhFav');if(b)b.onclick=()=>{const on=rhFavToggle(r);b.setAttribute('aria-pressed',on);b.innerHTML=`${ic('heart')} ${on?'已收藏':'收藏'}`;toast(on?'已收藏，在「收藏」→「想領養的」找得到':'已取消收藏',2500)}}
 }
 
+// 送養分享圖（1080×1350）：照片、名字、特點、QR Code，貼到 LINE 群組、臉書社團用
+async function rhShareCard(r){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const F='"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';const url='https://wangmiaotw.com/rehome/'+r.id;
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#FFF6EC');g.addColorStop(1,'#EAF7EF');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const rr=(X,Y,w,h,rad)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,rad):x.rect(X,Y,w,h)};
+  x.textAlign='left';x.fillStyle='#1F8A4C';x.font=`800 40px ${F}`;x.fillText('🏠 等一個家',60,92);
+  x.fillStyle='#2B2320';x.font=`900 88px ${F}`;x.fillText(r.name,60,196);
+  const sub=[rhSp(r),r.sex==='unknown'?'':RH_SEX[r.sex],r.breed,r.age_text].filter(Boolean).join('・');x.fillStyle='#5C504A';x.font=`600 38px ${F}`;x.fillText(sub,60,256);
+  const load=u=>new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>no(new Error('照片讀不到'));im.src=u});
+  const im=await load(safeU((r.photos||[])[0])).catch(()=>null);const py=296,ph=640;x.save();rr(60,py,W-120,ph,36);x.clip();
+  if(im){const s2=Math.max((W-120)/im.width,ph/im.height),iw=im.width*s2,ih=im.height*s2;x.drawImage(im,60+(W-120-iw)/2,py+(ph-ih)/2,iw,ih)}else{x.fillStyle='#F1E3D8';x.fillRect(60,py,W-120,ph)}x.restore();
+  const chips=[...rhFacts(r).filter(t=>!/^未/.test(t)).slice(0,3),r.fee>0?`實際花費 ${Number(r.fee).toLocaleString()} 元`:'免費送養'];let cx=60,cy=980;x.font=`700 32px ${F}`;
+  chips.forEach(t=>{const w=x.measureText(t).width+44;if(cx+w>W-320){cx=60;cy+=66}x.fillStyle='#FFFFFF';rr(cx,cy,w,54,27);x.fill();x.fillStyle='#1F8A4C';x.fillText(t,cx+22,cy+38);cx+=w+12});
+  x.fillStyle='#5C504A';x.font=`600 34px ${F}`;x.fillText('📍 '+rhLoc(r),60,cy+120);
+  x.fillStyle='#2B2320';x.font=`800 36px ${F}`;x.fillText('掃 QR Code 填問卷申請領養',60,H-120);x.fillStyle='#7D6F67';x.font=`600 28px ${F}`;x.fillText('汪喵回家・民眾送養｜送養人親自挑選・禁止買賣',60,H-70);
+  try{const q=await tagQrCanvas(url);x.fillStyle='#fff';rr(W-300,H-330,240,240,24);x.fill();x.drawImage(q,W-285,H-315,210,210)}catch(_){}
+  const data=c.toDataURL('image/jpeg',.9),fname=`${r.name}-送養.jpg`,title=`${r.name}在等一個家`;
+  if(IS_APP){if(await appShareFile(data.split(',')[1],fname,title,title+' '+url))return}
+  try{const blob=await new Promise(z=>c.toBlob(z,'image/jpeg',.9));const file=new File([blob],fname,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title,text:title+' '+url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.download=fname;a.href=data;document.body.appendChild(a);a.click();a.remove();toast('已下載圖片')}
 // ---------- 刊登／編輯 ----------
 async function renderRehomeForm(id){if(!requireLogin('刊登送養需要登入（免費註冊）'))return;const _n=navId;setTitle(id?'編輯送養':'刊登送養');
   let r={species:'dog',sex:'unknown',neutered:'unknown',vaccine:'unknown',chip:'unknown',req_visit:false,req_contract:true,req_followup:true,req_cities:[],photos:[],fee:0,status:'open'};
@@ -10235,6 +10262,7 @@ async function renderRehomeForm(id){if(!requireLogin('刊登送養需要登入�
     ${r.status==='adopted'?`<p class="rh-next">🎉 ${esc(r.name)}已經完成送養，刊登頁會顯示「找到家了」。還是可以修改照片和文字。</p>`:''}
     ${id?'':'<p class="muted">刊登後，想領養的人要先填問卷，由你親自決定要跟誰聊、跟誰見面。你的電話不會公開。</p>'}
     <form id="rhf" novalidate>
+      ${PALS_MOVED?'<div class="rh-meter" id="rhMeter" aria-live="polite"></div>':''}
       <h3>照片<small class="hint">至少 1 張，最多 6 張</small></h3>
       ${id?'':'<p class="small muted" style="margin:-4px 0 8px">第一張當封面：拍清楚臉、在自然光下。再加一張全身照、一張平常生活的樣子，申請的人會多很多。</p>'}
       <div class="photos-preview" id="pv"></div>
@@ -10275,11 +10303,16 @@ async function renderRehomeForm(id){if(!requireLogin('刊登送養需要登入�
   app.querySelectorAll('.rh-cities input').forEach(i=>i.onchange=()=>i.parentElement.classList.toggle('on',i.checked));
   let photos=(r.photos||[]).slice();const pv=$('#pv');
   const DK='wh_rhd_new',saveD=()=>{if(id)return;const f=$('#rhf');if(!f)return;const o={photos};for(const el of f.elements){if(!el.name||el.type==='file'||el.name==='agree')continue;if(el.type==='checkbox'){if(el.name==='req_cities'){(o.req_cities=o.req_cities||[]);if(el.checked)o.req_cities.push(el.value)}else o[el.name]=el.checked}else if(el.value)o[el.name]=el.value}try{localStorage.setItem(DK,JSON.stringify(o))}catch(_){}};
-  const drawPV=()=>{pvTiles(pv,photos,safeU,drawPV);saveD()};
+  const meter=()=>{const m=$('#rhMeter');if(!m)return;const f=$('#rhf');const v=n=>String((f.elements[n]||{}).value||'').trim();
+    const T=[[photos.length>=1,'至少一張照片'],[photos.length>=3,'放 3 張照片（臉、全身、生活照）'],[!!v('age_text'),'寫大約幾歲'],[v('temperament').length>=15,'寫個性（親人嗎、怕什麼）'],[!!v('health'),'寫健康狀況'],[v('story').length>=20,'寫為什麼送養'],[v('neutered')!=='unknown'&&v('vaccine')!=='unknown','填結紮和疫苗']];
+    const ok=T.filter(t=>t[0]).length,pc=Math.round(ok/T.length*100),nx=T.find(t=>!t[0]);
+    m.innerHTML=`<div class="rh-mbar"><i style="width:${pc}%"></i></div><p><b>刊登完整度 ${pc}%</b>${nx?`　下一步：${nx[1]}。寫得越完整，越容易遇到適合的家。`:'　寫得很完整，謝謝你 🙏'}</p>`};
+  const drawPV=()=>{pvTiles(pv,photos,safeU,drawPV);saveD();meter()};
   if(!id){try{const d=JSON.parse(localStorage.getItem(DK)||'null');if(d){const f=$('#rhf');if(Array.isArray(d.photos))photos=d.photos.filter(safeU).slice(0,6);if(d.city){f.elements.city.value=d.city;$('#dist').innerHTML=distOptions(d.city)}
       for(const [k,v] of Object.entries(d)){if(k==='photos'||k==='city')continue;if(k==='req_cities'){f.querySelectorAll('[name=req_cities]').forEach(el=>{el.checked=(v||[]).includes(el.value);el.parentElement.classList.toggle('on',el.checked)});continue}const el=f.elements[k];if(!el)continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v}
       if(Object.keys(d).length>1||photos.length)toast('已帶回你上次填到一半的內容',2500)}}catch(_){}
     $('#rhf').addEventListener('input',saveD);$('#rhf').addEventListener('change',saveD)}
+  $('#rhf').addEventListener('input',meter);$('#rhf').addEventListener('change',meter);
   drawPV();
   $('#photoIn').onchange=async e=>{for(const f of [...e.target.files].slice(0,6-photos.length)){if(photos.length>=6){toast('最多 6 張照片');break}toast('上傳中…');try{photos.push(await uploadPhoto(f,'cases'))}catch(err){toast('上傳失敗：'+err.message)}}drawPV();e.target.value=''};
   $('#rhf').onsubmit=async e=>{e.preventDefault();const f=e.target,fd=new FormData(f);
