@@ -1,0 +1,37 @@
+name: 補協尋照片小縮圖
+# 一次性：站長代發的案件照片少了 _t.jpg 小縮圖（清單會先載入失敗再換大圖），找出來補上
+on: { workflow_dispatch: {} }
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - env:
+          KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          pip install -q pillow requests
+          cat > t.py <<'PY'
+          import os, io, requests
+          from PIL import Image, ImageOps
+          B='https://nopyhfpaykkiieudvoko.supabase.co'; K=os.environ['KEY']
+          H={'apikey':K}; 
+          if K.startswith('eyJ'): H['Authorization']='Bearer '+K
+          rows=requests.get(B+'/rest/v1/cases?select=id,name,photos&created_at=gte.2026-11-01&limit=2000',headers=H).json()
+          n=0
+          for r in rows:
+            for u in (r.get('photos') or []):
+              if '/object/public/photos/cases/' not in u or not u.endswith('.jpg') or u.endswith('_t.jpg'): continue
+              t=u[:-4]+'_t.jpg'
+              if requests.head(t).status_code==200: continue
+              g=requests.get(u)
+              if g.status_code!=200: print('原圖讀不到',u); continue
+              im=ImageOps.exif_transpose(Image.open(io.BytesIO(g.content))).convert('RGB'); im.thumbnail((480,480))
+              b=io.BytesIO(); im.save(b,'JPEG',quality=72)
+              path=t.split('/object/public/')[1]
+              c=requests.post(B+'/storage/v1/object/'+path,headers={**H,'Content-Type':'image/jpeg','x-upsert':'true'},data=b.getvalue()).status_code
+              print(r['name'],path,c); n+=1
+          print('補了',n,'張')
+          PY
+          python3 t.py
