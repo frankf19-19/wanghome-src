@@ -1,0 +1,25 @@
+name: case-pull
+# 把某個協尋案件的所有照片抓進 case-raw 分支（挑封面、重做 Reel 用）
+on:
+  workflow_dispatch:
+    inputs:
+      case_id: { description: 案件 id, required: true }
+permissions:
+  contents: write
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          CID: ${{ inputs.case_id }}
+          KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          [[ "$CID" =~ ^[0-9a-f-]{36}$ ]] || exit 1
+          H=(-H "apikey: $KEY"); [[ "$KEY" == eyJ* ]] && H+=(-H "Authorization: Bearer $KEY")
+          mkdir w && cd w && git init -q -b case-raw
+          curl -fsS "${H[@]}" "https://nopyhfpaykkiieudvoko.supabase.co/rest/v1/cases?select=photos&id=eq.$CID" | python3 -c "import sys,json;[print(u) for u in (json.load(sys.stdin)[0]['photos'] or [])]" > list.txt
+          i=0; while read -r u; do i=$((i+1)); curl -fsS -o "p$i.jpg" "${u%%#*}" || true; done < list.txt
+          git add -A && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "case $CID"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" case-raw
