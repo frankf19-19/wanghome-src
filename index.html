@@ -217,6 +217,13 @@ body[data-space="health"]{background:var(--paper);background:color-mix(in srgb,v
 @media (max-width:760px){
   body.formpage{--tabbar-h:0px}
   body.formpage .tabbar{display:none}
+html.palsx .rh-one .rh-cta{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom));z-index:6;padding:8px 0;background:linear-gradient(180deg,transparent,var(--paper) 30%)}
+html.palsx .h9q{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}html.palsx .h9q a{font-size:12.5px!important;padding-left:2px!important;padding-right:2px!important}html.palsx .h9q .q5{background:#DDF3E4}html.palsx .h9q .q5 .h9qi{color:#1F8A4C}html.v9c.palsx .h9q .q5{background:rgba(31,138,76,.22)}
+html.walkapp .tabbar{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  body.formpage .toast{bottom:calc(96px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)))}
+  .submitbar{position:sticky;bottom:0;z-index:20;margin:18px -20px 0;padding:12px 20px calc(12px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)));background:var(--sheet);background:color-mix(in srgb,var(--sheet) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+}
+/* 送養新版、理念卡、首頁「在等一個家」：手機和電腦都要有樣式（原本誤放在手機專用區塊裡，電腦版沒吃到） */
 html.palsx .pals-x{display:none!important}
 .rh-ostat{display:block;margin-top:2px;color:#1F8A4C;font-weight:600}.rh-onew{color:#9A5B00;font-weight:600}
 @media (max-width:640px){.rh.narrow-in .submitbar{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}}
@@ -236,7 +243,6 @@ html.v9c .rh-v2c{background:rgba(255,255,255,.06)}html.v9c .rh-v2c.alert{backgro
 .mi-strip{display:flex;flex-direction:column;gap:2px;margin:12px 0 2px;padding:12px 16px;border-radius:18px;text-decoration:none!important;color:inherit;background:linear-gradient(160deg,#FFF1E5,#EAF7EF);border:1px solid rgba(239,122,53,.15)}
 .mi-strip b{font-size:16px;color:var(--red-ink)}.mi-strip span{font-size:13px;color:var(--ink-2)}
 html.v9c .mission,html.v9c .mi-strip{background:linear-gradient(160deg,rgba(242,136,74,.16),rgba(47,164,99,.14));border-color:rgba(255,255,255,.08)}html.v9c .mi-ic{background:rgba(255,255,255,.1)}html.v9c .mi-strip b{color:#FFB27A}
-html.palsx .rh-one .rh-cta{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom));z-index:6;padding:8px 0;background:linear-gradient(180deg,transparent,var(--paper) 30%)}
 .h9home{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none}.h9home::-webkit-scrollbar{display:none}
 .h9hc{flex:0 0 132px;scroll-snap-align:start;display:flex;flex-direction:column;gap:2px;text-decoration:none!important;color:inherit;background:var(--sheet);border-radius:18px;padding:6px 6px 10px;box-shadow:var(--lift)}
 .h9hc.sk{height:180px;background:var(--beige)}
@@ -260,11 +266,6 @@ html.v9c .h9hc{background:rgba(255,255,255,.06)}
 html.v9c .rh2-hero{background:linear-gradient(160deg,rgba(47,164,99,.18),rgba(242,136,74,.12));border-color:rgba(255,255,255,.08)}
 html.palsx body[data-route="rehome"] .pals-filter select{font-size:14px;font-weight:600}
 html.v9c .rh2-steps i{background:rgba(255,255,255,.12);color:#7FE0A8}
-html.palsx .h9q{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}html.palsx .h9q a{font-size:12.5px!important;padding-left:2px!important;padding-right:2px!important}html.palsx .h9q .q5{background:#DDF3E4}html.palsx .h9q .q5 .h9qi{color:#1F8A4C}html.v9c.palsx .h9q .q5{background:rgba(31,138,76,.22)}
-html.walkapp .tabbar{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-  body.formpage .toast{bottom:calc(96px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)))}
-  .submitbar{position:sticky;bottom:0;z-index:20;margin:18px -20px 0;padding:12px 20px calc(12px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)));background:var(--sheet);background:color-mix(in srgb,var(--sheet) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
-}
 .submitbar{margin-top:18px}
 .submitbar.row{display:flex;gap:8px;flex-wrap:wrap}
 /* 手機：按鈕和選項更好按 */
@@ -3986,7 +3987,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.18.0';
+const BUILD = 'v8.18.1';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
