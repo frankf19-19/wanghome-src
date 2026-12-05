@@ -25,14 +25,14 @@ def req(method, path, body=None, ctype="application/json", extra=None):
         raise RuntimeError(f"{method} {path.split('?')[0]} HTTP {e.code} {e.read()[:200].decode('utf-8', 'replace')}")
 
 def face_first(ph):
-    """站長：協尋要用看得清楚五官（正面）的照片。照 photo_focus 的頭臉偵測分數排序，分數最高的排第一張（同分維持原順序）"""
+    """站長：協尋要用看得清楚五官（正面）的照片。照 photo_focus 的五官清楚度（fr：看得到兩隻眼睛＋頭夠大）排序，分數最高的排第一張（同分維持原順序）"""
     try:
         import re as _re
         keys = {p: _re.sub(r"(_t)?\.(jpe?g|png|webp)$", "", p.split("?")[0].split("#")[0][len(PHOTO_RE):], flags=_re.I) for p in ph}
-        q = urllib.parse.urlencode([("select", "p,s"), ("p", "in.(" + ",".join('"' + k + '"' for k in keys.values()) + ")")])
-        sc = {r["p"]: (r.get("s") or 0) for r in (req("GET", "/rest/v1/photo_focus?" + q) or [])}
+        q = urllib.parse.urlencode([("select", "p,s,fr"), ("p", "in.(" + ",".join('"' + k + '"' for k in keys.values()) + ")")])
+        sc = {r["p"]: (r["fr"] if r.get("fr") is not None else (r.get("s") or 0) * .5) for r in (req("GET", "/rest/v1/photo_focus?" + q) or [])}   # fr＝五官清楚度
         best = sorted(range(len(ph)), key=lambda i: (-(sc.get(keys[ph[i]], 0.05)), i))
-        if best and sc.get(keys[ph[best[0]]], 0) > sc.get(keys[ph[0]], 0.05) + 0.05:
+        if best and sc.get(keys[ph[best[0]]], 0) > sc.get(keys[ph[0]], 0.05) + 0.1:
             print("封面換成五官比較清楚的照片：第", best[0] + 1, "張", sc)
             return [ph[best[0]]] + [p for j, p in enumerate(ph) if j != best[0]]
     except Exception as e:

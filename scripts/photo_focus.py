@@ -13,6 +13,7 @@ from photo_match import sb, sb_all, note, fetch_img
 T0 = time.time(); BUDGET = int(os.environ.get("BUDGET_SEC", "1500"))
 PFX = "/storage/v1/object/public/photos/"
 QUERIES = ["a dog's head", "a cat's head", "the face of a dog", "the face of a cat"]
+EYES = ["an eye of a cat", "an eye of a dog", "an animal eye"]   # 看得到兩隻眼睛＝正面、五官清楚
 
 def key(u):
     u = str(u or "").split("#")[0].split("?")[0]
@@ -29,7 +30,7 @@ def todo(limit=None):
             for u in (r.get("photos") or []):
                 k = key(u)
                 if k: urls.append((k, str(u).split("#")[0]))
-    have = {r["p"] for r in sb_all("photo_focus?select=p&order=p.asc")} if "--redo" not in sys.argv else set()
+    have = {r["p"] for r in sb_all("photo_focus?select=p&fr=not.is.null&order=p.asc")} if "--redo" not in sys.argv else set()
     seen, out = set(), []
     for k, u in urls:
         if k in seen or k in have: continue
@@ -45,19 +46,36 @@ def heads(im):
         _m["m"] = Owlv2ForObjectDetection.from_pretrained("google/owlv2-base-patch16-ensemble").eval()
     p, m = _m["p"], _m["m"]
     w, h = im.size; S = max(w, h)
-    inp = p(text=[QUERIES], images=im, return_tensors="pt")
+    inp = p(text=[QUERIES + EYES], images=im, return_tensors="pt")
     with torch.no_grad(): out = m(**inp)
     # OWLv2 會把圖補成正方形，座標以長邊為準
     ts = torch.tensor([[S, S]])
     ip = getattr(p, "image_processor", None)
     if ip is not None and hasattr(ip, "post_process_object_detection"): res = ip.post_process_object_detection(out, threshold=0.05, target_sizes=ts)[0]
     else: res = p.post_process_grounded_object_detection(outputs=out, threshold=0.05, target_sizes=ts)[0]
-    boxes = []
+    boxes = []; _m["eyes"] = []
     for sc, lb, bx in zip(res["scores"].tolist(), res["labels"].tolist(), res["boxes"].tolist()):
         x0, y0, x1, y1 = [max(0, v) for v in bx]; x1 = min(w, x1); y1 = min(h, y1)
+        if lb >= len(QUERIES):
+            if sc >= 0.08: _m["eyes"].append((sc, x0, y0, x1, y1))
+            continue
         if x1 - x0 < w * .04 or y1 - y0 < h * .04: continue
         boxes.append((sc, x0, y0, x1, y1))
     return sorted(boxes, reverse=True)
+
+def frontal(im, box):
+    """五官清楚度 0～1：頭框裡看得到幾隻眼睛（正面＝兩隻）＋頭在畫面裡夠不夠大"""
+    if not box: return 0.0
+    w, h = im.size; x0, y0, x1, y1 = box; mx, my = (x1 - x0) * .1, (y1 - y0) * .1
+    pts = []
+    for sc, a, b, c, d in sorted(_m.get("eyes", []), reverse=True):
+        cx, cy = (a + c) / 2, (b + d) / 2
+        if not (x0 - mx <= cx <= x1 + mx and y0 - my <= cy <= y1 + my): continue
+        if (c - a) > (x1 - x0) * .6: continue   # 太大的不是眼睛
+        if any(abs(cx - px) < (x1 - x0) * .12 and abs(cy - py) < (y1 - y0) * .12 for px, py in pts): continue
+        pts.append((cx, cy))
+    size = min(1.0, (((x1 - x0) * (y1 - y0)) / (w * h)) ** .5 * 2.5)
+    return round(.65 * min(len(pts), 2) / 2 + .35 * size, 3)
 
 def body(im):
     try:
@@ -68,6 +86,10 @@ def body(im):
         note(f"YOLOX 失敗：{e}"); return None
 
 def focus(im):
+    f = _focus(im)
+    return f + (frontal(im, f[3]),)
+
+def _focus(im):
     w, h = im.size
     hb = heads(im)
     if hb and hb[0][0] >= 0.12:
@@ -89,7 +111,7 @@ def focus(im):
 
 def debug_img(im, f, path):
     from PIL import ImageDraw
-    x, y, s, bx, how = f
+    x, y, s, bx, how, fr = f
     im = im.copy(); d = ImageDraw.Draw(im); w, h = im.size
     if bx: d.rectangle(bx, outline=(255, 80, 0) if how == "head" else (0, 160, 255), width=4)
     d.ellipse((x * w / 100 - 8, y * h / 100 - 8, x * w / 100 + 8, y * h / 100 + 8), fill=(255, 0, 0))
@@ -103,7 +125,7 @@ def debug_img(im, f, path):
     a, b = crop(4 / 3), crop(1)
     im.thumbnail((360, 360))
     can = Image.new("RGB", (360 + 250 + 250, 360), "white"); can.paste(im, (0, 0)); can.paste(a, (370, 0)); can.paste(b, (620, 0))
-    ImageDraw.Draw(can).text((370, 300), f"{how} {s}", fill=(0, 0, 0))
+    ImageDraw.Draw(can).text((370, 300), f"{how} {s} fr={fr}", fill=(0, 0, 0))
     can.save(path, quality=80)
 
 def main():
@@ -121,11 +143,11 @@ def main():
         if time.time() - T0 > BUDGET: break
         im = fetch_img(u)
         if im is None:
-            if not dbg: buf.append({"p": k, "x": 50, "y": 40, "s": -1})
+            if not dbg: buf.append({"p": k, "x": 50, "y": 40, "s": -1, "fr": 0})
             continue
         f = focus(im); stat[f[4]] = stat.get(f[4], 0) + 1
         if dbg: debug_img(im, f, os.path.join(dbg, f"{i:03d}.jpg")); print(k, f[:3], f[4], flush=True)
-        else: buf.append({"p": k, "x": f[0], "y": f[1], "s": f[2]})
+        else: buf.append({"p": k, "x": f[0], "y": f[1], "s": f[2], "fr": f[5]})
         done += 1
         if len(buf) >= 20:
             sb("POST", "photo_focus?on_conflict=p", buf, prefer="resolution=merge-duplicates"); buf = []
