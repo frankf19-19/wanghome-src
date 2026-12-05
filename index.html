@@ -63,7 +63,7 @@ if(h.indexOf('#mig=')===0){
 }}catch(e){}})();
 </script>
 <title>汪喵回家｜走失狗、走失貓協尋平台・全台收容所每日比對（免費）</title>
-<meta name="description" content="狗狗、貓咪走失怎麼辦？汪喵回家免費幫你登記走失、自動做協尋海報，網友目擊回報畫在地圖上，每天比對全台收容所新收的毛孩。也能領養、通報受傷毛孩。">
+<meta name="description" content="狗狗、貓咪走失怎麼辦？汪喵回家免費幫你登記走失、自動做協尋海報，網友目擊回報畫在地圖上，每天比對全台收容所新收的毛孩。也能領養收容所毛孩、幫毛孩送養找新家、通報受傷毛孩。">
 <meta property="og:title" content="汪喵回家 — 全台走失毛孩協尋平台">
 <meta property="og:description" content="目擊回報、地圖時間軸、收容所自動比對，幫走失的狗貓平安回家。">
 <meta property="og:type" content="website">
@@ -3985,7 +3985,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.16.2';
+const BUILD = 'v8.17.0';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -3993,7 +3993,7 @@ const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capa
 const WALK_APP=(()=>{const ua=/WangMiaoWalk/.test(navigator.userAgent);try{const q=new URLSearchParams(location.search).get('flavor');if(q==='walk')localStorage.setItem('wm_flavor','walk');if(q==='home')localStorage.removeItem('wm_flavor');return ua||localStorage.getItem('wm_flavor')==='walk'}catch(_){return ua}})();
 // 汪喵走走上架那天改成 true：汪喵回家拿掉交朋友和散步遊戲，主打「找走失／領養／送養」，下方選單「交朋友」換成「送養」（私訊保留，在右上角）
 // 上線前站長預覽：網址加 ?preview=moved（?preview=off 關掉），只影響這台裝置
-const PALS_MOVED=false||(()=>{try{const q=new URLSearchParams(location.search).get('preview');if(q==='moved'){localStorage.setItem('wm_prev_moved','1');localStorage.removeItem('wm_prev_off')}if(q==='off'){localStorage.removeItem('wm_prev_moved');localStorage.setItem('wm_prev_off','1')}return localStorage.getItem('wm_prev_moved')==='1'}catch(_){return false}})();
+const PALS_MOVED=true;   // 2026-12-05 站長確認：送養新版全站上線（原本只有管理員預覽）
 const PALS_HIDE=PALS_MOVED&&!WALK_APP;
 const WALK_APP_OPEN=false;   // 汪喵走走上架時改成 true：所有會員都能玩散步遊戲（之前只有管理員和搶先玩的會員）
 if(PALS_HIDE)document.documentElement.classList.add('palsx');
