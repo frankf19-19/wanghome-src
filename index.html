@@ -3988,7 +3988,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.18.2';
+const BUILD = 'v8.18.3';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -10168,7 +10168,7 @@ async function renderRehome(){const _n=navId;const q=qs(location.hash);const tab
   app.innerHTML=`${xHeadHTML('rehome',null,'')}<div class="rh">
     ${PALS_MOVED?`<section class="rh2-hero">
       <h1>幫毛孩找個好人家</h1>
-      <p>由你親自挑選領養人：看過問卷、聊過、見過面，才交換電話。全程免費。</p><p class="rh2-watch">${ic('shield')}<span><b>大家一起監督領養人</b>領養紀錄都留在這裡，下一個送養人都看得到；失聯、不回報近況的人不能再領養，把壞人擋在門外。</span></p><span id="rhDoneN"></span>
+      <p>由你親自挑選領養人：看過問卷、聊過、見過面，才交換電話。全程免費。</p><p class="rh2-watch">${ic('shield')}<span><b>大家一起把關，讓每一隻毛孩都送到對的人手上</b>不再被棄養、被虐待。領養紀錄都留在這裡，下一個送養人都看得到；失聯、不回報近況的人不能再申請領養。</span></p><span id="rhDoneN"></span>
       <div class="rh2-acts"><a class="rh2-act give" href="#/rehome/new"><span class="rh2-ic">${ic('home')}</span><b>我要送養</b><small>刊登毛孩，親自挑領養人</small></a><a class="rh2-act take" href="#/rehome" id="rh2Take"><span class="rh2-ic">${ic('heart')}</span><b>我想領養</b><small>看在等家的毛孩</small></a></div>
       <ol class="rh2-steps" aria-label="送養怎麼進行"><li><i>1</i>刊登</li><li><i>2</i>看問卷挑人</li><li><i>3</i>站內聊聊</li><li><i>4</i>見面、簽切結</li></ol>
     </section>`:`<div class="rh-hero"><div><h1>民眾送養</h1><p>每一位領養人，都由送養人親自看過、聊過才決定。<span id="rhDoneN"></span></p></div><a class="btn green" href="#/rehome/new">${ic('plus')} 刊登送養</a></div>`}
@@ -12730,7 +12730,7 @@ function renderPhoto(){const _n=navId;setTitle('用照片找毛孩');
     finally{busy=false;quiet=false;$go.disabled=!file}};
   {const f0=window.__photoStart;window.__photoStart=null;if(f0)setFile(f0)}}
 // 我們的理念：一句話＋三點，簡單明瞭（關於頁、首頁）
-const MISSION_HTML=`<section class="mission" aria-label="我們的理念"><small>我們的理念</small><p class="mi-big">讓每一隻毛孩都有家</p><ul><li><span class="mi-ic">🏠</span><span><b>走失的</b>，幫他回家</span></li><li><span class="mi-ic">🐾</span><span><b>沒有家的</b>，幫他找到家</span></li><li><span class="mi-ic">🛡️</span><span><b>大家一起監督</b>領養人，紀錄都留著，把壞人擋在門外</span></li><li><span class="mi-ic">🤝</span><span><b>完全免費</b>，不賣東西、不收錢，只把大家的力量集中起來</span></li></ul></section>`;
+const MISSION_HTML=`<section class="mission" aria-label="我們的理念"><small>我們的理念</small><p class="mi-big">讓每一隻毛孩都有家</p><ul><li><span class="mi-ic">🏠</span><span><b>走失的</b>，幫他回家</span></li><li><span class="mi-ic">🐾</span><span><b>沒有家的</b>，幫他找到家</span></li><li><span class="mi-ic">🛡️</span><span><b>大家一起把關</b>，讓每一隻毛孩都送到對的人手上，不再被棄養、被虐待</span></li><li><span class="mi-ic">🤝</span><span><b>完全免費</b>，不賣東西、不收錢，只把大家的力量集中起來</span></li></ul></section>`;
 function renderAbout(){
   setTitle('關於');
   app.innerHTML=`<h1>關於 ${esc(CONFIG.SITE_NAME)}</h1>${PALS_MOVED?MISSION_HTML:''}<div class="card">
