@@ -3055,6 +3055,7 @@ body.chfix .tabbar{display:none!important}
 .chact button .ico{width:20px;height:20px}.chact button.del{background:#E5484D}
 /* 動態貼圖（參考 LINE 動態貼圖）：每張有自己的動作，播 3 輪後停，點一下再播 */
 .cstk svg.stk-a,.chel-stk svg.stk-a{overflow:visible}
+.cstk svg.stk-g .sk-img{transform-box:fill-box;transform-origin:50% 100%;animation:stkG .9s ease-in-out 3}@keyframes stkG{0%,100%{transform:none}30%{transform:translateY(-4px) scale(1.04,.97)}60%{transform:translateY(0) scale(.98,1.02)}}@media (prefers-reduced-motion:reduce){.cstk svg.stk-g .sk-img{animation:none}}
 .cstk svg.stk-a :is(.sk-all,.sk-b,.sk-head,.sk-pl,.sk-pr,.sk-eyes,.sk-fx,.sk-ear,.sk-wave,.sk-sh,.sk-tg),.chel-stk svg.stk-a :is(.sk-all,.sk-b,.sk-head,.sk-eyes){transform-box:fill-box;animation-duration:1.4s;animation-iteration-count:2;animation-timing-function:cubic-bezier(.45,.05,.35,1)}
 .cstk svg .sk-all{transform-origin:50% 100%}.cstk svg .sk-head{transform-origin:50% 90%}.cstk svg .sk-b{transform-origin:50% 100%}
 .cstk svg .sk-pl{transform-origin:70% 30%}.cstk svg .sk-pr{transform-origin:30% 30%}.cstk svg .sk-eyes{transform-origin:50% 55%}.cstk svg .sk-fx{transform-origin:50% 50%}.cstk svg .sk-sh{transform-origin:50% 50%}
@@ -3985,7 +3986,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.17.0';
+const BUILD = 'v8.18.0';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -5661,16 +5662,19 @@ async function renderAddFriend(code){const _n=navId;setTitle('加好友');
     const d=$('#afDm');if(d)d.onclick=()=>chatStart('dm',u.user_id)};
   draw(u.rel)}
 
-/* ===== 聊天貼圖（汪喵回家原創，程式畫的） ===== */
+/* ===== 聊天貼圖（GPT 畫的，art/stk/<id>.webp；下面的字是程式加的） ===== */
 ICONS.smile='<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5v.5M15 9.5v.5"/>';
 const STK=[['thanks','謝謝','dog','happy','blush'],['ok','好的','cat','happy','check'],['fight','加油','dog','open','spark'],['please','拜託','cat','big','sweat'],
   ['found','找到了','dog','star','spark'],['hug','抱抱','cat','happy','hearts'],['cry','哭哭','dog','cry',''],['love','愛你','cat','love','blush'],
   ['night','晚安','dog','sleep','zzz'],['got','收到','cat','wink','blush'],['hi','嗨～','dog','open','paw'],['sorry','抱歉','cat','sad','sweat'],
   ['shy','害羞','dog2','happy','blush2'],['omg','嚇到','cat2','shock','bang'],['angry','生氣','cat','angry','steam'],['yum','好吃','dog2','happy','tongue'],
   ['home','回家了','dog','star','house'],['miss','想你','cat2','love','hearts'],['bye','掰掰','dog2','wink','paw'],['yay','太好了','cat2','happy','spark'],
-  ['search','找找看','dog','open','mag'],['wait','等我','cat','open','clock'],['no','不要','dog2','angry','x'],['sleepy','想睡','cat2','sleep','zzz']];
+  ['search','找找看','dog','open','mag'],['wait','等我','cat','open','clock'],['no','不要','dog2','angry','x'],['sleepy','想睡','cat2','sleep','zzz'],
+  ['adopt','帶我回家'],['share','幫轉發'],['walk','散步去']];
 let __stkN=0;
-function stkSVG(id){const s=STK.find(x=>x[0]===id);if(!s)return '';const [,label,an,ex,fx]=s;const dog=an.startsWith('dog');const u='s'+(++__stkN);
+function stkSVG(id){const s=STK.find(x=>x[0]===id);if(!s)return '';const label=s[1];
+  return `<svg class="stk-a stk-g s-${id}" viewBox="0 6 120 118" role="img" aria-label="${esc(label)}"><image class="sk-img" href="art/stk/${id}.webp?1" x="7" y="3" width="106" height="106"/><text x="60" y="117.5" text-anchor="middle" font-size="18" font-weight="900" letter-spacing="1" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif" fill="#4A3226" stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${esc(label)}</text></svg>`}
+function stkSVGOld(id){const s=STK.find(x=>x[0]===id);if(!s||!s[2])return '';const [,label,an,ex,fx]=s;const dog=an.startsWith('dog');const u='s'+(++__stkN);
   const PAL={dog:['#F2B36B','#C97A3C','#FFF4E6','#E89A52'],dog2:['#FFFFFF','#E9D8C6','#FFFFFF','#F3E6D8'],cat:['#D3D9E1','#9AA3B0','#FAFBFC','#B7C0CB'],cat2:['#F7B866','#DD8A33','#FFF4E4','#EBA049']}[an];
   const [face,dark,light,mid]=PAL,ink='#4A3226',line='#5A3B2A',blush='#FF8F9E';
   let g=`<g class="sk-b"><g class="sk-head">`;

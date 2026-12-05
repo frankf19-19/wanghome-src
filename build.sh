@@ -28,6 +28,7 @@ mkdir -p dist/art && cp art/*.webp dist/art/
 mkdir -p dist/art/pet && cp art/pet/*.webp dist/art/pet/
 mkdir -p dist/art/ui && cp art/ui/*.webp art/ui/*.jpg dist/art/ui/
 mkdir -p dist/art/k && cp art/k/*.webp dist/art/k/
+mkdir -p dist/art/stk && cp art/stk/*.webp dist/art/stk/
 mkdir -p dist/art/map && cp art/map/*.webp dist/art/map/
 # 散步冒險的補給站（全台灣 OSM，每月更新）
 [ -d osm/st ] && mkdir -p dist/osm/st && cp osm/st/*.json dist/osm/st/ || true
