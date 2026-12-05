@@ -254,6 +254,7 @@ html.v9c .mission,html.v9c .mi-strip{background:linear-gradient(160deg,rgba(242,
 html.v9c .h9hc{background:rgba(255,255,255,.06)}
 .rh2-hero{margin:10px 0 14px;padding:18px 16px 14px;border-radius:24px;background:linear-gradient(160deg,#E6F6EC 0%,#FFF4EA 100%);border:1px solid rgba(31,138,76,.12);box-shadow:var(--lift)}
 .rh2-hero h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}.rh2-hero>p{margin:0 0 14px;color:var(--ink-2);font-size:14.5px;line-height:1.6}
+.rh2-watch{display:flex;gap:8px;align-items:flex-start;margin:-6px 0 14px!important;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.7);font-size:13.5px!important;line-height:1.55;color:var(--ink-2)}.rh2-watch svg{flex:0 0 18px;width:18px;height:18px;color:#1F8A4C;margin-top:2px}.rh2-watch b{display:block;color:#1F8A4C;font-size:14.5px}html.v9c .rh2-watch{background:rgba(255,255,255,.07)}
 .rh2-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rh2-act{display:flex;flex-direction:column;gap:2px;padding:14px 12px 12px;border-radius:18px;text-decoration:none!important;color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 10px 20px -10px rgba(0,0,0,.35)}
 .rh2-act.give{background:linear-gradient(160deg,#2FA463,#1F8A4C)}.rh2-act.take{background:linear-gradient(160deg,#F2884A,#E0652A)}
@@ -3987,7 +3988,7 @@ const CONFIG = {
   // 分享連結、QR Code 一律用正式網址；只有在自己電腦測試時用目前網址
   SITE_URL: (!window.Capacitor && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol==='file:' || /\.pages\.dev$/.test(location.hostname))) ? location.origin + location.pathname : 'https://wangmiaotw.com/'
 };
-const BUILD = 'v8.18.1';
+const BUILD = 'v8.18.2';
 const BD_ON=false;     // 電子毛孩：先關閉（做好再打開）
 
 const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -10167,7 +10168,7 @@ async function renderRehome(){const _n=navId;const q=qs(location.hash);const tab
   app.innerHTML=`${xHeadHTML('rehome',null,'')}<div class="rh">
     ${PALS_MOVED?`<section class="rh2-hero">
       <h1>幫毛孩找個好人家</h1>
-      <p>由你親自挑選領養人：看過問卷、聊過、見過面，才交換電話。全程免費。<span id="rhDoneN"></span></p>
+      <p>由你親自挑選領養人：看過問卷、聊過、見過面，才交換電話。全程免費。</p><p class="rh2-watch">${ic('shield')}<span><b>大家一起監督領養人</b>領養紀錄都留在這裡，下一個送養人都看得到；失聯、不回報近況的人不能再領養，把壞人擋在門外。</span></p><span id="rhDoneN"></span>
       <div class="rh2-acts"><a class="rh2-act give" href="#/rehome/new"><span class="rh2-ic">${ic('home')}</span><b>我要送養</b><small>刊登毛孩，親自挑領養人</small></a><a class="rh2-act take" href="#/rehome" id="rh2Take"><span class="rh2-ic">${ic('heart')}</span><b>我想領養</b><small>看在等家的毛孩</small></a></div>
       <ol class="rh2-steps" aria-label="送養怎麼進行"><li><i>1</i>刊登</li><li><i>2</i>看問卷挑人</li><li><i>3</i>站內聊聊</li><li><i>4</i>見面、簽切結</li></ol>
     </section>`:`<div class="rh-hero"><div><h1>民眾送養</h1><p>每一位領養人，都由送養人親自看過、聊過才決定。<span id="rhDoneN"></span></p></div><a class="btn green" href="#/rehome/new">${ic('plus')} 刊登送養</a></div>`}
@@ -12729,7 +12730,7 @@ function renderPhoto(){const _n=navId;setTitle('用照片找毛孩');
     finally{busy=false;quiet=false;$go.disabled=!file}};
   {const f0=window.__photoStart;window.__photoStart=null;if(f0)setFile(f0)}}
 // 我們的理念：一句話＋三點，簡單明瞭（關於頁、首頁）
-const MISSION_HTML=`<section class="mission" aria-label="我們的理念"><small>我們的理念</small><p class="mi-big">讓每一隻毛孩都有家</p><ul><li><span class="mi-ic">🏠</span><span><b>走失的</b>，幫他回家</span></li><li><span class="mi-ic">🐾</span><span><b>沒有家的</b>，幫他找到家</span></li><li><span class="mi-ic">🤝</span><span><b>完全免費</b>，不賣東西、不收錢，只把大家的力量集中起來</span></li></ul></section>`;
+const MISSION_HTML=`<section class="mission" aria-label="我們的理念"><small>我們的理念</small><p class="mi-big">讓每一隻毛孩都有家</p><ul><li><span class="mi-ic">🏠</span><span><b>走失的</b>，幫他回家</span></li><li><span class="mi-ic">🐾</span><span><b>沒有家的</b>，幫他找到家</span></li><li><span class="mi-ic">🛡️</span><span><b>大家一起監督</b>領養人，紀錄都留著，把壞人擋在門外</span></li><li><span class="mi-ic">🤝</span><span><b>完全免費</b>，不賣東西、不收錢，只把大家的力量集中起來</span></li></ul></section>`;
 function renderAbout(){
   setTitle('關於');
   app.innerHTML=`<h1>關於 ${esc(CONFIG.SITE_NAME)}</h1>${PALS_MOVED?MISSION_HTML:''}<div class="card">
