@@ -24,6 +24,21 @@ def req(method, path, body=None, ctype="application/json", extra=None):
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"{method} {path.split('?')[0]} HTTP {e.code} {e.read()[:200].decode('utf-8', 'replace')}")
 
+def face_first(ph):
+    """站長：協尋要用看得清楚五官（正面）的照片。照 photo_focus 的頭臉偵測分數排序，分數最高的排第一張（同分維持原順序）"""
+    try:
+        import re as _re
+        keys = {p: _re.sub(r"(_t)?\.(jpe?g|png|webp)$", "", p.split("?")[0].split("#")[0][len(PHOTO_RE):], flags=_re.I) for p in ph}
+        q = urllib.parse.urlencode([("select", "p,s"), ("p", "in.(" + ",".join('"' + k + '"' for k in keys.values()) + ")")])
+        sc = {r["p"]: (r.get("s") or 0) for r in (req("GET", "/rest/v1/photo_focus?" + q) or [])}
+        best = sorted(range(len(ph)), key=lambda i: (-(sc.get(keys[ph[i]], 0.05)), i))
+        if best and sc.get(keys[ph[best[0]]], 0) > sc.get(keys[ph[0]], 0.05) + 0.05:
+            print("封面換成五官比較清楚的照片：第", best[0] + 1, "張", sc)
+            return [ph[best[0]]] + [p for j, p in enumerate(ph) if j != best[0]]
+    except Exception as e:
+        print("挑封面略過：", str(e)[:200])
+    return ph
+
 def one_case():
     """--case <id>：只做指定的這一件（不管建立時間、隱藏與否；已有 Reel 也重做）"""
     i = sys.argv.index("--case") if "--case" in sys.argv else -1
@@ -34,7 +49,7 @@ def one_case():
     out = []
     for c in rows:
         ph = [p for p in (c.get("photos") or []) if isinstance(p, str) and p.startswith(PHOTO_RE) and p.lower().split("?")[0].endswith((".jpg", ".jpeg"))]
-        if ph: c["_photos"] = ph[:3]; out.append(c)
+        if ph: c["_photos"] = face_first(ph)[:3]; out.append(c)
     return out
 
 def todo():
@@ -54,7 +69,7 @@ def todo():
         if c.get("owner_id") in admins and not c.get("social_caption"): continue   # 站長代發：有寫好的文案才自動做
         lost = datetime.fromisoformat(c["lost_at"].replace("Z", "+00:00"))
         if now - lost > timedelta(days=30): continue
-        c["_photos"] = ph[:3]; out.append(c)
+        c["_photos"] = face_first(ph)[:3]; out.append(c)
     return out[:MAX_PER_RUN]
 
 def reel_count(exclude=None):

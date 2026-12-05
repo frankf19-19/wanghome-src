@@ -1,5 +1,4 @@
--- 網友在網站發的協尋（非站長代發、協尋中、沒隱藏）發文狀況（只讀，不含個資）
+-- 麥麥照片的頭臉分數（只讀）
 do $$ declare r text; begin
-select string_agg(concat_ws(' ',left(id::text,8),name,species,lost_city||lost_district,'lost='||to_char(lost_at,'MM-DD'),'at='||to_char(created_at,'MM-DD'),'ok='||coalesce(social_ok::text,'null'),'posted='||(social_posted_at is not null),'reel='||(social_reel_url is not null),'np='||coalesce(array_length(photos,1),0),'own='||(owner_id is not null)),' ｜ ' order by created_at desc) into r
- from public.cases where source='site' and not by_admin and status='searching' and not coalesce(hidden,false);
+select string_agg(p||' s='||s||' x='||x||' y='||y,' ｜ ') into r from public.photo_focus where p in ('cases/1796395125083-qvbxfk','cases/1796395126334-r1wm6c','cases/1796395127270-7cpxnk','cases/1796395128353-h2bjyu');
 raise exception 'RESULT>>%', coalesce(r,'none'); end $$;
