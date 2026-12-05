@@ -38,7 +38,7 @@ function page() {
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: NAME, item: SITE }, { "@type": "ListItem", position: 2, name: "下載 App", item: SITE + "app" }] }];
   return `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-itunes-app" content="app-id=6827632980">
 <title>${esc(TITLE)}</title><meta name="description" content="${esc(DESC)}"><link rel="canonical" href="${SITE}app"><link rel="icon" href="${SITE}icon.svg" type="image/svg+xml">
-<meta property="og:type" content="website"><meta property="og:site_name" content="${NAME}"><meta property="og:title" content="${esc(TITLE)}"><meta property="og:description" content="${esc(DESC)}"><meta property="og:image" content="${SITE}og.png?v=2"><meta property="og:url" content="${SITE}app"><meta property="og:locale" content="zh_TW"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="${NAME}"><meta property="og:title" content="${esc(TITLE)}"><meta property="og:description" content="${esc(DESC)}"><meta property="og:image" content="${SITE}og.png?v=3"><meta property="og:url" content="${SITE}app"><meta property="og:locale" content="zh_TW"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script><style>${CSS}</style></head><body>
 <header><a href="${SITE}"><img src="${SITE}icon.svg" alt="">${NAME}</a></header><main>
 <div class="top"><div><h1>汪喵回家 App：毛孩走失了，大家一起找</h1><p class="lede">免費的狗貓走失協尋 App。登記走失、通知附近的人、每天比對全台收容所，找到也不收一毛錢。</p>
